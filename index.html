@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#07070f">
+    <meta name="mobile-web-app-capable" content="yes">
+    <title> RNG - Full Version</title>
+    <link rel="stylesheet" href="css/00-assets.css">
+<link rel="stylesheet" href="css/01-characters-1.css">
+<link rel="stylesheet" href="css/02-characters-2.css">
+<link rel="stylesheet" href="css/03-characters-3.css">
+<link rel="stylesheet" href="css/04-characters-4.css">
+<link rel="stylesheet" href="css/05-ui-backgrounds.css">
+<link rel="stylesheet" href="css/30-chars-rin.css">
+<link rel="stylesheet" href="css/30-chars-rapi.css">
+<link rel="stylesheet" href="css/30-chars-anis.css">
+<link rel="stylesheet" href="css/30-chars-gojo-blue.css">
+<link rel="stylesheet" href="css/30-chars-gojo-awakened.css">
+<link rel="stylesheet" href="css/30-chars-geto.css">
+<link rel="stylesheet" href="css/30-chars-megumi.css">
+<link rel="stylesheet" href="css/30-chars-tsunade.css">
+<link rel="stylesheet" href="css/30-chars-nami.css">
+<link rel="stylesheet" href="css/30-chars-sanji.css">
+<link rel="stylesheet" href="css/30-chars-kabuto.css">
+<link rel="stylesheet" href="css/30-chars-kakuzu.css">
+<link rel="stylesheet" href="css/30-chars-flash.css">
+<link rel="stylesheet" href="css/30-chars-superman.css">
+
+</head>
+  <body>
+    <div id="ambient-flight-zone"></div>
+    <div id="dynamic-bg-container"></div>
+<div id="ui-shell">
+   <div class="bottom-controls">
+        <button class="action-btn" onclick="openSettingsModal()" style="background: #2a2a2a; color: white; border: 2px solid #555; border-radius: 50%; width: 45px; height: 45px; font-size: 22px; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 10px rgba(0,0,0,0.5); cursor: pointer; transition: 0.3s;">⚙️</button>
+        <button class="vs-icon-btn" onclick="vsOpenFriendsModal()" title="Bạn bè">👥<span id="vs-friend-badge" class="vs-badge" style="display:none;">!</span></button>
+        <button class="vs-icon-btn" onclick="vsOpenProfileModal()" title="Tên người chơi">📝</button>
+        <button class="vs-icon-btn" onclick="vsOpenGuildHall()" title="Sảnh Hội Quán">🏛️</button>
+        <button id="toggle-cutscene-btn" onclick="toggleCutscene()">
+    🎬 CUTSCENE: BẬT
+</button>
+    </div>
+
+ <div id="modal-settings" class="modal">
+    <div class="modal-content" style="max-width: 300px;">
+        <h3 style="color:#fff; margin-top:0;">⚙️ CÀI ĐẶT</h3>
+        
+        <div style="display: flex; flex-direction: column; gap: 12px; margin-top: 15px;">
+            <button class="action-btn" onclick="closeModal('modal-settings'); openBgModal()" style="background: #1e1e1e; color: #00d2d3; border: 1px solid #00d2d3;">🌌 ĐỔI NỀN</button>
+            <button class="action-btn" onclick="closeModal('modal-settings'); openZoomModal()" style="background:#00b894;">🔍 TỈ LỆ UI</button>
+            <button id="btn-combatlog" class="action-btn" onclick="CombatLog.toggle()" style="background:#2d3436; color:white;">📜 COMBAT LOG: TẮT</button>
+            <button id="btn-perf" class="action-btn" onclick="perfCycle()" style="background:#2d3436; color:#ffd166; border:1px solid #ffd166;">⚡ HIỆU NĂNG: TỰ ĐỘNG</button>
+            <button id="btn-lb-aura" class="action-btn" onclick="lbToggleAura()" style="background:linear-gradient(135deg,#4b3fd6,#1b8fd6); color:white;">✨ AURA THẺ: BẬT</button>
+            <button class="action-btn" onclick="resetData()" style="background: #ff4757; color: white;">🔄 XÓA DỮ LIỆU GAME</button>
+            <button class="action-btn" onclick="closeModal('modal-settings'); openTesterCodeModal()" style="background:#6c5ce7; color:white;">🧪 CODE FOR TESTER</button>
+        </div>
+
+        <button class="action-btn" style="background:#444; width:100%; margin-top:20px;" onclick="closeModal('modal-settings')">ĐÓNG</button>
+    </div>
+</div>
+
+<div id="modal-bg" class="modal">
+    <div class="modal-content" style="max-width: 400px;">
+        <h3 style="color:#00d2d3; margin-top:0;">🌌 KHÔNG GIAN ẢO ẢNH</h3>
+        <p style="font-size: 12px; color: #aaa;">Chọn một không gian để thay đổi hình nền và nhạc nền!</p>
+        <div id="bg-list" style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 15px; max-height: 300px; overflow-y: auto;">
+            </div>
+        <button class="action-btn" style="background:#444; width:100%; margin-top:15px;" onclick="closeModal('modal-bg')">ĐÓNG</button>
+    </div>
+</div>
+<!-- 2) THÊM MODAL MỚI, ĐẶT GẦN modal-bg -->
+<div id="modal-zoom" class="modal">
+    <div class="modal-content" style="max-width: 360px;">
+        <h3 style="color:#00b894; margin-top:0;">🔍 TỈ LỆ GIAO DIỆN</h3>
+        <p style="font-size:12px; color:#aaa; margin-top:-4px;">
+            Kéo để phóng to hoặc thu nhỏ giao diện.
+        </p>
+
+        <div style="background:#111; border:1px solid #333; border-radius:12px; padding:14px;">
+            <input
+                id="ui-zoom-slider"
+                type="range"
+                min="30"
+                max="115"
+                step="1"
+                value="92"
+                style="width:100%;"
+                oninput="applyUiZoom(this.value)"
+            >
+            <div style="display:flex; justify-content:space-between; margin-top:10px; font-size:12px; color:#bbb;">
+                <span>30%</span>
+                <span id="ui-zoom-label" style="color:#00d2d3; font-weight:bold;">92%</span>
+                <span>115%</span>
+            </div>
+        </div>
+
+        <button class="action-btn" style="background:#444; width:100%; margin-top:15px;" onclick="closeModal('modal-zoom')">
+            ĐÓNG
+        </button>
+    </div>
+</div>
+
+<!-- ========== VIRTUAL SERVER SYSTEM: MODALS ========== -->
+<div id="modal-friends" class="modal">
+  <div class="modal-content" style="max-width:440px;max-height:92vh;overflow-y:auto">
+    <h3 style="color:#00e5ff;margin-top:0">👥 BẠN BÈ <span id="vx-fr-cap" style="font-size:11px;color:#888"></span></h3>
+    <div class="vs-tabs" id="vx-fr-tabs"></div>
+    <div id="vx-fr-body" style="max-height:400px;overflow-y:auto"></div>
+    <button class="action-btn" style="background:#444;width:100%;margin-top:12px" onclick="closeModal('modal-friends')">ĐÓNG</button>
+  </div>
+</div>
+
+<div id="modal-bot-team" class="modal">
+  <div class="modal-content" style="max-width: 420px;">
+    <h3 id="vs-bot-team-title" style="color:#00e5ff; margin-top:0;">⚔️ ĐỘI HÌNH</h3>
+    <div class="vs-power-banner">
+      <div style="font-size:11px; color:#aaa;">TỔNG LỰC CHIẾN</div>
+      <div class="val" id="vs-bot-team-power">0</div>
+    </div>
+    <div id="vs-bot-team-grid" class="vs-bot-team-grid"></div>
+    <button class="action-btn" style="background:#444; width:100%; margin-top:10px;" onclick="closeModal('modal-bot-team')">ĐÓNG</button>
+  </div>
+</div>
+
+<div id="modal-profile-name" class="modal">
+  <div class="modal-content" style="max-width:440px;max-height:92vh;overflow-y:auto">
+    <h3 style="color:#00e5ff;margin-top:0">📝 HỒ SƠ</h3>
+    <div id="vx-prof-body"></div>
+    <button class="action-btn" style="background:#444;width:100%;margin-top:12px" onclick="closeModal('modal-profile-name')">ĐÓNG</button>
+  </div>
+</div>
+
+<div id="modal-guild-hall" class="modal">
+  <div class="modal-content" style="max-width:460px;max-height:92vh;overflow-y:auto">
+    <h3 style="color:#00e5ff;margin-top:0">🏛️ HỘI QUÁN</h3>
+    <div class="vs-tabs" id="vx-g-tabs"></div>
+    <div id="vx-g-body"></div>
+    <button class="action-btn" style="background:#444;width:100%;margin-top:12px" onclick="closeModal('modal-guild-hall')">ĐÓNG</button>
+  </div>
+</div>
+
+<div id="modal-draft" class="modal">
+  <div class="modal-content" style="max-width: 540px;">
+    <h3 id="vs-draft-title" style="color:#ff9f43; margin-top:0; margin-bottom:6px;">⚔️ CẤM / CHỌN TƯỚNG - TRẬN 1/5</h3>
+    <div style="display:flex; justify-content:space-between; font-size:11px; color:#aaa; margin-bottom:8px;">
+      <div>ĐỘI BẠN: <b id="vs-draft-score-ally" style="color:#00e5ff;">0</b></div>
+      <div id="vs-draft-turn-text" style="color:#ffca28; font-weight:bold; font-size:12px;">...</div>
+      <div>ĐỐI THỦ: <b id="vs-draft-score-enemy" style="color:#ff4757;">0</b></div>
+    </div>
+
+    <div style="display:flex; gap:10px; margin-bottom:8px;">
+      <div style="flex:1;">
+        <div style="font-size:10px; color:#7fdfff; margin-bottom:4px;">ĐỘI BẠN</div>
+        <div id="vs-draft-ally-picks" style="display:flex; gap:4px; min-height:38px; flex-wrap:wrap;"></div>
+      </div>
+      <div style="flex:1;">
+        <div style="font-size:10px; color:#ff8a8a; margin-bottom:4px;">ĐỐI THỦ</div>
+        <div id="vs-draft-enemy-picks" style="display:flex; gap:4px; min-height:38px; flex-wrap:wrap;"></div>
+      </div>
+    </div>
+
+    <div style="font-size:10px; color:#888; margin-bottom:6px;">🚫 Đã cấm trận này: <span id="vs-draft-banned-list">—</span></div>
+
+    <div id="vs-draft-grid" style="display:grid; grid-template-columns:repeat(6,1fr); gap:6px; max-height:280px; overflow-y:auto; padding:6px; background:#0d1424; border-radius:10px;"></div>
+  </div>
+</div>
+<!-- ========== END VIRTUAL SERVER SYSTEM: MODALS ========== -->
+
+ <div class="top-info-panel">
+        <div id="gold-display">
+            💰 <span id="gold-count">0</span><span class="lb-hud" id="lb-hud" title="Ngôi Sao Bạc Mệnh"></span><span class="hd-hud" id="hd-hud" title="Danh Dự Vàng — chạm để mở cửa hàng"></span> | ⭐ Lv: <span id="level-display">1</span> (<span id="exp-display">0</span>/200)
+        </div>
+        <div id="vs-clock-panel" class="vs-clock-panel">
+            <span id="vs-clock-text">--:--:--</span>
+            <span class="vs-tz">GIỜ VIỆT NAM (UTC+7)</span>
+        </div>
+        <div id="vs-player-power">⚔️ Lực chiến: <b id="vs-player-power-value">0</b></div>
+    </div>
+
+    <div class="right-panel">
+        <div id="rank-display" class="box-ui" style="padding: 10px; text-align: center; border-color: #ffca28; box-shadow: 0 0 10px rgba(0,0,0,0.3);">
+            <div style="font-size: 10px; color: #aaa; margin-bottom: 3px;">XẾP HẠNG</div>
+            <div id="rank-name" style="font-weight: bold; font-size: 15px; color: #fff;">Dũng Sĩ 1</div>
+            <div id="rank-stars" style="color: #ffeb3b; font-size: 12px; margin-top: 3px;">Chuỗi thắng: 0</div>
+        </div>
+        
+        <button onclick="openTeamModal()" style="background:#2196f3; padding: 12px; border-radius: 10px; color: white; font-weight: bold; border: none; cursor: pointer;">⚔️ ĐỘI HÌNH</button>
+<div id="team-modal" class="modal">
+    <div class="modal-content" style="max-width: 500px;">
+        <h3 style="color:#2196f3; margin-top:0;">⚔️ QUẢN LÝ ĐỘI HÌNH</h3>
+        <p style="font-size: 12px; color: #aaa;">Bấm vào tướng trong đội để THÁO, bấm ở dưới để THÊM (Tối đa 5).</p>
+
+        <div style="display: flex; gap: 10px; margin: 10px 0;">
+    <button class="action-btn" style="background:#9c27b0; flex:1; font-size:11px;" onclick="autoDeployTeam()">🤖 TỰ ĐỘNG XẾP ĐỘI</button>
+    <button class="action-btn" style="background:#ff9800; flex:1; font-size:11px;" onclick="autoEquipBestStones()">🔮 TỰ TRANG BỊ ĐÁ</button>
+</div>
+        
+        <div style="background: #1a1a1a; padding: 15px; border-radius: 10px; margin-bottom: 20px;">
+            <h4 style="margin: 0 0 10px 0; font-size: 14px; color: #ffca28;">Đội hình ra trận</h4>
+            <div id="current-team-slots" style="display: flex; gap: 10px; justify-content: center; min-height: 80px;">
+                </div>
+        </div>
+
+        <h4 style="margin: 10px 0; font-size: 14px;">Tướng đang sở hữu</h4>
+        <div id="available-chars-grid" style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; max-height: 250px; overflow-y: auto; padding: 5px;">
+            </div>
+
+        <button class="action-btn" style="background:#444; width:100%; margin-top:15px;" onclick="closeModal('team-modal')">XÁC NHẬN</button>
+    </div>
+</div>
+<div style="display: flex; gap: 10px; margin-top: 15px;">
+  <button class="action-btn" style="background:#2ecc71; flex: 1; font-size: 11px;"
+          onclick="start3v3Battle(false)">⚔️ PVE THƯỜNG</button>
+  <button class="action-btn" style="background:linear-gradient(to right, #ff416c, #ff4b2b); flex: 1.2; font-size: 11px;"
+          onclick="start3v3Battle(true)">🏆 ĐẤU RANK</button>
+</div>
+        <div class="box-ui">
+            <div class="shop-title">🛒 CỬA HÀNG</div>
+            <button class="potion-btn" onclick="buyPotion('luck')">🧪 Thuốc May Mắn <span>90G (20p)</span></button>
+            <button class="potion-btn" onclick="buyPotion('damage')">⚔️ Thuốc Sát Thương <span>100G (30p)</span></button>
+            <div id="luck-timer" class="active-potion">🍀 Luck: <span id="l-time">00:00</span></div>
+            <div id="dmg-timer" class="active-potion">💥 Dmg: <span id="d-time">00:00</span></div>
+        </div>
+
+        <div class="box-ui">
+            <div class="shop-title">💎 Tiệm Đá Quirk</div>
+            <button class="potion-btn" onclick="openQuirkModal()" style="background:#e91e63">Mở Tiệm</button>
+        </div>
+    </div>
+
+<!-- 1) THAY KHỐI .game-box + .team-box HIỆN TẠI BẰNG KHỐI NÀY -->
+<div class="game-box">
+    
+    <div style="display:flex; gap:10px; flex-direction:column;">
+        <button id="open-gacha-btn" class="action-btn" onclick="openGachaModal()" style="background:#ff9f43;">
+            🎰 MỞ GACHA
+        </button>
+        <button id="open-top3-btn" class="action-btn" onclick="openTop3Modal()" style="background:#6c5ce7;">
+            🏆 TOP 3 MẠNH NHẤT
+        </button>
+        <button id="open-dex-btn" class="action-btn" onclick="openDex()" style="background:#8e44ad;">
+            📜 BỘ SƯU TẬP
+        </button>
+    </div>
+
+    <p style="font-size: 13px; margin-top:12px;">
+        Rolls: <span id="count-text">0</span>
+    </p>
+</div>
+<!-- 2) THÊM 2 CỬA SỔ RIÊNG NÀY, ĐẶT GẦN CÁC MODAL KHÁC -->
+<div id="modal-gacha" class="modal">
+    <div class="modal-content" style="max-width: 420px;">
+        <div class="u3-head"><h3 style="color:#ff9f43;">🎰 GACHA</h3><div class="u3-gold">💰 <b id="u3-gacha-gold">0</b></div></div>
+
+        <div id="display-container" style="height: 160px; display:flex; flex-direction:column; align-items:center; justify-content:center; background:#000; border-radius:15px; margin-bottom:15px; border:1px solid #444;">
+            <div id="display-content"><span style="color:#666">Sẵn sàng!</span></div>
+        </div>
+
+        <div class="btn-group" style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+            <button id="roll-btn" class="action-btn" onclick="roll(1)">ROLL x1 (36G)</button>
+            <button id="roll-x10-btn" class="action-btn" onclick="roll(10)">ROLL x10 (350G)</button>
+        </div>
+
+        <button class="action-btn" style="background:#444; width:100%; margin-top:15px;" onclick="closeModal('modal-gacha')">ĐÓNG</button>
+    </div>
+</div>
+
+<div id="modal-top3" class="modal">
+    <div class="modal-content" style="max-width: 420px;">
+        <h3 style="color:#6c5ce7; margin-top:0;">🏆 TOP 3 CHỈ SỐ CAO NHẤT</h3>
+        <p style="font-size:12px; color:#aaa; margin-top:-5px;">Tự động tính theo ATK + HP, có cộng quirk.</p>
+        <div id="team-list" style="display:flex; justify-content:center; gap:8px; margin-top:10px; min-height:60px;"></div>
+        <button class="action-btn" style="background:#444; width:100%; margin-top:15px;" onclick="closeModal('modal-top3')">ĐÓNG</button>
+    </div>
+</div>
+
+    <div id="modal-x10" class="modal">
+        <div class="modal-content">
+            <h3 style="color:#ff9f43; margin-top:0;">🎉 KẾT QUẢ x10</h3>
+            <div class="grid-10" id="grid-results"></div>
+            <div class="u3-actions">
+                <button class="action-btn" id="u3-roll-again" onclick="ui3RollAgain()">🎰 ROLL x10 LẠI (350G)</button>
+                <button class="action-btn" style="background:#444;" onclick="closeModal('modal-x10')">XONG</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="modal-dex" class="modal">
+        <div class="modal-content">
+            <h3 style="color:#6c5ce7; margin-bottom:5px">BỘ SƯU TẬP</h3>
+            <p id="dex-stats" style="font-size: 0.8rem; color: #888; margin-bottom:8px"></p>
+            <div class="u3-progress"><i id="u3-dex-bar"></i></div>
+            <div class="u3-dextools">
+                <input id="u3-dex-search" type="search" placeholder="🔍 Tìm nhân vật đã sở hữu..." autocomplete="off">
+                <div class="u3-chips" id="u3-dex-chips">
+                    <button type="button" class="on" data-f="all">Tất cả</button>
+                    <button type="button" data-f="owned">Đã có</button>
+                    <button type="button" data-f="missing">Chưa có</button>
+                    <button type="button" data-f="evo">Tiến hóa được</button>
+                </div>
+            </div>
+            <div class="dex-grid" id="dex-grid"></div>
+            <div id="u3-dex-empty" class="u3-empty" style="display:none">Không có nhân vật phù hợp bộ lọc.</div>
+            <button class="action-btn" style="background:#444; width:100%; margin-top:10px" onclick="closeModal('modal-dex')">ĐÓNG</button>
+        </div>
+    </div>
+
+  <div id="quirk-modal" class="modal">
+        <div class="modal-content" style="max-width: 450px;">
+            <h3 style="color:#e91e63; margin-top:0;">💎QUIRK SHOP</h3>
+            <p style="font-size: 12px; color: #aaa;">Gắn đá để tăng thêm % Công hoặc % HP cho tướng!</p>
+            <p>Vàng hiện có: <span id="quirk-gold" style="color:gold; font-weight:bold;">0</span></p>
+            <div class="quirk-result-area" id="quirk-results"></div>
+            
+            <div style="display: flex; gap: 10px; margin: 15px 0;">
+                <button class="action-btn" style="background:#4caf50; flex:1;" onclick="rollQuirk(1)">Roll x1 (150G)</button>
+                <button class="action-btn" style="background:#2196f3; flex:1;" onclick="rollQuirk(10)">Roll x10 (1350G)</button>
+            </div>
+            
+            <div style="display: flex; gap: 10px; margin-bottom: 10px;">
+                <button class="action-btn" style="background:#ff9f43; flex:1; font-size:11px;" onclick="promptUnequip()">🔓 THÁO ĐÁ</button>
+                <button id="btn-delete-mode" class="action-btn" style="background:#607d8b; flex:1; font-size:11px;" onclick="toggleDeleteMode()">🗑️ BÁN ĐÁ (TẮT)</button>
+            </div>
+
+            <hr style="border-color: #333;">
+            <h4 style="margin: 10px 0 5px; color: #fff;">Kho Đá Của Bạn</h4>
+            <div class="quirk-grid" id="quirk-inv-grid"></div>
+            <button class="action-btn" style="background:#444; width:100%; margin-top:15px;" onclick="closeModal('quirk-modal')">ĐÓNG</button>
+        </div>
+    </div>
+
+<script src="assets/manifest.js"></script>
+<script src="js/00-asset-manager.js"></script>
+<script src="js/00b-audio-manager.js"></script>
+<script src="js/01-state-config.js"></script>
+<script src="js/02-data-characters.js"></script>
+<script src="js/02c-pack-rapi.js"></script>
+<script src="js/02c-pack-anis.js"></script>
+<script src="js/02c-pack-gojo-awakened.js"></script>
+<script src="js/02c-pack-rin-fx.js"></script>
+<script src="js/02c-pack-geto-fx.js"></script>
+<script src="js/02c-pack-megumi-fx.js"></script>
+<script src="js/02c-pack-tsunade-fx.js"></script>
+<script src="js/02c-pack-nami-fx.js"></script>
+<script src="js/02c-pack-sanji-fx.js"></script>
+<script src="js/02c-pack-kabuto-fx.js"></script>
+<script src="js/02c-pack-kakuzu-fx.js"></script>
+<script src="js/02c-pack-flash-fx.js"></script>
+<script src="js/02c-pack-superman-fx.js"></script>
+<script src="js/90-studio-data.js"></script>
+<script src="js/90-studio-order.js"></script>
+<script src="js/90-studio-apply.js"></script>
+<script src="js/02b-character-art.js"></script>
+<script src="js/03-gacha-economy.js"></script>
+<script src="js/04a-combat-log.js"></script>
+<script src="js/battle/00-registry.js"></script>
+<script src="js/battle/skills-01.js"></script>
+<script src="js/battle/skills-02.js"></script>
+<script src="js/battle/skills-03.js"></script>
+<script src="js/battle/skills-04.js"></script>
+<script src="js/battle/skills-05.js"></script>
+<script src="js/battle/skills-06.js"></script>
+<script src="js/battle/skills-07.js"></script>
+<script src="js/battle/skills-08.js"></script>
+<script src="js/battle/skills-09.js"></script>
+<script src="js/battle/skills-10.js"></script>
+<script src="js/battle/skills-11.js"></script>
+<script src="js/battle/skills-12.js"></script>
+<script src="js/battle/skills-pack-rapi.js"></script>
+<script src="js/battle/skills-pack-anis.js"></script>
+<script src="js/battle/skills-pack-gojo-awakened.js"></script>
+<script src="js/04-battle-engine.js"></script>
+<script src="js/05-battle-render.js"></script>
+<script src="js/06-backgrounds-ui.js"></script>
+<script src="js/07-asset-hooks.js"></script>
+
+<!-- ========== BATTLE MODAL (SÂN ĐẤU) ========== -->
+<div id="modal-battle" class="modal">
+  <div class="modal-content" style="max-width: 450px;">
+    <h3 id="battle-title" style="color:#ff4757; margin-top:0;">💥 TIÊU DIỆT QUÁI 💥</h3>
+    <div style="display: flex; justify-content: space-between; margin-top: 15px;">
+      <div id="player-side" style="width: 48%; display: flex; flex-direction: column; gap: 8px;"></div>
+      <div style="width: 4%; font-weight: bold; color: #ffca28; display: flex; align-items: center; justify-content: center;">VS</div>
+      <div id="enemy-side" style="width: 48%; display: flex; flex-direction: column; gap: 8px;"></div>
+    </div>
+  </div>
+</div>
+<!-- PASSIVE INFO MODAL -->
+<div id="passive-modal" class="modal">
+  <div class="modal-content" style="max-width: 400px;">
+    <h3 style="color:#ffaa00; margin-top:0;">📜 Thông Tin Võ Sĩ</h3>
+    <div id="passive-content" style="text-align: left;">
+      <!-- Nội dung sẽ được điền bằng JavaScript -->
+    </div>
+    <button class="action-btn" style="background:#444; width:100%; margin-top:15px;" onclick="closeModal('passive-modal')">← QUAY LẠI</button>
+</div>
+</div>
+
+<div id="vs-toast-container"></div>
+
+<script src="js/08-server-ao.js"></script>
+<!-- ===== GACHA CUTSCENE OVERLAY (STAR) ===== -->
+<div id="gacha-cutscene-overlay" style="display:none;">
+    <div class="star-spiral-container">
+        <div class="star-ring r1">
+            <div class="star"></div><div class="star"></div><div class="star"></div><div class="star"></div><div class="star"></div>
+            <div class="star"></div><div class="star"></div><div class="star"></div><div class="star"></div><div class="star"></div>
+        </div>
+        <div class="star-ring r2">
+            <div class="star"></div><div class="star"></div><div class="star"></div><div class="star"></div><div class="star"></div>
+            <div class="star"></div><div class="star"></div><div class="star"></div><div class="star"></div><div class="star"></div>
+        </div>
+        <div class="star-core-glow"></div>
+        <div class="star-burst-flash" id="starBurstFlash"></div>
+    </div>
+    <div class="star-result-grid" id="starResultGrid"></div>
+</div>
+
+<!-- ===== AXE CUTSCENE OVERLAY ===== -->
+<div id="axe-cutscene-overlay" style="display:none;">
+    <div class="axe-scene">
+        <div class="lake"></div>
+        <div class="boy"></div>
+        <div class="axe-fairy" id="axeFairy"></div>
+        <div class="axe-item" id="axeItem"></div>
+    </div>
+    <div class="axe-result-grid" id="axeResultGrid"></div>
+</div>
+<script src="js/09-ui-v2.js"></script>
+
+
+<script src="js/10-banner-gift.js"></script>
+<!-- ===== RNGX UPGRADE PACK: toast, pity, daily, gold floaters, UI polish ===== -->
+<link rel="stylesheet" href="css/11-rngx.css">
+<div id="rx-toasts" aria-live="polite"></div>
+<button id="rx-qbtn" class="rx-qbtn" type="button">📋 Nhiệm vụ<b id="rx-qdot" style="display:none">0</b></button>
+<div id="rx-qm"><div class="rx-box"><h3>📋 Nhiệm vụ hôm nay</h3><div style="color:#9a97b0;font-size:12px">Làm mới lúc 0h giờ Việt Nam</div><div id="rx-qlist"></div><button id="rx-qclose" style="width:100%;margin-top:14px;padding:11px;border:0;border-radius:10px;background:#3a3654;color:#fff;font-weight:700;cursor:pointer">Đóng</button></div></div>
+<button id="rx-daily" type="button">🎁 Quà ngày</button>
+<script src="js/11-rngx.js"></script>
+
+
+<!-- =====================================================================
+     LIMIT BREAKER — Ngôi Sao Bạc Mệnh (NSBM): vật phẩm, đập thẻ, aura stardust
+     ===================================================================== -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+  <linearGradient id="lb-silver" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#ffffff"/><stop offset=".42" stop-color="#d4dbff"/>
+    <stop offset=".75" stop-color="#8f9ce6"/><stop offset="1" stop-color="#f1f3ff"/>
+  </linearGradient>
+</defs></svg>
+
+<link rel="stylesheet" href="css/12-limit-break.css">
+
+<div id="modal-lb" class="modal">
+  <div class="modal-content">
+    <div class="lb-head">
+      <h3><span id="lb-title-star"></span> LIMIT BREAKER</h3>
+      <div class="lb-res">
+        <span class="lb-chip"><span id="lb-m-icon"></span><b id="lb-m-star">0</b></span>
+        <span class="lb-chip lb-cgold">💰 <b id="lb-m-gold">0</b></span>
+      </div>
+    </div>
+    <div id="lb-view-list">
+      <p class="lb-sub">Mỗi lần đập cần <b>1 Ngôi Sao Bạc Mệnh</b> + vàng. Thắng PVE / Rank có <b>32%</b> tỷ lệ rơi sao mỗi trận thắng (hoàn toàn ngẫu nhiên). Chọn nhân vật để bắt đầu.</p>
+      <input id="lb-search" type="search" placeholder="🔍 Tìm nhân vật..." autocomplete="off">
+      <div id="lb-grid" class="lb-grid"></div>
+    </div>
+    <div id="lb-view-forge" style="display:none"></div>
+    <button class="action-btn" style="background:#444;width:100%;margin-top:12px" onclick="closeModal('modal-lb')">ĐÓNG</button>
+  </div>
+</div>
+
+<script src="js/12-limit-break.js"></script>
+
+
+<!-- =====================================================================
+     TRAO ĐỔI DANH DỰ VÀNG — rương rơi, tiền tệ, shop hoàng gia (bộ khung)
+     ===================================================================== -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+  <linearGradient id="hd-gold" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#fff6c2"/><stop offset=".35" stop-color="#ffd54a"/><stop offset=".7" stop-color="#d99a00"/><stop offset="1" stop-color="#ffe58a"/>
+  </linearGradient>
+  <linearGradient id="hd-wood" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#7a2f5a"/><stop offset=".55" stop-color="#4a1a40"/><stop offset="1" stop-color="#2a0f2a"/>
+  </linearGradient>
+</defs></svg>
+
+<link rel="stylesheet" href="css/13-honor-trade.css">
+
+<div id="modal-honor" class="modal">
+  <div class="modal-content">
+    <div class="hd-dust"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="hd-top">
+      <div class="hd-crest" id="hd-crest"></div>
+      <h3 class="hd-title">TRAO ĐỔI DANH DỰ VÀNG</h3>
+      <div class="hd-sub">Cửa hàng Hoàng Gia · Độc quyền</div>
+      <div class="hd-orn">❖ ✦ ❖</div>
+    </div>
+    <div class="hd-balance"><span id="hd-bal-ic"></span><b id="hd-bal">0</b><small>DANH DỰ VÀNG</small></div>
+    <div class="hd-how">Thắng <b>PVE / Rank</b>: <b>5%</b> rơi Rương Danh Dự Vàng · Mỗi lượt <b>Gacha</b>: <b>20%</b> nhận rương tặng kèm. Mỗi rương chứa <b>1–333</b> Danh Dự Vàng. Nhân vật độc quyền <b>chỉ có thể đổi</b>, không thể quay.</div>
+    <div class="hd-grid" id="hd-grid"></div>
+    <button class="hd-close" onclick="closeModal('modal-honor')">ĐÓNG</button>
+  </div>
+</div>
+<div id="hd-confirm"><div class="hd-cbox" id="hd-cbox"></div></div>
+
+<script src="js/13-honor-trade.js"></script>
+
+
+<link rel="stylesheet" href="css/14-ui-v3.css">
+<script src="js/14-ui-v3.js"></script>
+<script src="js/15-vx-rework.js"></script>
+
+<link rel="stylesheet" href="css/20-nikke-ui.css">
+<script src="js/20-nikke-ui.js"></script>
+
+<!-- Trận đấu · Triển khai · Kết quả · Bộ sưu tập · Top 3 (concept NIKKE) -->
+<link rel="stylesheet" href="css/21-nikke-game.css">
+<link rel="stylesheet" href="css/23-nikke-guild.css">
+<link rel="stylesheet" href="css/24-perf.css">
+<script src="js/21-nikke-battle.js"></script>
+<script src="js/22-nikke-collection.js"></script>
+<script src="js/23-nikke-guild.js"></script>
+<script src="js/24-perf.js"></script>
+<link rel="stylesheet" href="css/25-mobile-opt.css">
+<script src="js/25-mobile-opt.js"></script>
+<script src="js/26-firebase-cloud.js"></script>
+<script data-srng-ota="1">
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('./sw-ota.js').catch(function () {});
+  });
+}
+</script>
+</body>
+</html>
