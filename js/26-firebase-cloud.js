@@ -79,6 +79,8 @@
   var cloudApi = null;
   var currentUser = null;
 
+  var redirectChecked = false;
+
   async function ensureFirebase() {
     if (cloudApi) return cloudApi;
     var base = 'https://www.gstatic.com/firebasejs/' + SDK_VER + '/';
@@ -90,10 +92,27 @@
     var fbAuth = authMod.getAuth(fbApp);
     var fbDb = fsMod.getFirestore(fbApp, FIREBASE_CFG.firestoreDatabaseId);
     cloudApi = { authMod: authMod, fsMod: fsMod, auth: fbAuth, db: fbDb };
+
+    if (!redirectChecked) {
+      redirectChecked = true;
+      try {
+        var res = await authMod.getRedirectResult(fbAuth);
+        if (res && res.user) currentUser = res.user;
+      } catch (e) {}
+    }
+
     return cloudApi;
   }
 
   function injectStandaloneCloudUi() {
+    // Kiểm tra kết quả redirect ngay khi mở lại từ màn hình đăng nhập Google
+    ensureFirebase().then(function (api) {
+      api.authMod.onAuthStateChanged(api.auth, function (u) {
+        currentUser = u;
+        if (typeof refreshUi === 'function') refreshUi();
+      });
+    }).catch(function () {});
+
     var style = document.createElement('style');
     style.textContent = [
       '#srng-cloud-fab{position:fixed;right:10px;bottom:10px;z-index:99999;background:#111827;color:#e2e8f0;border:1px solid #334155;border-radius:10px;padding:7px 11px;font:600 11px/1.2 system-ui,sans-serif;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.45)}',
@@ -148,10 +167,8 @@
       sheet.style.display = 'flex';
       try {
         var api = await ensureFirebase();
-        api.authMod.onAuthStateChanged(api.auth, function (u) {
-          currentUser = u;
-          refreshUi();
-        });
+        currentUser = api.auth.currentUser || currentUser;
+        refreshUi();
       } catch (e) {
         statusEl.textContent = 'Không thể khởi tạo kết nối Firebase: ' + (e && e.message ? e.message : e);
       }
@@ -165,11 +182,32 @@
       try {
         var api = await ensureFirebase();
         var provider = new api.authMod.GoogleAuthProvider();
-        var res = await api.authMod.signInWithPopup(api.auth, provider);
-        currentUser = res.user;
-        refreshUi();
+        provider.setCustomParameters({ prompt: 'select_account' });
+        var isApkWebView = /;s*wv)|Capacitor/i.test(navigator.userAgent) || Boolean(window.Capacitor) || (document.referrer && document.referrer.indexOf('android-app://') === 0);
+        if (isApkWebView) {
+          statusEl.textContent = 'Đang chuyển tới trang đăng nhập Google...';
+          await api.authMod.signInWithRedirect(api.auth, provider);
+          return;
+        }
+        try {
+          var res = await api.authMod.signInWithPopup(api.auth, provider);
+          currentUser = res.user;
+          refreshUi();
+        } catch (popupErr) {
+          var code = popupErr && popupErr.code ? popupErr.code : '';
+          if (code === 'auth/popup-blocked' || code === 'auth/operation-not-supported-in-this-environment' || code === 'auth/internal-error') {
+            await api.authMod.signInWithRedirect(api.auth, provider);
+          } else {
+            throw popupErr;
+          }
+        }
       } catch (e) {
-        statusEl.textContent = 'Đăng nhập thất bại: ' + (e && e.message ? e.message : e);
+        var msg = e && e.message ? e.message : String(e);
+        if (msg.indexOf('unauthorized-domain') !== -1) {
+          statusEl.textContent = 'Domain ' + window.location.hostname + ' chưa được thêm vào Authorized domains trong Firebase Console -> Authentication -> Settings.';
+        } else {
+          statusEl.textContent = 'Đăng nhập thất bại: ' + msg;
+        }
       }
     };
 
