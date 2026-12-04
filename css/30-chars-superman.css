@@ -1,0 +1,338 @@
+/* =====================================================================
+   SUPERMAN (DC) – superman_dc · "Solar Heat Sweep" + "Man of Steel · Last Stand"
+   Prefix mới: sup-. Chuỗi 3 giai đoạn (1.55s): Chuẩn bị (0-420ms) -> Thi triển (420-1050ms) -> Kết thúc (1050-1550ms).
+   ===================================================================== */
+
+.superman-container {
+  width: 52px;
+  height: 52px;
+  animation: sup-idle 2.4s ease-in-out infinite;
+  filter: drop-shadow(0 0 12px rgba(70, 165, 255, 0.55)) drop-shadow(0 0 20px rgba(255, 210, 80, 0.35));
+}
+
+.superman-container .superman-torso {
+  background: radial-gradient(circle at 50% 26%, #2f74ff 0 24%, #1542a8 62%, #0b2260 100%);
+  border: 1px solid rgba(160, 215, 255, 0.35);
+  box-shadow: inset 0 0 10px rgba(255, 255, 255, 0.16), 0 0 12px rgba(55, 145, 255, 0.35);
+}
+.superman-container .superman-torso::after {
+  content: '';
+  position: absolute;
+  left: 3px;
+  right: 3px;
+  bottom: 4px;
+  height: 4px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, #c98a00, #ffe566, #c98a00);
+  box-shadow: 0 0 6px rgba(255, 215, 70, 0.75);
+}
+.superman-container .superman-arm {
+  background: linear-gradient(180deg, #2b6ef5, #12368f);
+}
+.superman-container .superman-cape {
+  background: linear-gradient(180deg, rgba(225, 36, 48, 0.98), rgba(125, 10, 22, 1));
+  box-shadow: inset 0 0 12px rgba(255, 190, 120, 0.16), 0 4px 12px rgba(190, 20, 35, 0.35);
+}
+.superman-container .superman-cape::before,
+.superman-container .superman-cape::after {
+  background: linear-gradient(180deg, rgba(235, 45, 58, 0.98), rgba(105, 8, 18, 1));
+}
+.superman-container .superman-emblem {
+  color: #ff2e3b;
+  background: radial-gradient(circle at 35% 30%, #fff6a8, #ffd026 65%, #b87400 100%);
+  border: 1px solid #ff3b47;
+  text-shadow: 0 0 4px rgba(140, 0, 0, 0.65);
+  box-shadow: 0 0 10px rgba(255, 225, 95, 0.9), inset 0 0 4px rgba(255, 255, 255, 0.45);
+}
+.superman-container .superman-face::after {
+  content: '';
+  position: absolute;
+  left: 2px;
+  right: 2px;
+  top: -2px;
+  height: 7px;
+  border-radius: 9px 9px 3px 3px;
+  background: radial-gradient(circle at 35% 40%, #26324d, #0a0f1f 80%);
+}
+.superman-container .superman-face::before {
+  top: 7px;
+  height: 3px;
+  background: linear-gradient(90deg, transparent, #ff3b3b 25%, #fff3a1 50%, #ff3b3b 75%, transparent);
+  box-shadow: 0 0 8px rgba(255, 70, 70, 0.85);
+}
+.superman-container .superman-heat {
+  opacity: 0;
+  animation: none;
+}
+
+.superman-container[data-sup-stacks="1"] .superman-solar-aura { opacity: 0.95; filter: blur(3px) brightness(1.15); }
+.superman-container[data-sup-stacks="2"] .superman-solar-aura { opacity: 1; filter: blur(3px) brightness(1.35); animation-duration: 1.3s; }
+.superman-container[data-sup-stacks="3"] .superman-solar-aura { opacity: 1; filter: blur(4px) brightness(1.65); animation-duration: 0.75s; }
+.superman-container[data-sup-stacks="3"] .superman-orbit-1 { animation-duration: 2.2s; }
+
+.sup-pips {
+  position: absolute;
+  left: 50%;
+  bottom: -14px;
+  translate: -50% 0;
+  display: flex;
+  gap: 5px;
+  z-index: 12;
+  pointer-events: none;
+}
+.sup-pips i {
+  display: block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: rgba(16, 32, 68, 0.72);
+  border: 1px solid rgba(255, 215, 95, 0.45);
+  box-shadow: inset 0 0 3px rgba(0, 0, 0, 0.6);
+  transition: transform 0.2s ease, background 0.2s ease;
+}
+.superman-container[data-sup-stacks="1"] .sup-pips i:nth-child(-n+1),
+.superman-container[data-sup-stacks="2"] .sup-pips i:nth-child(-n+2),
+.superman-container[data-sup-stacks="3"] .sup-pips i:nth-child(-n+3) {
+  background: radial-gradient(circle at 35% 35%, #ffffff, #ffd84d 55%, #ff6b2b 100%);
+  border-color: #fff6c2;
+  box-shadow: 0 0 7px #ffd84d, 0 0 12px rgba(255, 120, 40, 0.75);
+  transform: scale(1.15);
+}
+.superman-container[data-sup-stacks="3"] .sup-pips i { animation: sup-pip-pulse 0.4s infinite alternate; }
+
+.sup-solar-flare {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 108px;
+  height: 108px;
+  margin: -54px 0 0 -54px;
+  border-radius: 50%;
+  z-index: 11;
+  opacity: 0;
+  pointer-events: none;
+  mix-blend-mode: screen;
+  background: radial-gradient(circle, #ffffff 0%, rgba(255, 232, 120, 0.92) 26%, rgba(255, 90, 55, 0.48) 54%, transparent 74%);
+}
+.sup-shockwave {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 96px;
+  height: 96px;
+  margin: -48px 0 0 -48px;
+  border-radius: 50%;
+  z-index: 9;
+  opacity: 0;
+  pointer-events: none;
+  border: 2.5px solid rgba(255, 235, 130, 0.95);
+  box-shadow: 0 0 16px rgba(255, 200, 60, 0.8), inset 0 0 12px rgba(95, 195, 255, 0.65);
+}
+
+.superman-container.sup-cast,
+.superman-container.sup-stand { z-index: 55; }
+.superman-container.sup-cast { animation: sup-cast-body var(--sup-dur, 1.55s) cubic-bezier(0.18, 0.86, 0.22, 1); }
+.superman-container.sup-cast .superman-solar-aura { animation: sup-cast-aura var(--sup-dur, 1.55s) ease-out; }
+.superman-container.sup-cast .superman-cape { animation: sup-cast-cape var(--sup-dur, 1.55s) ease-out; }
+.superman-container.sup-cast .superman-arm-left { animation: sup-cast-arm-l var(--sup-dur, 1.55s) ease-out; }
+.superman-container.sup-cast .superman-arm-right { animation: sup-cast-arm-r var(--sup-dur, 1.55s) ease-out; }
+.superman-container.sup-cast .superman-emblem { animation: sup-cast-emblem var(--sup-dur, 1.55s) ease-out; }
+.superman-container.sup-cast .superman-heat-beam { animation: sup-cast-beam var(--sup-dur, 1.55s) ease-out; }
+.superman-container.sup-cast .sup-solar-flare { animation: sup-cast-flare var(--sup-dur, 1.55s) ease-out; }
+.superman-container.sup-cast .sup-shockwave { animation: sup-cast-shock var(--sup-dur, 1.55s) ease-out; }
+.superman-container.sup-cast .superman-landing-crack { animation: sup-cast-crack var(--sup-dur, 1.55s) ease-out; }
+.superman-container.sup-cast .sup-pips i { animation: sup-pip-spend var(--sup-dur, 1.55s) ease-out; }
+
+.superman-container.sup-stand { animation: sup-stand-body 1.55s cubic-bezier(0.16, 0.84, 0.2, 1); }
+.superman-container.sup-stand .superman-solar-aura { animation: sup-stand-aura 1.55s ease-out; }
+.superman-container.sup-stand .superman-cape { animation: sup-stand-cape 1.55s ease-out; }
+.superman-container.sup-stand .superman-arm-left { animation: sup-stand-arm-l 1.55s ease-out; }
+.superman-container.sup-stand .superman-arm-right { animation: sup-stand-arm-r 1.55s ease-out; }
+.superman-container.sup-stand .superman-emblem { animation: sup-cast-emblem 1.55s ease-out; }
+.superman-container.sup-stand .sup-solar-flare { animation: sup-stand-flare 1.55s ease-out; }
+.superman-container.sup-stand .sup-shockwave { animation: sup-stand-shock 1.55s ease-out; }
+.superman-container.sup-stand .superman-justice-ring { animation: superman-ult-ring 1.55s ease-out; }
+
+@keyframes sup-idle { 0%, 100% { translate: 0 0; rotate: -0.8deg; } 50% { translate: 0 -4px; rotate: 0.8deg; } }
+@keyframes sup-pip-pulse { from { filter: brightness(1); } to { filter: brightness(1.45) drop-shadow(0 0 6px #fff); } }
+@keyframes sup-pip-spend { 0% { transform: scale(1.4); filter: brightness(2); } 45% { transform: scale(0.5); opacity: 0.25; } 100% { transform: scale(1); opacity: 1; } }
+
+@keyframes sup-cast-body {
+  0%   { translate: 0 0; scale: 1; filter: none; }
+  16%  { translate: calc(var(--sup-dx, 0) * -0.45px) 4px; scale: 0.92 1.06; filter: brightness(1.45); }
+  27%  { translate: calc(var(--sup-dx, 0) * -0.7px) -4px; scale: 1.08; filter: brightness(2) drop-shadow(0 0 14px #ffd84d); }
+  38%  { translate: calc(var(--sup-dx, 0) * 1.15px) calc(var(--sup-dy, 0) * 0.9px); scale: 1.24; filter: brightness(2.35) saturate(1.35); }
+  64%  { translate: calc(var(--sup-dx, 0) * 0.85px) calc(var(--sup-dy, 0) * 0.6px); scale: 1.16; filter: brightness(1.85); }
+  76%  { translate: 0 3px; scale: 1.05 0.95; filter: brightness(1.4); }
+  100% { translate: 0 0; scale: 1; filter: none; }
+}
+@keyframes sup-cast-aura {
+  0% { scale: 0.9; opacity: 0.8; }
+  27% { scale: 1.35; opacity: 1; filter: blur(2px) brightness(1.8); }
+  50% { scale: 1.95; opacity: 0.95; filter: blur(5px) brightness(2.2); }
+  100% { scale: 1; opacity: 0.9; filter: blur(3px); }
+}
+@keyframes sup-cast-cape {
+  0% { transform: translateX(-50%) skewX(0deg) scaleY(1); }
+  27% { transform: translateX(-50%) skewX(-16deg) scaleY(1.12); }
+  55% { transform: translateX(-50%) skewX(18deg) scaleY(1.16); }
+  100% { transform: translateX(-50%) skewX(0deg) scaleY(1); }
+}
+@keyframes sup-cast-arm-l {
+  0% { transform: rotate(20deg); }
+  27% { transform: rotate(42deg) translateY(-2px); }
+  52% { transform: rotate(-68deg) translateX(6px) translateY(-6px); }
+  100% { transform: rotate(20deg); }
+}
+@keyframes sup-cast-arm-r {
+  0% { transform: rotate(-20deg); }
+  27% { transform: rotate(-42deg) translateY(-2px); }
+  52% { transform: rotate(52deg) translateX(-4px); }
+  100% { transform: rotate(-20deg); }
+}
+@keyframes sup-cast-emblem {
+  0%, 100% { filter: brightness(1); scale: 1; }
+  27% { filter: brightness(2) drop-shadow(0 0 8px #ffd84d); scale: 1.15; }
+  50% { filter: brightness(2.8) drop-shadow(0 0 14px #ffffff); scale: 1.28; }
+}
+@keyframes sup-cast-beam {
+  0%, 25% { opacity: 0; transform: translate(-50%, -50%) scaleX(0); }
+  34% { opacity: 1; transform: translate(-50%, -50%) scaleX(1.2); }
+  62% { opacity: 1; transform: translate(-50%, -50%) scaleX(2.3); }
+  100% { opacity: 0; transform: translate(-50%, -50%) scaleX(2.8); }
+}
+@keyframes sup-cast-flare {
+  0%, 24% { opacity: 0; scale: 0.3; }
+  32% { opacity: 1; scale: 1.35; }
+  66% { opacity: 0.55; scale: 1.75; }
+  100% { opacity: 0; scale: 2.1; }
+}
+@keyframes sup-cast-shock {
+  0%, 28% { opacity: 0; scale: 0.35; }
+  36% { opacity: 1; scale: 0.95; }
+  72% { opacity: 0.65; scale: 1.9; }
+  100% { opacity: 0; scale: 2.5; }
+}
+@keyframes sup-cast-crack {
+  0%, 62% { opacity: 0; transform: translateX(-50%) scaleX(0); }
+  72% { opacity: 1; transform: translateX(-50%) scaleX(1.3); }
+  100% { opacity: 0; transform: translateX(-50%) scaleX(2.2); }
+}
+
+@keyframes sup-stand-body {
+  0% { translate: 0 0; scale: 1; filter: none; }
+  24% { translate: 0 -7px; scale: 0.94; filter: brightness(1.7) drop-shadow(0 0 12px #58b8ff); }
+  45% { translate: 0 -10px; scale: 1.28; filter: brightness(2.6) drop-shadow(0 0 22px #ffd84d); }
+  72% { translate: 0 -2px; scale: 1.08; filter: brightness(1.5); }
+  100% { translate: 0 0; scale: 1; filter: none; }
+}
+@keyframes sup-stand-aura {
+  0% { scale: 0.85; opacity: 0.8; }
+  42% { scale: 2.3; opacity: 1; filter: blur(4px) brightness(2.4); }
+  100% { scale: 1; opacity: 0.95; filter: blur(3px); }
+}
+@keyframes sup-stand-cape {
+  0% { transform: translateX(-50%) scaleX(1); }
+  42% { transform: translateX(-50%) scaleX(1.32) translateY(-3px); }
+  100% { transform: translateX(-50%) scaleX(1); }
+}
+@keyframes sup-stand-arm-l {
+  0% { transform: rotate(20deg); }
+  24% { transform: rotate(-35deg); }
+  45% { transform: rotate(78deg) translateY(-3px); }
+  100% { transform: rotate(20deg); }
+}
+@keyframes sup-stand-arm-r {
+  0% { transform: rotate(-20deg); }
+  24% { transform: rotate(35deg); }
+  45% { transform: rotate(-78deg) translateY(-3px); }
+  100% { transform: rotate(-20deg); }
+}
+@keyframes sup-stand-flare {
+  0%, 20% { opacity: 0; scale: 0.25; }
+  42% { opacity: 1; scale: 2.1; }
+  75% { opacity: 0.45; scale: 2.5; }
+  100% { opacity: 0; scale: 2.8; }
+}
+@keyframes sup-stand-shock {
+  0%, 24% { opacity: 0; scale: 0.3; }
+  44% { opacity: 1; scale: 1.45; }
+  80% { opacity: 0.5; scale: 2.4; }
+  100% { opacity: 0; scale: 2.9; }
+}
+
+.sup-fx-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 99990;
+  overflow: hidden;
+}
+.sup-fx-beam {
+  position: fixed;
+  height: 8px;
+  border-radius: 999px;
+  transform-origin: 0 50%;
+  background: linear-gradient(90deg, #ffffff 0%, #fff29c 18%, #ff3b30 55%, #ff9500 88%, rgba(255, 60, 40, 0) 100%);
+  box-shadow: 0 0 14px #ff3b30, 0 0 28px rgba(255, 215, 75, 0.9);
+  mix-blend-mode: screen;
+}
+.sup-fx-beam.sup-fx-beam-sub {
+  height: 4px;
+  opacity: 0.85;
+  box-shadow: 0 0 10px #ff5e3a, 0 0 18px rgba(255, 215, 75, 0.7);
+}
+.sup-fx-ring {
+  position: fixed;
+  width: 68px;
+  height: 68px;
+  margin: -34px 0 0 -34px;
+  border-radius: 50%;
+  border: 2.5px solid #ffd84d;
+  box-shadow: 0 0 18px rgba(255, 216, 77, 0.9), inset 0 0 12px rgba(95, 195, 255, 0.7);
+}
+.sup-fx-ring.sup-fx-ring-crimson {
+  border-color: #ff453a;
+  box-shadow: 0 0 22px rgba(255, 69, 58, 0.95), inset 0 0 12px rgba(255, 220, 110, 0.8);
+}
+.sup-fx-spark {
+  position: fixed;
+  width: 14px;
+  height: 2.5px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, #ffffff, #ffd84d, #ff3b30);
+  box-shadow: 0 0 8px #ffd84d;
+}
+.sup-fx-pillar {
+  position: fixed;
+  width: 56px;
+  height: 150px;
+  margin: -110px 0 0 -28px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(255, 245, 180, 0) 0%, rgba(255, 224, 102, 0.75) 45%, rgba(90, 185, 255, 0.45) 85%, transparent 100%);
+  filter: blur(3px);
+  mix-blend-mode: screen;
+}
+.sup-fx-num {
+  position: fixed;
+  font-weight: 900;
+  font-size: 13px;
+  letter-spacing: 0.4px;
+  color: #fff6c2;
+  text-shadow: 0 1px 3px #000, 0 0 10px #ff6a2b, 0 0 18px rgba(255, 215, 75, 0.9);
+  white-space: nowrap;
+}
+.sup-fx-num.sup-fx-crit {
+  font-size: 15px;
+  color: #ffffff;
+  text-shadow: 0 1px 3px #000, 0 0 12px #ff2d20, 0 0 24px #ffd84d;
+}
+.sup-fx-num.sup-fx-shield {
+  color: #9be7ff;
+  text-shadow: 0 1px 3px #000, 0 0 10px #38b6ff, 0 0 18px rgba(120, 220, 255, 0.85);
+}
+.sup-fx-num.sup-fx-heal {
+  color: #b8ffcf;
+  text-shadow: 0 1px 3px #000, 0 0 10px #2ed573, 0 0 18px rgba(100, 255, 160, 0.85);
+}
+.sup-txt { animation: fadeOutUp 1.75s ease-out forwards; }

@@ -1,0 +1,344 @@
+/* =====================================================================
+   ANIS (NIKKE) – SUNNY RUSH · c_epic        Prefix: anis-
+   Phần 1: model trong thẻ (đầu + tóc vàng cam + ahoge + kẹp tóc + khăn + giáp thân + SMG tang trống)
+   Phần 2: animation theo class do JS bật trên .anis-container
+       .anis-active-skill  Sunny Barrage 1.6s : idle → tụ lực → ngắm → 6 phát bùng nổ → hồi phục (Quá Nhiệt)
+       .anis-active-vow    Không Bỏ Ai Lại 1.4s    .anis-active-heal  Tớ Ổn Mà! 1.2s
+   Phần 3: lớp FX gắn <body> (.anis-fx-*): đạn bay tới kẻ địch, tia lửa, sao choáng, vòng mặt trời…
+   Mọi animation KHÔNG dùng fill-mode forwards: kết thúc tự về trạng thái nền (trung tính),
+   nên perf-low (0.001s) không làm kẹt hình. Sát thương tính hoàn toàn trong JS.
+   Trạng thái do JS đặt: data-stacks="0..8" (Hype), data-heat="1" (Quá Nhiệt).
+   ===================================================================== */
+
+@keyframes anis-spin    { to { transform: rotate(360deg); } }
+@keyframes anis-hover   { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-1.5px); } }
+@keyframes anis-breathe { from { opacity: .45; transform: scale(.94); } to { opacity: .85; transform: scale(1.07); } }
+@keyframes anis-blink   { 0%,91%,100% { transform: scaleY(1); } 94% { transform: scaleY(.1); } }
+@keyframes anis-twinkle { 0% { opacity: 0; transform: translateY(0) scale(.5) rotate(0); } 30% { opacity: 1; } 100% { opacity: 0; transform: translateY(-20px) scale(.2) rotate(120deg); } }
+@keyframes anis-sway    { 0%,100% { transform: rotate(6deg); } 50% { transform: rotate(-8deg); } }
+@keyframes anis-sway-r  { 0%,100% { transform: rotate(-6deg); } 50% { transform: rotate(9deg); } }
+@keyframes anis-ahoge   { 0%,100% { transform: rotate(8deg); } 50% { transform: rotate(-12deg); } }
+@keyframes anis-scarf   { 0%,100% { transform: skewX(0); } 50% { transform: skewX(-5deg) scaleX(1.03); } }
+@keyframes anis-ready   { 0%,100% { box-shadow: 0 0 4px #ffb300; } 50% { box-shadow: 0 0 10px #fff3d0, 0 0 6px #ff7a1a; } }
+
+/* ---------- Khung ---------- */
+.anis-container {
+  width: 52px; height: 52px; position: relative;
+  isolation: isolate; z-index: 1;
+  filter: drop-shadow(0 0 7px rgba(255, 170, 40, .55));
+  animation: anis-hover 2.6s ease-in-out infinite;
+}
+.anis-container * { pointer-events: none; box-sizing: border-box; }
+.anis-container > * { position: absolute; }
+
+.anis-aura {
+  inset: -50%; border-radius: 50%; z-index: 1; opacity: .6; filter: blur(6px);
+  background: radial-gradient(circle, rgba(255,243,208,.35) 0%, rgba(255,179,0,.28) 32%, rgba(255,122,26,.14) 56%, transparent 72%);
+  animation: anis-breathe 2.4s ease-in-out infinite alternate;
+}
+/* Mặt trời sau lưng: tia nắng xoay chậm (dấu ấn "Sunny") */
+.anis-sun {
+  left: -9px; top: -9px; width: 70px; height: 70px; border-radius: 50%; z-index: 1; opacity: .55;
+  background: repeating-conic-gradient(from 0deg, rgba(255,214,90,.55) 0deg 9deg, transparent 9deg 22.5deg);
+  -webkit-mask: radial-gradient(circle, transparent 28%, #000 36%, #000 62%, transparent 70%);
+          mask: radial-gradient(circle, transparent 28%, #000 36%, #000 62%, transparent 70%);
+  animation: anis-spin 14s linear infinite;
+}
+.anis-ring { border-radius: 50%; z-index: 2; }
+.anis-ring-o { inset: -30%; border: 1px dashed rgba(255,200,80,.65); box-shadow: 0 0 6px rgba(255,160,30,.6); animation: anis-spin 9s linear infinite; }
+.anis-ring-i { inset: -8%; border: 1px solid rgba(255,243,208,.4); border-top-color: #ffb300; border-bottom-color: #ff7a1a; animation: anis-spin 5s linear infinite reverse; }
+.anis-shock  { inset: 6px; border-radius: 50%; z-index: 4; border: 2px solid rgba(255,200,70,.95); box-shadow: 0 0 10px #ffb300; opacity: 0; }
+.anis-bubble { z-index: 4; inset: -22%; border-radius: 50%; opacity: 0; border: 2px solid rgba(255,235,150,.95);
+  background: radial-gradient(circle, transparent 55%, rgba(255,200,60,.32) 100%); box-shadow: 0 0 12px rgba(255,200,60,.8), inset 0 0 10px rgba(255,243,208,.6); }
+.anis-spark { z-index: 3; width: 3px; height: 3px; border-radius: 50%; background: #ffe27a; box-shadow: 0 0 5px #ffb300; opacity: 0; bottom: 18px; animation: anis-twinkle 2.4s ease-out infinite; }
+.anis-s1 { left: 8px; }
+.anis-s2 { left: 26px; animation-delay: -.9s; }
+.anis-s3 { left: 42px; animation-delay: -1.6s; }
+
+/* ---------- Tóc 2 bím, khăn ---------- */
+.anis-tail { z-index: 3; transform-origin: 50% 0; border-radius: 50% 50% 60% 60% / 15% 15% 85% 85%; }
+.anis-tail-a { left: 1px; top: 11px; width: 10px; height: 27px; background: linear-gradient(180deg, #ffd24a, #f0940c 65%, #b25a08); animation: anis-sway 2.4s ease-in-out infinite; }
+.anis-tail-b { left: 41px; top: 11px; width: 10px; height: 24px; background: linear-gradient(180deg, #ffd24a, #f0940c 65%, #b25a08); animation: anis-sway-r 2.4s ease-in-out infinite; animation-delay: -1.1s; }
+.anis-scarf {
+  left: 9px; top: 28px; width: 34px; height: 7px; z-index: 7; transform-origin: 50% 0;
+  border-radius: 6px 6px 9px 9px; border: 1px solid #7a3d08;
+  background: linear-gradient(180deg, #fff3d0, #ffc24a 70%, #ff8a1f);
+  animation: anis-scarf 3s ease-in-out infinite;
+}
+
+/* ---------- Thân giáp + chữ A + giáp vai ---------- */
+.anis-body {
+  left: 12px; bottom: 3px; width: 28px; height: 19px; z-index: 5;
+  border-radius: 9px 9px 6px 6px; border: 1px solid #07060a; border-top: 2px solid #ffb300;
+  background: linear-gradient(180deg, #3b3346, #17131e);
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: inset 0 -3px 4px rgba(0,0,0,.45); transform-origin: 50% 100%;
+}
+.anis-body::before { content: ""; position: absolute; left: 3px; right: 3px; top: 4px; height: 1px; background: rgba(255,243,208,.5); }
+.anis-body::after  { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: linear-gradient(90deg, #ff7a1a, #ffd24a, #ff7a1a); border-radius: 0 0 5px 5px; opacity: .85; }
+.anis-letter { font: 900 10px/1 sans-serif; color: #fff3d0; text-shadow: 0 0 4px #ff9d1a, 0 0 2px #000; margin-top: 3px; }
+.anis-pauldron {
+  left: 6px; bottom: 11px; width: 13px; height: 9px; z-index: 7; border-radius: 7px 7px 3px 3px;
+  background: linear-gradient(180deg, #fff3d0, #ffb84a 55%, #c86a10); border: 1px solid #07060a; border-top: 2px solid #fff3d0;
+}
+
+/* ---------- Đầu: tóc vàng cam, mái, mắt hổ phách, má hồng ---------- */
+.anis-core {
+  left: 11px; top: 0; width: 30px; height: 30px; z-index: 6; border-radius: 50%; overflow: hidden;
+  background: radial-gradient(circle at 50% 75%, #fff0e0, #f7cfb0 85%);
+  box-shadow: 0 0 0 1.5px #3a1c04, 0 0 8px rgba(255,170,40,.6), inset 0 -3px 5px rgba(160,70,10,.18);
+  transform-origin: 50% 80%;
+}
+.anis-core > * { position: absolute; }
+.anis-hair { left: -2px; top: -4px; width: 34px; height: 19px; border-radius: 50% 50% 42% 42%; background: radial-gradient(circle at 50% 10%, #ffe27a, #ffb21c 55%, #e07a08); }
+.anis-bang { top: 7px; width: 12px; height: 10px; background: linear-gradient(180deg, #ffc83d, #e8890c); }
+.anis-bang-l { left: 1px; border-radius: 0 0 70% 10%; transform: skewX(8deg); }
+.anis-bang-r { right: 1px; border-radius: 0 0 10% 70%; transform: skewX(-8deg); }
+.anis-eye {
+  top: 14px; width: 6px; height: 8px; border-radius: 50%; border: 1px solid #5a2a05;
+  background: radial-gradient(circle at 50% 70%, #ffb21c, #d9560a 80%);
+  transform-origin: 50% 60%; animation: anis-blink 4.6s ease-in-out infinite;
+}
+.anis-eye::after { content: ""; position: absolute; left: 1px; top: 1px; width: 2px; height: 3px; border-radius: 50%; background: #fff; }
+.anis-eye-l { left: 6px; }
+.anis-eye-r { right: 6px; animation-delay: .05s; }
+.anis-blush { top: 21px; width: 5px; height: 3px; border-radius: 50%; background: rgba(255,95,150,.55); filter: blur(.5px); }
+.anis-blush-l { left: 3px; }
+.anis-blush-r { right: 3px; }
+.anis-mouth { left: 11px; top: 23px; width: 8px; height: 4.5px; border-radius: 1px 1px 8px 8px; background: linear-gradient(180deg, #8a2430 55%, #ff7a8a 55%); border: 1px solid #5a1420; }
+
+/* ---------- Ahoge (sợi tóc dựng) + kẹp tóc ---------- */
+.anis-ahoge { left: 24px; top: -6px; width: 4px; height: 11px; z-index: 8; border-radius: 60% 60% 30% 30% / 80% 80% 20% 20%; background: linear-gradient(180deg, #ffe27a, #ffa91c); transform-origin: 50% 100%; animation: anis-ahoge 1.9s ease-in-out infinite; }
+.anis-clip { left: 14px; top: 5px; width: 8px; height: 3px; z-index: 9; border-radius: 2px; transform: rotate(-22deg); background: linear-gradient(90deg, #ff5fa2, #ffd0e6); box-shadow: 0 0 4px #ff5fa2; }
+
+/* ---------- SMG tang trống: thân + ống + trống đạn + báng cầm ---------- */
+.anis-gun { left: 27px; top: 29px; width: 30px; height: 15px; z-index: 8; transform-origin: 14% 55%; }
+.anis-gun > * { position: absolute; }
+.anis-smg {
+  left: 3px; top: 3px; width: 23px; height: 6px; border-radius: 2px; border: 1px solid #07060a;
+  background: linear-gradient(180deg, #fff3d0 0 28%, #6a5a7a 28% 60%, #241d2e);
+}
+.anis-smg::before { content: ""; position: absolute; left: -4px; top: 0; width: 6px; height: 5px; background: #2b2436; border: 1px solid #07060a; border-radius: 2px; }
+.anis-smg::after  { content: ""; position: absolute; right: -4px; top: 1px; width: 5px; height: 2px; background: #ffb300; border-radius: 1px; box-shadow: 0 0 4px #ff9d1a; transition: background .2s, box-shadow .2s; }
+.anis-drum { left: 10px; top: 8px; width: 8px; height: 8px; border-radius: 50%; border: 1px solid #07060a; background: radial-gradient(circle, #ffe27a 0 22%, #2b2436 24% 60%, #ffb300 62% 72%, #17131e 74%); animation: anis-spin 3.5s linear infinite; }
+.anis-grip { left: 19px; top: 8px; width: 4px; height: 6px; border-radius: 0 0 2px 2px; background: #241d2e; border: 1px solid #07060a; transform: skewX(-10deg); }
+.anis-flash {
+  right: -19px; top: 18px; width: 26px; height: 26px; z-index: 9; border-radius: 50%; opacity: 0;
+  background: radial-gradient(circle, #fff 0%, #ffe27a 26%, #ff9d1a 55%, transparent 72%);
+}
+.anis-shell { z-index: 9; left: 33px; top: 28px; width: 3px; height: 4px; border-radius: 1px; background: linear-gradient(180deg, #fff3c0, #d9962a); opacity: 0; }
+.anis-sh2 { left: 36px; }
+.anis-sh3 { left: 30px; }
+.anis-steam { z-index: 9; left: 46px; top: 24px; width: 7px; height: 7px; border-radius: 50%; opacity: 0; background: radial-gradient(circle, rgba(255,255,255,.85), rgba(255,230,180,.35) 70%, transparent); filter: blur(.6px); }
+.anis-st2 { left: 40px; top: 26px; width: 9px; height: 9px; }
+
+/* ---------- Hype: 8 ô đạn nhỏ phía dưới ---------- */
+.anis-pips { z-index: 10; left: 0; right: 0; bottom: -10px; display: flex; justify-content: center; gap: 1.5px; }
+.anis-pip { display: block; width: 4.5px; height: 7px; border-radius: 2px 2px 1px 1px; background: rgba(40,24,6,.85); border: 1px solid rgba(255,200,80,.5); transition: background .15s, box-shadow .15s; }
+.anis-container[data-stacks="1"] .anis-p1,
+.anis-container[data-stacks="2"] .anis-p1,
+.anis-container[data-stacks="3"] .anis-p1,
+.anis-container[data-stacks="4"] .anis-p1,
+.anis-container[data-stacks="5"] .anis-p1,
+.anis-container[data-stacks="6"] .anis-p1,
+.anis-container[data-stacks="7"] .anis-p1,
+.anis-container[data-stacks="8"] .anis-p1 { background: linear-gradient(180deg, #fff3d0 0 38%, #ffb300 38% 100%); box-shadow: 0 0 5px #ff9d1a; }
+.anis-container[data-stacks="2"] .anis-p2,
+.anis-container[data-stacks="3"] .anis-p2,
+.anis-container[data-stacks="4"] .anis-p2,
+.anis-container[data-stacks="5"] .anis-p2,
+.anis-container[data-stacks="6"] .anis-p2,
+.anis-container[data-stacks="7"] .anis-p2,
+.anis-container[data-stacks="8"] .anis-p2 { background: linear-gradient(180deg, #fff3d0 0 38%, #ffb300 38% 100%); box-shadow: 0 0 5px #ff9d1a; }
+.anis-container[data-stacks="3"] .anis-p3,
+.anis-container[data-stacks="4"] .anis-p3,
+.anis-container[data-stacks="5"] .anis-p3,
+.anis-container[data-stacks="6"] .anis-p3,
+.anis-container[data-stacks="7"] .anis-p3,
+.anis-container[data-stacks="8"] .anis-p3 { background: linear-gradient(180deg, #fff3d0 0 38%, #ffb300 38% 100%); box-shadow: 0 0 5px #ff9d1a; }
+.anis-container[data-stacks="4"] .anis-p4,
+.anis-container[data-stacks="5"] .anis-p4,
+.anis-container[data-stacks="6"] .anis-p4,
+.anis-container[data-stacks="7"] .anis-p4,
+.anis-container[data-stacks="8"] .anis-p4 { background: linear-gradient(180deg, #fff3d0 0 38%, #ffb300 38% 100%); box-shadow: 0 0 5px #ff9d1a; }
+.anis-container[data-stacks="5"] .anis-p5,
+.anis-container[data-stacks="6"] .anis-p5,
+.anis-container[data-stacks="7"] .anis-p5,
+.anis-container[data-stacks="8"] .anis-p5 { background: linear-gradient(180deg, #fff3d0 0 38%, #ffb300 38% 100%); box-shadow: 0 0 5px #ff9d1a; }
+.anis-container[data-stacks="6"] .anis-p6,
+.anis-container[data-stacks="7"] .anis-p6,
+.anis-container[data-stacks="8"] .anis-p6 { background: linear-gradient(180deg, #fff3d0 0 38%, #ffb300 38% 100%); box-shadow: 0 0 5px #ff9d1a; }
+.anis-container[data-stacks="7"] .anis-p7,
+.anis-container[data-stacks="8"] .anis-p7 { background: linear-gradient(180deg, #fff3d0 0 38%, #ffb300 38% 100%); box-shadow: 0 0 5px #ff9d1a; }
+.anis-container[data-stacks="8"] .anis-p8 { background: linear-gradient(180deg, #fff3d0 0 38%, #ffb300 38% 100%); box-shadow: 0 0 5px #ff9d1a; }
+.anis-container[data-stacks="8"] .anis-pip { animation: anis-ready 1s ease-in-out infinite; }
+.anis-container[data-stacks="8"] .anis-sun { opacity: .95; }
+.anis-container[data-stacks="8"] .anis-smg::after { background: #fff; box-shadow: 0 0 8px #ffe27a, 0 0 12px #ff9d1a; }
+
+/* Quá Nhiệt: hơi nước bốc lên, súng đỏ ửng, mắt lờ đờ */
+@keyframes anis-steam { 0% { opacity: 0; transform: translate(0,0) scale(.5); } 25% { opacity: .85; } 100% { opacity: 0; transform: translate(4px,-16px) scale(1.7); } }
+.anis-container[data-heat="1"] .anis-steam { animation: anis-steam 1.1s ease-out infinite; }
+.anis-container[data-heat="1"] .anis-st2 { animation-delay: -.5s; }
+.anis-container[data-heat="1"] .anis-smg::after { background: #ff3b1a; box-shadow: 0 0 8px #ff3b1a; }
+.anis-container[data-heat="1"] .anis-eye { transform: scaleY(.7); animation: none; }
+.anis-container[data-heat="1"] .anis-sun { opacity: .3; }
+
+/* =====================================================================
+   PHẦN 2 – SUNNY BARRAGE (.anis-active-skill, 1.6s)
+   0–18% tụ lực (cúi người, mặt trời phình) → 18–32% ngắm (mắt híp) → 32–72% 6 phát bùng nổ (giật súng, chớp nòng, vỏ đạn)
+   → 72–100% hồi phục (thở hắt, hơi nước). Keyframe cuối = trạng thái nền; không fill-mode.
+   ===================================================================== */
+@keyframes anis-gun-barrage {
+  0% { transform: none; }
+  14% { transform: rotate(-12deg) translate(-2px,-3px); }
+  30% { transform: rotate(-4deg) translate(-1px,-1px); }
+  34%,41%,48%,55%,62% { transform: rotate(-7deg) translate(-3px,0); }
+  38%,45%,52%,59%,66% { transform: rotate(-3deg) translate(0,0); }
+  69% { transform: rotate(-11deg) translate(-5px,1px); }
+  78% { transform: rotate(10deg) translate(0,2px); }
+  100% { transform: none; }
+}
+@keyframes anis-flash-barrage {
+  0%,32% { opacity: 0; transform: scale(.4); }
+  34%,41%,48%,55%,62% { opacity: 1; transform: scale(1.1); }
+  38%,45%,52%,59%,66% { opacity: 0; transform: scale(.6); }
+  69% { opacity: 1; transform: scale(1.7); }
+  76% { opacity: 0; transform: scale(2.1); }
+  100% { opacity: 0; transform: none; }
+}
+@keyframes anis-shell-a { 0%,33% { opacity: 0; transform: none; } 36% { opacity: 1; } 56% { opacity: 1; transform: translate(-9px,-15px) rotate(260deg); } 60%,100% { opacity: 0; transform: none; } }
+@keyframes anis-shell-b { 0%,44% { opacity: 0; transform: none; } 47% { opacity: 1; } 66% { opacity: 1; transform: translate(-3px,-18px) rotate(-200deg); } 70%,100% { opacity: 0; transform: none; } }
+@keyframes anis-shell-c { 0%,53% { opacity: 0; transform: none; } 56% { opacity: 1; } 74% { opacity: 1; transform: translate(-12px,-10px) rotate(320deg); } 78%,100% { opacity: 0; transform: none; } }
+@keyframes anis-body-barrage {
+  0% { transform: none; } 14% { transform: translateY(2px) scaleY(.93); } 30% { transform: translateY(1px) scaleY(.97); }
+  34%,48%,62% { transform: translateX(-1px); } 41%,55%,69% { transform: translateX(.5px); }
+  76% { transform: translateY(1px) scaleY(.95); } 100% { transform: none; }
+}
+@keyframes anis-core-barrage {
+  0% { transform: none; filter: none; } 14% { transform: translateY(1px) rotate(-3deg); }
+  30% { transform: scale(1.03); filter: brightness(1.25); }
+  34%,48%,62% { transform: translate(-1px,0) scale(1.03); } 41%,55%,69% { transform: translate(.5px,0) scale(1.03); }
+  72% { filter: brightness(1.2); } 80% { transform: rotate(-4deg) translateY(1px); filter: none; } 100% { transform: none; filter: none; }
+}
+@keyframes anis-eye-barrage { 0% { transform: none; } 14% { transform: scale(1.3,1.25); } 30%,68% { transform: scale(1.4,.55); } 78% { transform: scale(1,1.1); } 100% { transform: none; } }
+@keyframes anis-sun-barrage {
+  0% { transform: rotate(0) scale(1); opacity: .55; } 18% { transform: rotate(70deg) scale(1.25); opacity: .95; }
+  34% { transform: rotate(160deg) scale(1.7); opacity: 1; } 72% { transform: rotate(300deg) scale(2); opacity: .8; }
+  100% { transform: rotate(360deg) scale(1); opacity: .55; }
+}
+@keyframes anis-aura-barrage { 0% { opacity: .6; transform: none; } 30% { opacity: 1; transform: scale(1.35); } 70% { opacity: 1; transform: scale(1.5); } 100% { opacity: .6; transform: none; } }
+@keyframes anis-ring-barrage { 0% { transform: rotate(0) scale(1); } 40% { transform: rotate(300deg) scale(1.35); } 100% { transform: rotate(720deg) scale(1); } }
+@keyframes anis-shock-barrage { 0%,66% { opacity: 0; transform: scale(.4); } 70% { opacity: 1; transform: scale(1); } 99% { opacity: 0; transform: scale(3.2); } 100% { opacity: 0; transform: none; } }
+@keyframes anis-ahoge-barrage { 0%,100% { transform: rotate(8deg); } 20%,70% { transform: rotate(0) scaleY(1.35); } }
+@keyframes anis-tail-a-barrage { 0%,100% { transform: rotate(6deg); } 20%,70% { transform: rotate(-30deg) scaleY(1.2); } }
+@keyframes anis-tail-b-barrage { 0%,100% { transform: rotate(-6deg); } 20%,70% { transform: rotate(32deg) scaleY(1.2); } }
+@keyframes anis-scarf-barrage { 0%,100% { transform: none; } 30%,70% { transform: skewX(-12deg) scaleX(1.1); } }
+@keyframes anis-pip-spent { 0%,30% { background: #fff3d0; box-shadow: 0 0 8px #ffe27a; } 42%,100% { background: rgba(40,24,6,.85); box-shadow: none; } }
+@keyframes anis-steam-end { 0%,70% { opacity: 0; transform: none; } 80% { opacity: .9; transform: translate(1px,-4px) scale(1); } 100% { opacity: 0; transform: translate(5px,-20px) scale(1.8); } }
+.anis-container.anis-active-skill .anis-gun    { animation: anis-gun-barrage 1.6s ease-out; }
+.anis-container.anis-active-skill .anis-flash  { animation: anis-flash-barrage 1.6s ease-out; }
+.anis-container.anis-active-skill .anis-sh1    { animation: anis-shell-a 1.6s ease-out; }
+.anis-container.anis-active-skill .anis-sh2    { animation: anis-shell-b 1.6s ease-out; }
+.anis-container.anis-active-skill .anis-sh3    { animation: anis-shell-c 1.6s ease-out; }
+.anis-container.anis-active-skill .anis-body   { animation: anis-body-barrage 1.6s ease-out; }
+.anis-container.anis-active-skill .anis-core   { animation: anis-core-barrage 1.6s ease-out; }
+.anis-container.anis-active-skill .anis-eye    { animation: anis-eye-barrage 1.6s ease-out; }
+.anis-container.anis-active-skill .anis-sun    { animation: anis-sun-barrage 1.6s ease-in-out; }
+.anis-container.anis-active-skill .anis-aura   { animation: anis-aura-barrage 1.6s ease-out; }
+.anis-container.anis-active-skill .anis-ring-i { animation: anis-ring-barrage 1.6s ease-out; }
+.anis-container.anis-active-skill .anis-ring-o { animation: anis-ring-barrage 1.6s ease-out reverse; }
+.anis-container.anis-active-skill .anis-shock  { animation: anis-shock-barrage 1.6s ease-out; }
+.anis-container.anis-active-skill .anis-ahoge  { animation: anis-ahoge-barrage 1.6s ease-in-out; }
+.anis-container.anis-active-skill .anis-tail-a { animation: anis-tail-a-barrage 1.6s ease-in-out; }
+.anis-container.anis-active-skill .anis-tail-b { animation: anis-tail-b-barrage 1.6s ease-in-out; }
+.anis-container.anis-active-skill .anis-scarf  { animation: anis-scarf-barrage 1.6s ease-in-out; }
+.anis-container.anis-active-skill .anis-pip    { animation: anis-pip-spent 1.6s linear; }
+.anis-container.anis-active-skill .anis-steam  { animation: anis-steam-end 1.6s ease-out; }
+
+/* =====================================================================
+   KHÔNG BỎ AI LẠI (.anis-active-vow, 1.4s): cúi đầu nghẹn ngào → siết súng → ngẩng lên, lời thề rực nắng
+   ===================================================================== */
+@keyframes anis-aura-vow { 0% { opacity: .6; transform: none; } 55% { opacity: 1; transform: scale(1.5); filter: blur(6px) brightness(1.3); } 100% { opacity: .6; transform: none; filter: blur(6px); } }
+@keyframes anis-sun-vow { 0% { transform: rotate(0) scale(1); opacity: .55; } 55% { transform: rotate(180deg) scale(1.9); opacity: 1; } 100% { transform: rotate(300deg) scale(1); opacity: .55; } }
+@keyframes anis-core-vow { 0% { transform: none; filter: none; } 20% { transform: translateY(1px) rotate(-6deg); filter: brightness(.92); } 55% { transform: translateY(-2px) scale(1.1); filter: brightness(1.3); } 100% { transform: none; filter: none; } }
+@keyframes anis-eye-vow { 0% { transform: none; box-shadow: none; } 20% { transform: scale(1.25,1.4); box-shadow: 0 4px 3px -1px rgba(150,220,255,.95); } 55% { transform: scale(1.5,.5); box-shadow: none; } 100% { transform: none; box-shadow: none; } }
+@keyframes anis-mouth-vow { 0%,100% { height: 4.5px; border-radius: 1px 1px 8px 8px; } 20% { height: 2px; border-radius: 2px; } 60% { height: 6.5px; border-radius: 1px 1px 9px 9px; } }
+@keyframes anis-gun-vow { 0%,100% { transform: none; } 30%,70% { transform: rotate(-22deg) translate(-2px,-4px); } }
+@keyframes anis-body-vow { 0%,100% { transform: none; } 55% { transform: scale(1.07); } }
+@keyframes anis-shock-vow { 0%,50% { opacity: 0; transform: scale(.4); } 56% { opacity: 1; transform: scale(1); } 99% { opacity: 0; transform: scale(3); } 100% { opacity: 0; transform: none; } }
+@keyframes anis-bubble-vow { 0%,35% { opacity: 0; transform: scale(.6); } 60% { opacity: 1; transform: scale(1.12); } 100% { opacity: 0; transform: scale(1.4); } }
+.anis-container.anis-active-vow .anis-aura   { animation: anis-aura-vow 1.4s ease-out; }
+.anis-container.anis-active-vow .anis-sun    { animation: anis-sun-vow 1.4s ease-in-out; }
+.anis-container.anis-active-vow .anis-core   { animation: anis-core-vow 1.4s ease-in-out; }
+.anis-container.anis-active-vow .anis-eye    { animation: anis-eye-vow 1.4s ease-in-out; }
+.anis-container.anis-active-vow .anis-mouth  { animation: anis-mouth-vow 1.4s ease-in-out; }
+.anis-container.anis-active-vow .anis-gun    { animation: anis-gun-vow 1.4s ease-in-out; }
+.anis-container.anis-active-vow .anis-body   { animation: anis-body-vow 1.4s ease-in-out; }
+.anis-container.anis-active-vow .anis-shock  { animation: anis-shock-vow 1.4s ease-out; }
+.anis-container.anis-active-vow .anis-bubble { animation: anis-bubble-vow 1.4s ease-out; }
+.anis-container.anis-active-vow .anis-ring-i { animation: anis-ring-barrage 1.4s ease-out; }
+
+/* =====================================================================
+   TỚ ỔN MÀ! (.anis-active-heal, 1.2s): nhún nhảy, nháy mắt, cười toe, vòng sáng hồi máu
+   ===================================================================== */
+@keyframes anis-core-heal { 0%,100% { transform: none; } 25% { transform: translateY(-4px) rotate(4deg); } 45% { transform: translateY(1px) scaleY(.94); } 65% { transform: translateY(-1px); } }
+@keyframes anis-body-heal { 0%,100% { transform: none; } 25% { transform: translateY(-3px); } 45% { transform: translateY(1px) scaleY(.93); } }
+@keyframes anis-wink { 0%,100% { transform: none; } 38%,62% { transform: scaleY(.1); } }
+@keyframes anis-eye-glint { 0%,100% { transform: none; box-shadow: none; } 40%,70% { transform: scale(1.2); box-shadow: 0 0 5px #fff, 0 0 8px #ffe27a; } }
+@keyframes anis-mouth-heal { 0%,100% { width: 8px; left: 11px; height: 4.5px; } 40%,70% { width: 11px; left: 9.5px; height: 6.5px; } }
+@keyframes anis-aura-heal { 0% { opacity: .6; filter: blur(6px); transform: none; } 50% { opacity: 1; filter: blur(6px) hue-rotate(55deg) brightness(1.2); transform: scale(1.4); } 100% { opacity: .6; filter: blur(6px); transform: none; } }
+@keyframes anis-bubble-heal { 0% { opacity: 0; transform: scale(.5); border-color: rgba(190,255,170,.95); } 35% { opacity: 1; transform: scale(1.1); } 100% { opacity: 0; transform: scale(1.35); border-color: rgba(190,255,170,.95); } }
+@keyframes anis-tail-bounce-a { 0%,100% { transform: rotate(6deg); } 25% { transform: rotate(-22deg); } 45% { transform: rotate(14deg); } }
+@keyframes anis-tail-bounce-b { 0%,100% { transform: rotate(-6deg); } 25% { transform: rotate(24deg); } 45% { transform: rotate(-14deg); } }
+.anis-container.anis-active-heal .anis-core   { animation: anis-core-heal 1.2s ease-in-out; }
+.anis-container.anis-active-heal .anis-body   { animation: anis-body-heal 1.2s ease-in-out; }
+.anis-container.anis-active-heal .anis-eye-l  { animation: anis-wink 1.2s ease-in-out; }
+.anis-container.anis-active-heal .anis-eye-r  { animation: anis-eye-glint 1.2s ease-in-out; }
+.anis-container.anis-active-heal .anis-mouth  { animation: anis-mouth-heal 1.2s ease-in-out; }
+.anis-container.anis-active-heal .anis-aura   { animation: anis-aura-heal 1.2s ease-out; }
+.anis-container.anis-active-heal .anis-bubble { animation: anis-bubble-heal 1.2s ease-out; }
+.anis-container.anis-active-heal .anis-tail-a { animation: anis-tail-bounce-a 1.2s ease-in-out; }
+.anis-container.anis-active-heal .anis-tail-b { animation: anis-tail-bounce-b 1.2s ease-in-out; }
+.anis-container.anis-active-heal .anis-sun    { animation: anis-sun-vow 1.2s ease-in-out; }
+
+/* =====================================================================
+   PHẦN 3 – LỚP FX GẮN <body> (AnisFX trong skills-pack-anis.js)
+   Vẽ bằng Web Animations API; mỗi phần tử tự gỡ sau khi xong. Bỏ qua hoàn toàn khi perf-low.
+   ===================================================================== */
+.anis-fx-layer { position: fixed; left: 0; top: 0; right: 0; bottom: 0; pointer-events: none; z-index: 99998; overflow: hidden; }
+.anis-fx-layer > * { position: absolute; pointer-events: none; will-change: transform, opacity; }
+.anis-fx-bolt { width: 46px; height: 3px; margin-top: -1.5px; border-radius: 3px; transform-origin: 0 50%; background: linear-gradient(90deg, transparent, rgba(255,190,60,.85) 45%, #fff 92%); box-shadow: 0 0 6px #ffb300, 0 0 12px rgba(255,170,30,.6); }
+.anis-fx-bolt-big { width: 92px; height: 6px; margin-top: -3px; background: linear-gradient(90deg, transparent, rgba(255,214,90,.95) 40%, #fffbe0 92%); box-shadow: 0 0 10px #ffe27a, 0 0 22px rgba(255,150,30,.85); }
+.anis-fx-ring { width: 30px; height: 30px; margin: -15px 0 0 -15px; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 0 12px #ffb300, inset 0 0 8px #ffb300; }
+.anis-fx-spark { width: 9px; height: 2px; margin: -1px 0 0 -4px; background: #ffe27a; box-shadow: 0 0 5px #ff9d1a; }
+.anis-fx-num { transform: translate(-50%, -50%); font: 900 14px/1 sans-serif; color: #fff; text-shadow: 0 0 4px #ff9d1a, 0 0 8px #000, 0 1px 2px #000; white-space: nowrap; }
+.anis-fx-num-big { font-size: 21px; color: #ffe27a; }
+.anis-fx-num-heal { color: #d6ffb8; text-shadow: 0 0 4px #5fd06a, 0 0 8px #000; }
+.anis-fx-tint { left: 0; top: 0; right: 0; bottom: 0; opacity: 0; background: radial-gradient(circle at var(--x) var(--y), rgba(255,200,60,.36), rgba(255,120,20,.16) 40%, transparent 72%); }
+.anis-fx-tint-hot { background: radial-gradient(circle at var(--x) var(--y), rgba(255,226,122,.55), rgba(255,140,20,.3) 38%, rgba(60,20,0,.3) 85%); }
+.anis-fx-wheel { width: 96px; height: 96px; margin: -48px 0 0 -48px; border-radius: 50%;
+  background: repeating-conic-gradient(from 0deg, rgba(255,226,122,.85) 0deg 10deg, transparent 10deg 30deg);
+  -webkit-mask: radial-gradient(circle, transparent 18%, #000 30%, #000 70%, transparent 74%); mask: radial-gradient(circle, transparent 18%, #000 30%, #000 70%, transparent 74%); }
+.anis-fx-star { margin: -8px 0 0 -8px; font: 900 16px/16px sans-serif; text-shadow: 0 0 6px currentColor; }
+.anis-fx-star::before { content: "\2605"; }
+.anis-fx-heart { margin: -8px 0 0 -8px; font: 900 15px/15px sans-serif; color: #ff7aa8; text-shadow: 0 0 6px #ff5fa2; }
+.anis-fx-heart::before { content: "\2665"; }
+.anis-fx-plus { margin: -6px 0 0 -6px; font: 900 14px/12px sans-serif; color: #d6ffb8; text-shadow: 0 0 5px #5fd06a, 0 0 3px #000; }
+.anis-fx-plus::before { content: "+"; }
+.anis-fx-dizzy { width: 38px; height: 18px; margin: -9px 0 0 -19px; font: 900 13px/18px sans-serif; color: #ffe27a; text-align: center; letter-spacing: 11px; text-indent: 11px; text-shadow: 0 0 6px #ff9d1a; white-space: nowrap; }
+.anis-fx-dizzy::before { content: "\2605\2605"; }
+.anis-fx-pillar { width: 34px; height: 180px; margin-left: -17px; transform-origin: 50% 100%; background: linear-gradient(0deg, rgba(255,200,60,.85), rgba(255,243,208,.35) 55%, transparent); filter: blur(1px); }
+.anis-fx-shock { width: 30px; height: 30px; margin: -15px 0 0 -15px; border-radius: 50%; border: 3px solid rgba(255,214,90,.9); box-shadow: 0 0 14px #ffb300, inset 0 0 10px rgba(255,179,0,.5); }
+
+/* thẻ bị trúng đạn: chỉ đổi filter nên không đụng layout/z-index */
+@keyframes anis-hit-flash { 0% { filter: brightness(2.2) saturate(1.6) sepia(.4); } 100% { filter: none; } }
+.anis-hit { animation: anis-hit-flash .28s ease-out; }
+
+/* ---------- Text skill (không fill-mode → perf-low vẫn hiện tới khi JS gỡ) ---------- */
+@keyframes anis-text-rise {
+  0%   { opacity: 0; transform: translateX(-50%) translateY(14px) scale(.85); }
+  12%  { opacity: 1; transform: translateX(-50%) translateY(0) scale(1.08); }
+  22%  { transform: translateX(-50%) translateY(0) scale(1); }
+  78%  { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); }
+  100% { opacity: 0; transform: translateX(-50%) translateY(-18px) scale(1); }
+}

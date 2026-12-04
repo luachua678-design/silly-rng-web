@@ -1,0 +1,312 @@
+/* =====================================================================
+   KAKUZU (AKATSUKI) – kakuzu_akatsuki · "Ngũ Tâm・Địa Oán Ngu"
+   Chỉ THÊM: không sửa .kz-* / .kakuzu-container cũ (css/02). Prefix mới: kzx-
+   (kz-* còn dùng chung với Kakashi/Zabuza ở css/03 nên TUYỆT ĐỐI không đổi tên lớp cũ.)
+
+   Thi triển "Ngũ Hành Mặt Nạ" (--kzx-dur = 2.0s):
+     chuẩn bị 0–28%  : thân co lại, sợi chỉ đen bung ra, 3 mặt nạ bị hút vào ngực, mắt rực, 5 tim đập dồn
+     thi triển 28–55%: lao tới, chớp đỏ-cam, mặt nạ phóng đi (bay trong lớp FX gắn <body>)
+     kết thúc 55–100%: chỉ co về, mặt nạ quay lại nảy lên, về trạng thái nghỉ
+   Hồi sinh "Địa Oán Ngu" (2.4s):
+     chuẩn bị 0–38%  : thân xám đi, co rúm, chỉ khâu chằng chịt
+     thi triển 38–60%: chớp trắng, tim đập lại, bung chỉ
+     kết thúc 60–100%: ánh đỏ tắt dần, về trạng thái nghỉ
+   Class kích hoạt (JS gắn/gỡ):  .kakuzu-container.kzx-cast   |   .kakuzu-container.kzx-revive
+   Thuộc tính JS: data-kzx-hearts="5|3" (5 = còn mạng hồi sinh, 3 = đã dùng) · --kzx-dx/--kzx-dy (px, hướng lao tới)
+   Mọi animation kết thúc ở trạng thái trung tính (KHÔNG fill-mode) → perf-low (0.001s) không kẹt hình.
+   Dùng thuộc tính translate/scale/rotate riêng → chồng được lên animation idle (transform) cũ.
+   ===================================================================== */
+
+/* ---------- dọn bớt hình cũ để model gọn hơn (2 xúc tu giả cũ thay bằng 4 sợi chỉ mới) ---------- */
+.kakuzu-container .kz-earth-grudge { display: none; }
+.kakuzu-container .kzx-sigil,
+.kakuzu-container .kzx-threads,
+.kakuzu-container .kzx-flash,
+.kakuzu-container .kzx-hearts { pointer-events: none; }
+
+/* ---------- MODEL: phần tử mới ---------- */
+/* trận đồ Địa Oán Ngu dưới chân (ngôi sao 5 cánh = 5 trái tim) */
+.kzx-sigil { position: absolute; left: 50%; bottom: -16px; width: 78px; height: 26px; margin-left: -39px; z-index: 0; border-radius: 50%;
+  background:
+    radial-gradient(ellipse at center, transparent 52%, rgba(190, 20, 50, .55) 58%, transparent 66%),
+    repeating-conic-gradient(from 0deg, transparent 0 66deg, rgba(220, 40, 70, .55) 66deg 72deg);
+  -webkit-mask: radial-gradient(ellipse at center, transparent 22%, #000 26%); mask: radial-gradient(ellipse at center, transparent 22%, #000 26%);
+  opacity: .55; filter: drop-shadow(0 0 4px #8b0a20); animation: kzx-sigil-pulse 2.6s infinite alternate ease-in-out; }
+.kakuzu-container[data-kzx-hearts="3"] .kzx-sigil { opacity: .3; filter: drop-shadow(0 0 3px #3a0a14) grayscale(.5); }
+
+/* 4 sợi chỉ đen vươn ra sau lưng */
+.kzx-threads { position: absolute; inset: 0; z-index: 2; }
+.kzx-threads i { position: absolute; left: 50%; bottom: 50%; width: 3px; height: 34px; margin-left: -1.5px; border-radius: 2px; transform-origin: 50% 100%;
+  background: linear-gradient(to top, #000 0%, #14080a 55%, #a01028 100%); box-shadow: 0 0 5px rgba(160, 16, 40, .7); animation: kzx-writhe 2.2s infinite alternate ease-in-out; }
+.kzx-threads i:nth-child(1) { rotate: -78deg; height: 36px; }
+.kzx-threads i:nth-child(2) { rotate: -34deg; height: 40px; animation-delay: -.5s; }
+.kzx-threads i:nth-child(3) { rotate: 34deg;  height: 40px; animation-delay: -1s; }
+.kzx-threads i:nth-child(4) { rotate: 78deg;  height: 36px; animation-delay: -1.5s; }
+
+/* khăn trán Takigakure có vết xẹt */
+.kzx-band { position: absolute; left: 50%; top: 5px; width: 36px; height: 7px; margin-left: -18px; z-index: 6; border-radius: 3px 3px 1px 1px;
+  background: linear-gradient(#3a4252, #1a1e28); border: 1px solid #0a0c12; box-shadow: 0 1px 2px rgba(0, 0, 0, .7); }
+.kzx-band::before { content: ''; position: absolute; left: 50%; top: 1px; width: 11px; height: 3px; margin-left: -5.5px; border-radius: 1px; background: linear-gradient(#e8ecf4, #8890a4); }
+.kzx-band::after { content: ''; position: absolute; left: 50%; top: -1px; width: 14px; height: 1.5px; margin-left: -7px; background: #b0121f; transform: rotate(-24deg); transform-origin: center; box-shadow: 0 0 3px #ff2a40; }
+
+/* cổ áo Akatsuki đỏ có viền mây trắng */
+.kzx-collar { position: absolute; left: 50%; bottom: -4px; width: 42px; height: 14px; margin-left: -21px; z-index: 6; border-radius: 3px 3px 22px 22px;
+  background: linear-gradient(#e0182c 0%, #8c0c1c 55%, #24060a 100%); border-top: 2px solid #1a0508; box-shadow: 0 2px 4px rgba(0, 0, 0, .7); }
+.kzx-collar::before { content: ''; position: absolute; left: 6px; top: 3px; width: 8px; height: 5px; border-radius: 50%; background: #f4f4f4; box-shadow: 17px 4px 0 -1px #f4f4f4, 8px 6px 0 -2px #f4f4f4; opacity: .9; }
+.kzx-collar::after { content: ''; position: absolute; left: 50%; top: 0; width: 2px; height: 100%; margin-left: -1px; background: linear-gradient(#1a0508, transparent); }
+
+/* nhịp tim: quầng đỏ đập sau vết khâu */
+.kzx-heartglow { position: absolute; left: 50%; top: 56%; width: 20px; height: 20px; margin: -10px 0 0 -10px; z-index: 3; border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 60, 80, .75), rgba(160, 10, 30, .35) 50%, transparent 72%); animation: kzx-beat 1.15s infinite ease-in-out; }
+.kakuzu-container[data-kzx-hearts="3"] .kzx-heartglow { animation-duration: 1.7s; opacity: .7; }
+
+/* 5 trái tim: 1–3 mang màu Hỏa/Phong/Lôi, 4–5 là tim dự phòng (dùng để hồi sinh) */
+.kzx-hearts { position: absolute; left: 50%; bottom: -20px; translate: -50% 0; display: flex; gap: 2px; z-index: 12; }
+.kzx-hearts i { font-style: normal; font-size: 8px; line-height: 8px; color: #c01030; text-shadow: 0 0 5px rgba(255, 40, 70, .9); animation: kzx-heart-idle 1.15s infinite ease-in-out; }
+.kzx-hearts i:nth-child(1) { color: #ff6a3a; text-shadow: 0 0 5px #ff3a10; }
+.kzx-hearts i:nth-child(2) { color: #4ef0ff; text-shadow: 0 0 5px #00c8e8; animation-delay: .12s; }
+.kzx-hearts i:nth-child(3) { color: #ffe84a; text-shadow: 0 0 5px #e8c000; animation-delay: .24s; }
+.kzx-hearts i:nth-child(4) { animation-delay: .36s; }
+.kzx-hearts i:nth-child(5) { animation-delay: .48s; }
+.kakuzu-container[data-kzx-hearts="3"] .kzx-hearts i:nth-child(n+4) { color: #3a1820; text-shadow: none; animation: none; opacity: .55; }
+
+/* chớp thi triển / hồi sinh */
+.kzx-flash { position: absolute; left: 50%; top: 50%; width: 96px; height: 96px; margin: -48px 0 0 -48px; border-radius: 50%; z-index: 11; opacity: 0; mix-blend-mode: screen;
+  background: radial-gradient(circle, #fff 0%, rgba(255, 190, 120, .95) 26%, rgba(220, 40, 50, .5) 56%, transparent 75%); }
+
+/* mặt nạ: viền phát sáng đúng nguyên tố + khe mắt đỏ (giữ hình gốc, chỉ thêm) */
+.kz-mask.mask-fire::before, .kz-mask.mask-wind::before, .kz-mask.mask-lightning::before { content: ''; position: absolute; left: 50%; top: -5px; width: 6px; height: 5px; margin-left: -3px; border-radius: 50% 50% 0 0; }
+.kz-mask.mask-fire::before { background: radial-gradient(circle at 50% 100%, #ffd070, #ff4010); box-shadow: 0 0 5px #ff5a20; }
+.kz-mask.mask-wind::before { background: radial-gradient(circle at 50% 100%, #d8ffff, #20d0f0); box-shadow: 0 0 5px #3ee8ff; }
+.kz-mask.mask-lightning::before { background: radial-gradient(circle at 50% 100%, #fffbc0, #f0c000); box-shadow: 0 0 5px #ffe840; }
+
+/* ---------- KÍCH HOẠT ---------- */
+.kakuzu-container.kzx-cast, .kakuzu-container.kzx-revive { z-index: 50; }
+
+/* Ngũ Hành Mặt Nạ */
+.kakuzu-container.kzx-cast .kz-core    { animation: kz-core-idle 2s infinite alternate, kzx-core-cast var(--kzx-dur, 2s) ease-out; }
+.kakuzu-container.kzx-cast .kz-masks   { animation: kz-mask-orbit 6s linear infinite, kzx-masks-cast var(--kzx-dur, 2s) ease-in-out; }
+.kakuzu-container.kzx-cast .kzx-threads { animation: kzx-threads-cast var(--kzx-dur, 2s) ease-out; }
+.kakuzu-container.kzx-cast .kz-eyes    { animation: kzx-eyes-cast var(--kzx-dur, 2s) ease-out; }
+.kakuzu-container.kzx-cast .kz-thread-aura { animation: kz-aura-pulse 2.5s infinite alternate ease-in-out, kzx-aura-cast var(--kzx-dur, 2s) ease-out; }
+.kakuzu-container.kzx-cast .kzx-flash  { animation: kzx-flash-cast var(--kzx-dur, 2s) ease-out; }
+.kakuzu-container.kzx-cast .kzx-sigil  { animation: kzx-sigil-pulse 2.6s infinite alternate ease-in-out, kzx-sigil-cast var(--kzx-dur, 2s) ease-out; }
+.kakuzu-container.kzx-cast .kzx-hearts i { animation: kzx-heart-cast var(--kzx-dur, 2s) ease-out; }
+.kakuzu-container.kzx-cast .kzx-heartglow { animation: kzx-beat .3s infinite ease-in-out; }
+
+/* Địa Oán Ngu – hồi sinh */
+.kakuzu-container.kzx-revive .kz-core    { animation: kz-core-idle 2s infinite alternate, kzx-core-revive var(--kzx-dur, 2.4s) ease-in-out; }
+.kakuzu-container.kzx-revive .kz-masks   { animation: kz-mask-orbit 6s linear infinite, kzx-masks-revive var(--kzx-dur, 2.4s) ease-in-out; }
+.kakuzu-container.kzx-revive .kzx-threads { animation: kzx-threads-revive var(--kzx-dur, 2.4s) ease-out; }
+.kakuzu-container.kzx-revive .kz-eyes    { animation: kzx-eyes-revive var(--kzx-dur, 2.4s) ease-in-out; }
+.kakuzu-container.kzx-revive .kz-thread-aura { animation: kz-aura-pulse 2.5s infinite alternate ease-in-out, kzx-aura-revive var(--kzx-dur, 2.4s) ease-out; }
+.kakuzu-container.kzx-revive .kzx-flash  { animation: kzx-flash-revive var(--kzx-dur, 2.4s) ease-out; }
+.kakuzu-container.kzx-revive .kzx-heartglow { animation: kzx-beat-revive var(--kzx-dur, 2.4s) ease-in-out; }
+.kakuzu-container.kzx-revive .kzx-hearts i { animation: kzx-heart-revive var(--kzx-dur, 2.4s) ease-out; }
+.kakuzu-container.kzx-revive .kzx-sigil  { animation: kzx-sigil-pulse 2.6s infinite alternate ease-in-out, kzx-sigil-revive var(--kzx-dur, 2.4s) ease-out; }
+
+/* ---------- KEYFRAMES ---------- */
+@keyframes kzx-sigil-pulse { from { scale: .94; } to { scale: 1.06; } }
+@keyframes kzx-writhe { from { scale: 1 .82; translate: -1px 0; } to { scale: 1 1.18; translate: 1px 0; } }
+@keyframes kzx-beat { 0%, 100% { scale: .8; opacity: .55; } 14% { scale: 1.25; opacity: 1; } 28% { scale: .95; opacity: .7; } 42% { scale: 1.15; opacity: .95; } 60% { scale: .85; opacity: .6; } }
+@keyframes kzx-heart-idle { 0%, 100% { scale: 1; } 14% { scale: 1.35; } 30% { scale: 1; } }
+
+@keyframes kzx-core-cast {
+  0%   { scale: 1; translate: 0 0; filter: none; }
+  12%  { scale: 1.1 .84; translate: 0 3px; filter: brightness(1.25); }
+  28%  { scale: 1.17 .75; translate: 0 6px; filter: brightness(1.8) drop-shadow(0 0 8px #c01030); }
+  38%  { scale: 1.3 1.1; translate: calc(var(--kzx-dx, 0) * .8px) calc(var(--kzx-dy, 0) * .8px - 3px); filter: brightness(2.4) drop-shadow(0 0 14px #ff6a3a); }
+  55%  { scale: 1.08; translate: calc(var(--kzx-dx, 0) * .25px) calc(var(--kzx-dy, 0) * .25px); filter: brightness(1.3); }
+  100% { scale: 1; translate: 0 0; filter: none; }
+}
+@keyframes kzx-masks-cast {
+  0%   { scale: 1; opacity: 1; filter: none; }
+  14%  { scale: .85; opacity: 1; filter: brightness(1.3); }
+  28%  { scale: .4; opacity: 1; filter: brightness(2.2); }
+  33%  { scale: .15; opacity: 0; }
+  70%  { scale: .15; opacity: 0; }
+  80%  { scale: 1.45; opacity: 1; filter: brightness(1.8); }
+  100% { scale: 1; opacity: 1; filter: none; }
+}
+@keyframes kzx-threads-cast {
+  0%   { scale: 1; opacity: 1; filter: none; }
+  28%  { scale: 1.7 1.5; filter: brightness(1.6); }
+  42%  { scale: 2.4 2; filter: brightness(2) drop-shadow(0 0 6px #ff2a40); }
+  70%  { scale: 1.8 1.5; }
+  100% { scale: 1; opacity: 1; filter: none; }
+}
+@keyframes kzx-eyes-cast {
+  0%, 10% { scale: 1; filter: none; }
+  28%     { scale: 1.45; filter: brightness(2) drop-shadow(0 0 6px #ff2a40); }
+  45%     { scale: 1.7 1.3; filter: brightness(2.6) drop-shadow(0 0 9px #ff6a3a); }
+  100%    { scale: 1; filter: none; }
+}
+@keyframes kzx-aura-cast {
+  0%, 10% { scale: 1; filter: blur(5px); }
+  28%     { scale: .7; filter: blur(4px) brightness(1.5); }
+  42%     { scale: 1.5; filter: blur(8px) brightness(2) hue-rotate(-20deg); }
+  100%    { scale: 1; filter: blur(5px); }
+}
+@keyframes kzx-flash-cast {
+  0%, 26% { opacity: 0; scale: .3; }
+  36%     { opacity: 1; scale: 1; }
+  58%     { opacity: 0; scale: 2.2; }
+  100%    { opacity: 0; scale: 2.2; }
+}
+@keyframes kzx-sigil-cast {
+  0%   { opacity: .55; scale: 1; }
+  25%  { opacity: 1; scale: 1.35; filter: drop-shadow(0 0 8px #ff2a40); }
+  60%  { opacity: .9; scale: 1.6; }
+  100% { opacity: .55; scale: 1; }
+}
+@keyframes kzx-heart-cast {
+  0%, 20% { scale: 1; }
+  30%     { scale: 1.9; filter: brightness(2); }
+  40%     { scale: 1; }
+  50%     { scale: 1.7; filter: brightness(1.8); }
+  62%, 100% { scale: 1; filter: none; }
+}
+
+@keyframes kzx-core-revive {
+  0%   { scale: 1; translate: 0 0; filter: none; }
+  6%   { scale: 1; translate: -2px 0; }
+  10%  { scale: 1; translate: 2px 0; }
+  14%  { scale: .96; translate: -2px 2px; filter: brightness(1.8) saturate(.6); }
+  24%  { scale: .84 .72; translate: 0 8px; filter: grayscale(1) brightness(.45); }
+  38%  { scale: .8 .66; translate: 0 10px; filter: grayscale(1) brightness(.35); }
+  46%  { scale: 1.38 1.3; translate: 0 -4px; filter: brightness(3.2) drop-shadow(0 0 18px #fff); }
+  60%  { scale: 1.12; translate: 0 0; filter: brightness(1.6) drop-shadow(0 0 12px #ff2a40); }
+  100% { scale: 1; translate: 0 0; filter: none; }
+}
+@keyframes kzx-masks-revive {
+  0%, 12% { scale: 1; opacity: 1; filter: none; }
+  26%     { scale: .5; opacity: .6; filter: grayscale(1); }
+  40%     { scale: .3; opacity: .3; filter: grayscale(1); }
+  50%     { scale: 1.8; opacity: 1; filter: brightness(2.4); }
+  70%     { scale: 1.2; opacity: 1; filter: brightness(1.4); }
+  100%    { scale: 1; opacity: 1; filter: none; }
+}
+@keyframes kzx-threads-revive {
+  0%, 8% { scale: 1; opacity: 1; filter: none; }
+  30%    { scale: .55 .5; opacity: .8; }
+  44%    { scale: 2.6 2.2; opacity: 1; filter: brightness(2.2) drop-shadow(0 0 8px #ff2a40); }
+  70%    { scale: 1.9 1.6; filter: brightness(1.5); }
+  100%   { scale: 1; opacity: 1; filter: none; }
+}
+@keyframes kzx-eyes-revive {
+  0%, 14% { scale: 1; filter: none; }
+  24%     { scale: .5 .2; filter: brightness(.3); }
+  38%     { scale: .3 .1; filter: brightness(.2); }
+  47%     { scale: 2 1.6; filter: brightness(3) drop-shadow(0 0 10px #ff2a40); }
+  70%     { scale: 1.3; filter: brightness(1.8) drop-shadow(0 0 6px #ff6a3a); }
+  100%    { scale: 1; filter: none; }
+}
+@keyframes kzx-aura-revive {
+  0%, 14% { scale: 1; filter: blur(5px); }
+  38%     { scale: .5; filter: blur(3px) brightness(.5); }
+  48%     { scale: 2.1; filter: blur(9px) brightness(2.2) hue-rotate(-25deg); }
+  100%    { scale: 1; filter: blur(5px); }
+}
+@keyframes kzx-flash-revive {
+  0%, 40% { opacity: 0; scale: .3; }
+  47%     { opacity: 1; scale: 1.1; }
+  70%     { opacity: 0; scale: 2.6; }
+  100%    { opacity: 0; scale: 2.6; }
+}
+@keyframes kzx-beat-revive {
+  0%, 24% { scale: .6; opacity: .3; }
+  38%     { scale: .3; opacity: .1; }
+  46%     { scale: 2.4; opacity: 1; }
+  54%     { scale: 1; opacity: .8; }
+  62%     { scale: 1.9; opacity: 1; }
+  100%    { scale: 1; opacity: .7; }
+}
+@keyframes kzx-heart-revive {
+  0%, 20% { scale: 1; filter: none; }
+  36%     { scale: .5; filter: grayscale(1) brightness(.5); }
+  46%     { scale: 2.2; filter: brightness(2.6); }
+  60%     { scale: 1.2; }
+  100%    { scale: 1; filter: none; }
+}
+@keyframes kzx-sigil-revive {
+  0%   { opacity: .55; scale: 1; }
+  30%  { opacity: 1; scale: .6; filter: drop-shadow(0 0 8px #ff2a40); }
+  46%  { opacity: 1; scale: 2.1; }
+  100% { opacity: .55; scale: 1; }
+}
+
+/* ---------- Text tên skill (gradient + glow; không fill-mode → perf-low vẫn hiện đến khi JS gỡ) ---------- */
+@keyframes kzx-text-rise {
+  0%   { opacity: 0; translate: 0 14px; scale: .8; letter-spacing: 6px; }
+  14%  { opacity: 1; translate: 0 0; scale: 1.1; letter-spacing: 1.5px; }
+  24%  { scale: 1; }
+  82%  { opacity: 1; translate: 0 -3px; }
+  100% { opacity: 0; translate: 0 -18px; }
+}
+.kzx-txt { animation: kzx-text-rise 1.9s ease-out; }
+.kzx-txt::before, .kzx-txt::after { content: '\2665'; margin: 0 6px; color: #ff3a58; text-shadow: 0 0 8px #ff1a40; }
+
+/* ---------- lớp FX gắn <body> (js/02c-pack-kakuzu-fx.js) ---------- */
+.kzx-fx-layer { position: fixed; left: 0; top: 0; right: 0; bottom: 0; pointer-events: none; z-index: 99998; overflow: hidden; }
+.kzx-fx-layer > * { position: absolute; pointer-events: none; will-change: transform, opacity; }
+html.perf-low .kzx-fx-layer { display: none; }
+
+/* sợi chỉ đen */
+.kzx-fx-thread { height: 3px; margin-top: -1.5px; border-radius: 2px; transform-origin: 0 50%;
+  background: linear-gradient(90deg, #000, #1a080c 60%, #c01430); box-shadow: 0 0 7px rgba(200, 20, 50, .75); }
+.kzx-fx-link { height: 2px; margin-top: -1px; border-radius: 1px; transform-origin: 0 50%;
+  background: repeating-linear-gradient(90deg, #050203 0 6px, #b01028 6px 8px); box-shadow: 0 0 6px rgba(200, 20, 50, .8); }
+.kzx-fx-link-fire { box-shadow: 0 0 8px #ff5a20; }
+.kzx-fx-link-wind { box-shadow: 0 0 8px #3ee8ff; }
+.kzx-fx-link-bolt { box-shadow: 0 0 8px #ffe840; }
+.kzx-fx-mote { width: 6px; height: 6px; margin: -3px 0 0 -3px; border-radius: 50%; background: radial-gradient(circle, #ff8090, #a01028 55%, #200408); box-shadow: 0 0 7px #c01030; }
+.kzx-fx-sigil { width: 128px; height: 46px; margin: -23px 0 0 -64px; border-radius: 50%;
+  background:
+    radial-gradient(ellipse at center, transparent 52%, rgba(220, 30, 60, .8) 58%, transparent 66%),
+    repeating-conic-gradient(from 0deg, transparent 0 66deg, rgba(255, 60, 90, .85) 66deg 72deg);
+  -webkit-mask: radial-gradient(ellipse at center, transparent 20%, #000 24%); mask: radial-gradient(ellipse at center, transparent 20%, #000 24%);
+  filter: drop-shadow(0 0 8px #c01030); }
+.kzx-fx-screen { left: 0; top: 0; right: 0; bottom: 0; background: radial-gradient(circle at 50% 55%, transparent 32%, rgba(60, 0, 10, .55) 100%); }
+.kzx-fx-screen-flash { left: 0; top: 0; right: 0; bottom: 0; background: radial-gradient(circle at 50% 55%, rgba(255, 255, 255, .55), rgba(255, 60, 70, .25) 45%, transparent 75%); mix-blend-mode: screen; }
+
+/* mặt nạ bay */
+.kzx-fx-mask { width: 18px; height: 21px; margin: -10px 0 0 -9px; border-radius: 5px 5px 9px 9px; background: linear-gradient(#f6f6f6, #cfcfcf); border: 2px solid var(--c, #fff); box-shadow: 0 0 12px var(--c, #fff), 0 0 22px var(--c, #fff); }
+.kzx-fx-mask::before { content: ''; position: absolute; left: 50%; top: 5px; width: 9px; height: 3px; margin-left: -4.5px; background: #000; box-shadow: 0 -5px 0 -1px #000, 0 7px 0 -1px rgba(0, 0, 0, .6); }
+.kzx-fx-mask-fire { --c: #ff5a20; } .kzx-fx-mask-wind { --c: #3ee8ff; } .kzx-fx-mask-bolt { --c: #ffe840; }
+.kzx-fx-orb { width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; filter: blur(1.5px); background: radial-gradient(circle, #fff, var(--c, #fff) 45%, transparent 75%); }
+.kzx-fx-orb-fire { --c: #ff6a30; } .kzx-fx-orb-wind { --c: #4ef0ff; } .kzx-fx-orb-bolt { --c: #ffe84a; }
+
+/* vòng / chớp / tia */
+.kzx-fx-ring { width: 40px; height: 40px; margin: -20px 0 0 -20px; border-radius: 50%; border: 3px solid #ffb080; box-shadow: 0 0 14px #ff5a20, inset 0 0 12px #c03010; }
+.kzx-fx-ring-wind { border-color: #c8fcff; box-shadow: 0 0 14px #3ee8ff, inset 0 0 12px #20a8c8; }
+.kzx-fx-ring-bolt { border-color: #fffbb0; box-shadow: 0 0 16px #ffe840, inset 0 0 12px #c8a000; }
+.kzx-fx-ring-dark { border-color: #ff5a78; box-shadow: 0 0 16px #c01030, inset 0 0 14px #50050f; }
+.kzx-fx-ring-gold { border-color: #fff0a0; box-shadow: 0 0 16px #f0c030, inset 0 0 12px #d8a010; }
+.kzx-fx-ring-big { border-width: 5px; }
+.kzx-fx-flash { width: 64px; height: 64px; margin: -32px 0 0 -32px; border-radius: 50%; mix-blend-mode: screen; background: radial-gradient(circle, #fff 0%, var(--c, rgba(255, 200, 140, .95)) 30%, transparent 74%); }
+.kzx-fx-flash-fire { --c: rgba(255, 140, 50, .9); } .kzx-fx-flash-wind { --c: rgba(90, 240, 255, .85); } .kzx-fx-flash-bolt { --c: rgba(255, 232, 70, .9); } .kzx-fx-flash-dark { --c: rgba(255, 50, 80, .85); }
+.kzx-fx-spark { width: 14px; height: 3px; margin: -1.5px 0 0 -7px; border-radius: 2px; transform-origin: 0 50%; background: linear-gradient(90deg, transparent, var(--c, #ffd080), #fff); box-shadow: 0 0 6px var(--c, #ff8030); }
+.kzx-fx-spark-fire { --c: #ff9a40; } .kzx-fx-spark-wind { --c: #7af4ff; } .kzx-fx-spark-bolt { --c: #fff070; } .kzx-fx-spark-dark { --c: #ff4060; }
+.kzx-fx-flame { width: 28px; height: 58px; margin: -48px 0 0 -14px; border-radius: 50% 50% 40% 40% / 72% 72% 28% 28%; filter: blur(1px); mix-blend-mode: screen;
+  background: radial-gradient(ellipse at 50% 82%, #fff8c8 0%, #ffc040 30%, #ff4a10 60%, transparent 76%); }
+.kzx-fx-ember { width: 5px; height: 5px; margin: -2.5px 0 0 -2.5px; border-radius: 50%; background: #ffb040; box-shadow: 0 0 6px #ff5a10; }
+.kzx-fx-slash { width: 58px; height: 58px; margin: -29px 0 0 -29px; border-radius: 50%; border: 4px solid transparent; border-top-color: #e4feff; border-right-color: rgba(120, 240, 255, .55);
+  filter: drop-shadow(0 0 6px #3ee8ff); }
+.kzx-fx-bolt { overflow: visible; }
+
+/* chữ nổi */
+.kzx-fx-num { font-weight: 900; font-size: 15px; color: #fff; white-space: nowrap; text-shadow: 0 0 6px #000, 0 0 10px #000, 1px 1px 0 #000, -1px -1px 0 #000; }
+.kzx-fx-num-big { font-size: 20px; color: #ffd8d0; }
+.kzx-fx-num-fire { color: #ffb070; text-shadow: 0 0 8px #ff4010, 0 0 3px #000; }
+.kzx-fx-num-wind { color: #b8fcff; text-shadow: 0 0 8px #00c8e8, 0 0 3px #000; }
+.kzx-fx-num-bolt { color: #fff590; text-shadow: 0 0 8px #e8c000, 0 0 3px #000; }
+.kzx-fx-num-gold { color: #ffe070; text-shadow: 0 0 8px #e8a000, 0 0 3px #000; }
+.kzx-fx-num-heal { color: #ff8aa0; text-shadow: 0 0 8px #ff1a40, 0 0 3px #000; }
+.kzx-fx-num-atk { color: #ffb0a0; text-shadow: 0 0 8px #ff3a20, 0 0 3px #000; }
+.kzx-fx-num-shield { color: #bfe8ff; text-shadow: 0 0 8px #3a9aff, 0 0 3px #000; }
+.kzx-fx-num-stun { color: #fff0a0; text-shadow: 0 0 8px #e8b000, 0 0 3px #000; }
+
+/* hồi sinh */
+.kzx-fx-heart { font-size: 17px; line-height: 17px; margin: -9px 0 0 -8px; color: #ff2a50; text-shadow: 0 0 8px #ff1a40, 0 0 14px #c01030; }
+.kzx-fx-stitch { font-size: 13px; line-height: 13px; margin: -7px 0 0 -6px; color: #1a0508; font-weight: 900; text-shadow: 0 0 5px #ff2a40, 0 0 2px #ff6a80; }
+.kzx-fx-coin { width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff8c0, #f0c030 55%, #a06a08); border: 1px solid #fff0a0; box-shadow: 0 0 8px #f0c030; }

@@ -1,0 +1,358 @@
+/* =========================================================================
+ * 25-mobile-opt.css — Silly RNG Lossless Performance & Compact Mobile UI
+ * Giữ nguyên 100% đồ họa nhân vật khi hiển thị; chỉ tối ưu vùng ngoài màn hình
+ * và thu gọn bố cục các cửa sổ để vừa khít màn hình điện thoại.
+ * ========================================================================= */
+
+/* 1. Tạm dừng animation ngoài khung nhìn & modal đang đóng (giữ nguyên đồ họa khi nhìn thấy) */
+.srng-offscreen,
+.srng-offscreen *,
+.srng-offscreen *::before,
+.srng-offscreen *::after {
+  animation-play-state: paused !important;
+  transition: none !important;
+}
+
+.srng-paused-tree,
+.srng-paused-tree *,
+.srng-paused-tree *::before,
+.srng-paused-tree *::after,
+.srng-bg-paused,
+.srng-bg-paused *,
+.srng-bg-paused *::before,
+.srng-bg-paused *::after {
+  animation-play-state: paused !important;
+}
+
+/* 2. Cô lập layout/paint & content-visibility cho các lưới đông nhân vật */
+#dex-grid,
+#available-chars-grid,
+#vs-draft-grid,
+#lb-grid,
+#hd-grid,
+#quirk-inv-grid,
+#vx-g-body,
+#vx-fr-body,
+.nk-dex-grid,
+.nk-cgrid {
+  contain: layout style;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+}
+
+#dex-grid > *,
+#available-chars-grid > *,
+#vs-draft-grid > *,
+#lb-grid > *,
+#hd-grid > *,
+#quirk-inv-grid > *,
+.nk-dex-grid > *,
+.nk-cgrid > * {
+  contain: layout style paint;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 96px;
+}
+
+#dex-grid > *,
+#available-chars-grid > *,
+#vs-draft-grid > * {
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+/* 3. Khóa tràn ngang & thu gọn khung cửa sổ chung cho điện thoại */
+html,
+body {
+  max-width: 100vw;
+  overflow-x: hidden;
+}
+
+@media (max-width: 860px), (max-height: 520px) {
+  .modal {
+    padding: 6px !important;
+    box-sizing: border-box !important;
+    overscroll-behavior: contain;
+  }
+
+  .modal .modal-content {
+    width: 100% !important;
+    max-width: min(97vw, 440px) !important;
+    max-height: 93dvh !important;
+    margin: auto !important;
+    padding: 10px 9px !important;
+    border-radius: 14px !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    box-sizing: border-box !important;
+  }
+
+  .modal .modal-content h3 {
+    font-size: 14px !important;
+    line-height: 1.25 !important;
+    margin: 0 0 6px !important;
+  }
+
+  .modal .modal-content > p {
+    font-size: 11px !important;
+    line-height: 1.3 !important;
+    margin: 0 0 6px !important;
+  }
+
+  .modal .action-btn {
+    padding: 8px 10px !important;
+    font-size: 12px !important;
+    min-height: 36px;
+  }
+
+  #modal-x10 .grid-10 {
+    display: grid !important;
+    grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+    gap: 5px !important;
+  }
+
+  #quirk-modal .quirk-grid {
+    display: grid !important;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    gap: 5px !important;
+    max-height: 36dvh !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+  }
+
+  #modal-battle .modal-content {
+    max-width: min(98vw, 460px) !important;
+    padding: 9px 7px !important;
+  }
+
+  #player-side,
+  #enemy-side {
+    width: 47% !important;
+    gap: 5px !important;
+  }
+
+  #rx-qm .rx-box {
+    width: min(95vw, 400px) !important;
+    max-height: 88dvh !important;
+    overflow-y: auto !important;
+    padding: 12px 10px !important;
+  }
+}
+
+/* 4. Thu gọn Võ Hội / Hội Quán & Ban-Pick vừa khít 1 màn hình điện thoại */
+@media (max-width: 860px), (max-height: 520px) {
+  #modal-draft .modal-content {
+    display: flex !important;
+    flex-direction: column !important;
+    max-height: 94dvh !important;
+    overflow: hidden !important;
+    padding: 9px 8px !important;
+    gap: 4px;
+  }
+
+  #vs-draft-title {
+    font-size: 13px !important;
+    margin: 0 0 2px !important;
+  }
+
+  #vs-draft-ally-picks,
+  #vs-draft-enemy-picks {
+    display: grid !important;
+    grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+    gap: 3px !important;
+    min-height: 30px !important;
+  }
+
+  #vs-draft-ally-picks > *,
+  #vs-draft-enemy-picks > * {
+    min-width: 0 !important;
+    width: 100% !important;
+    font-size: 10px !important;
+  }
+
+  #vs-draft-banned-list {
+    display: inline-block;
+    max-width: 100%;
+    vertical-align: bottom;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  #vs-draft-grid {
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    display: grid !important;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    gap: 5px !important;
+    padding: 5px !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+  }
+
+  @media (min-width: 380px) {
+    #vs-draft-grid {
+      grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+    }
+  }
+
+  #modal-guild-hall .modal-content {
+    display: flex !important;
+    flex-direction: column !important;
+    max-height: 94dvh !important;
+    overflow: hidden !important;
+    padding: 10px 8px !important;
+  }
+
+  #vx-g-tabs,
+  #vx-fr-tabs {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    gap: 4px !important;
+    margin-bottom: 6px !important;
+  }
+
+  #vx-g-tabs > button,
+  #vx-fr-tabs > button {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    font-size: 11px !important;
+    padding: 6px 6px !important;
+    white-space: nowrap !important;
+  }
+
+  #vx-g-body,
+  #vx-fr-body {
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+  }
+}
+
+/* 5. Thu gọn Bộ Sưu Tập & Đội Hình vừa khít màn hình, không vuốt ngang */
+@media (max-width: 860px), (max-height: 520px) {
+  #modal-dex .modal-content {
+    display: flex !important;
+    flex-direction: column !important;
+    max-height: 94dvh !important;
+    overflow: hidden !important;
+    padding: 10px 8px !important;
+  }
+
+  #modal-dex .u3-dextools {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 5px !important;
+    margin-bottom: 6px !important;
+  }
+
+  #u3-dex-search {
+    width: 100% !important;
+    height: 34px !important;
+    font-size: 12px !important;
+    padding: 4px 10px !important;
+    box-sizing: border-box !important;
+  }
+
+  #u3-dex-chips {
+    display: grid !important;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    gap: 4px !important;
+    width: 100% !important;
+  }
+
+  #u3-dex-chips button {
+    padding: 5px 4px !important;
+    font-size: 10.5px !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    min-height: 30px !important;
+  }
+
+  #dex-grid {
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 6px !important;
+    padding: 4px 2px !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+  }
+
+  @media (min-width: 410px) {
+    #dex-grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    }
+  }
+
+  #dex-grid .dex-card,
+  #dex-grid > div {
+    padding: 6px 4px !important;
+    font-size: 11px !important;
+    min-height: 0 !important;
+  }
+
+  /* Đội hình: 5 ô ra trận nằm gọn 1 hàng ngang, không tràn */
+  #team-modal .modal-content {
+    display: flex !important;
+    flex-direction: column !important;
+    max-height: 94dvh !important;
+    overflow: hidden !important;
+    padding: 10px 8px !important;
+  }
+
+  #current-team-slots {
+    display: grid !important;
+    grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+    gap: 4px !important;
+    min-height: 58px !important;
+    width: 100% !important;
+  }
+
+  #current-team-slots > * {
+    min-width: 0 !important;
+    width: 100% !important;
+    padding: 4px 2px !important;
+    font-size: 10px !important;
+  }
+
+  #available-chars-grid {
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    display: grid !important;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    gap: 5px !important;
+    padding: 4px 2px !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+  }
+
+  #available-chars-grid > * {
+    padding: 5px 3px !important;
+    font-size: 10.5px !important;
+  }
+
+  /* NIKKE Collection & Top 3 compact overrides */
+  .nk-dex-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 6px !important;
+  }
+
+  @media (orientation: landscape) and (max-height: 500px) {
+    #dex-grid,
+    #vs-draft-grid,
+    #available-chars-grid {
+      grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
+    }
+    .nk-dex-grid {
+      grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+    }
+  }
+}

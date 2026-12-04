@@ -1,0 +1,177 @@
+/* =====================================================================
+   THE FLASH (JL) – flash_jl · "Phantom Barrage" (đủ 4 Xung Tốc Độ) + "Đảo Ngược Thời Gian" (HP ≤ 35%)
+   Chỉ THÊM/ĐÈ lên .flash-jl-* cũ (css/03). Prefix mới: flx-. Nạp SAU css/03 nên đè được animation cũ
+   (bỏ vòng lặp "chạy mất hút" cũ → thay bằng idle rung điện + 2 skill có chuỗi chuẩn bị → thi triển → kết thúc).
+   Class kích hoạt (JS gắn/gỡ):  .flash-jl-container.flx-cast     (Phantom Barrage, 1.5s, --flx-dur)
+                                .flash-jl-container.flx-rewind   (Đảo Ngược Thời Gian, 1.5s)
+   Thuộc tính JS: data-flx-stacks="0..4" · --flx-dx / --flx-dy (hướng lao, px)
+   Mọi animation skill KHÔNG dùng fill-mode → perf-low (0.001s) trả hình về trạng thái nghỉ.
+   Dùng translate/scale/rotate riêng để chồng lên transform cũ.
+   ===================================================================== */
+
+/* ---------- nghỉ: bỏ dash-loop cũ ---------- */
+.flash-jl-container { width: 52px; height: 52px; animation: flx-idle 1.6s infinite ease-in-out; filter: drop-shadow(0 0 10px rgba(0, 220, 255, .65)); }
+.flash-jl-container .flash-jl-clone { animation: none; opacity: 0; }
+.flash-jl-container .flash-jl-lightning i { animation: flash-jl-zap 1.6s infinite; }
+.flash-jl-container .flash-jl-core { border-color: #7ff6ff; background:
+  radial-gradient(circle at 34% 26%, #ff5a4a 0%, #c4160f 42%, #5c0905 100%); overflow: visible; }
+/* mảnh giáp ngang (đường chia mũ - ngực) */
+.flash-jl-container .flash-jl-core::after { content: ''; position: absolute; left: 6px; right: 6px; top: 58%; height: 2px; border-radius: 2px;
+  background: linear-gradient(90deg, transparent, rgba(255, 210, 90, .85), transparent); }
+.flash-jl-container .flash-jl-emblem { font-size: 17px; margin-top: 8px; filter: drop-shadow(0 0 4px #ffb000); }
+
+/* mũ trùm: 2 cánh nhỏ vàng hai bên + kính cyan */
+.flx-wing { position: absolute; top: 5px; width: 12px; height: 7px; background: linear-gradient(135deg, #fff2a8, #e8a800); box-shadow: 0 0 6px #ffcc33; z-index: 7; }
+.flx-wing.l { left: -9px; clip-path: polygon(100% 0, 0 55%, 100% 100%); }
+.flx-wing.r { right: -9px; clip-path: polygon(0 0, 100% 55%, 0 100%); }
+.flx-visor { position: absolute; left: 9px; right: 9px; top: 12px; height: 7px; border-radius: 3px 3px 5px 5px; z-index: 7;
+  background: linear-gradient(180deg, #e9ffff, #43dcff 60%, #0a7fb0); box-shadow: 0 0 8px #3ee0ff, inset 0 -1px 2px rgba(0, 40, 80, .6); animation: flx-visor 2.4s infinite; }
+
+/* vành Speed Force (xoay) + 4 xung tích tầng */
+.flx-ring { position: absolute; left: 50%; top: 50%; width: 76px; height: 76px; margin: -38px 0 0 -38px; border-radius: 50%; z-index: 0; pointer-events: none; opacity: .15;
+  background: repeating-conic-gradient(from 0deg, transparent 0 14deg, rgba(120, 245, 255, .9) 14deg 18deg);
+  -webkit-mask: radial-gradient(circle, transparent 60%, #000 62%, #000 70%, transparent 72%); mask: radial-gradient(circle, transparent 60%, #000 62%, #000 70%, transparent 72%);
+  filter: drop-shadow(0 0 5px #3ee0ff); animation: flx-spin 4s linear infinite; transition: opacity .2s; }
+.flash-jl-container[data-flx-stacks="1"] .flx-ring { opacity: .3; }
+.flash-jl-container[data-flx-stacks="2"] .flx-ring { opacity: .5; animation-duration: 2.6s; }
+.flash-jl-container[data-flx-stacks="3"] .flx-ring { opacity: .75; animation-duration: 1.6s; }
+.flash-jl-container[data-flx-stacks="4"] .flx-ring { opacity: 1; animation-duration: .7s; }
+.flx-pips { position: absolute; left: 50%; bottom: -14px; translate: -50% 0; display: flex; gap: 4px; z-index: 12; pointer-events: none; }
+.flx-pips i { display: block; width: 5px; height: 9px; background: rgba(10, 40, 70, .6); border: 1px solid rgba(120, 230, 255, .4); clip-path: polygon(60% 0, 0 58%, 45% 58%, 30% 100%, 100% 38%, 55% 38%); }
+.flash-jl-container[data-flx-stacks="1"] .flx-pips i:nth-child(-n+1),
+.flash-jl-container[data-flx-stacks="2"] .flx-pips i:nth-child(-n+2),
+.flash-jl-container[data-flx-stacks="3"] .flx-pips i:nth-child(-n+3),
+.flash-jl-container[data-flx-stacks="4"] .flx-pips i:nth-child(-n+4) { background: linear-gradient(180deg, #fff, #4fe6ff); border-color: #fff; filter: drop-shadow(0 0 4px #4fe6ff); }
+.flash-jl-container[data-flx-stacks="4"] .flx-pips i { animation: flx-pip 0.35s infinite alternate; }
+/* đủ xung: hào quang dày hơn, tia sét dày hơn */
+.flash-jl-container[data-flx-stacks="4"] .flash-jl-speedforce-aura { animation-duration: .25s; }
+.flash-jl-container[data-flx-stacks="3"] .flash-jl-lightning i,
+.flash-jl-container[data-flx-stacks="4"] .flash-jl-lightning i { animation-duration: .6s; }
+
+/* đồng hồ thời gian (chỉ hiện khi Đảo Ngược) + chớp trắng */
+.flx-clock { position: absolute; left: 50%; top: 50%; width: 84px; height: 84px; margin: -42px 0 0 -42px; border-radius: 50%; z-index: 9; opacity: 0; pointer-events: none;
+  border: 2px solid #ffe49a; box-shadow: 0 0 12px #ffcc55, inset 0 0 10px rgba(255, 210, 100, .5);
+  background: repeating-conic-gradient(from 0deg, rgba(255, 230, 150, .95) 0 2deg, transparent 2deg 30deg); }
+.flx-clock::before, .flx-clock::after { content: ''; position: absolute; left: 50%; top: 50%; width: 2px; background: #fff; box-shadow: 0 0 5px #ffd060; transform-origin: 50% 100%; }
+.flx-clock::before { height: 32px; margin: -32px 0 0 -1px; }
+.flx-clock::after  { height: 22px; margin: -22px 0 0 -1px; rotate: 90deg; }
+.flx-flare { position: absolute; left: 50%; top: 50%; width: 96px; height: 96px; margin: -48px 0 0 -48px; border-radius: 50%; z-index: 11; opacity: 0; pointer-events: none; mix-blend-mode: screen;
+  background: radial-gradient(circle, #fff 0%, rgba(190, 252, 255, .95) 25%, rgba(40, 190, 255, .5) 55%, transparent 75%); }
+
+/* ---------- KÍCH HOẠT ---------- */
+.flash-jl-container.flx-cast, .flash-jl-container.flx-rewind { z-index: 50; }
+.flash-jl-container.flx-cast .flash-jl-core    { animation: flx-core-cast var(--flx-dur, 1.5s) ease-out; }
+.flash-jl-container.flx-cast .flash-jl-speedforce-aura { animation: flash-jl-aura-crackle .2s infinite alternate, flx-aura-cast var(--flx-dur, 1.5s) ease-out; }
+.flash-jl-container.flx-cast .flash-jl-clone   { animation: flx-ghost var(--flx-dur, 1.5s) ease-out; }
+.flash-jl-container.flx-cast .flash-jl-clone.c2 { animation-delay: .06s; }
+.flash-jl-container.flx-cast .flx-ring  { animation: flx-spin .35s linear infinite, flx-ring-cast var(--flx-dur, 1.5s) ease-out; }
+.flash-jl-container.flx-cast .flx-flare { animation: flx-flare-cast var(--flx-dur, 1.5s) ease-out; }
+.flash-jl-container.flx-cast .flx-pips i { animation: flx-pip-spend var(--flx-dur, 1.5s) ease-out; }
+.flash-jl-container.flx-cast .flash-jl-lightning i { animation: flash-jl-zap .22s infinite; }
+
+.flash-jl-container.flx-rewind .flash-jl-core    { animation: flx-core-rewind 1.5s ease-out; }
+.flash-jl-container.flx-rewind .flash-jl-speedforce-aura { animation: flash-jl-aura-crackle .3s infinite alternate, flx-aura-rewind 1.5s ease-out; }
+.flash-jl-container.flx-rewind .flash-jl-clone   { animation: flx-ghost-back 1.5s ease-out; }
+.flash-jl-container.flx-rewind .flash-jl-clone.c2 { animation-delay: .1s; }
+.flash-jl-container.flx-rewind .flx-clock { animation: flx-clock-in 1.5s ease-out; }
+.flash-jl-container.flx-rewind .flx-clock::before { animation: flx-spin-back 1.5s cubic-bezier(.5, 0, .2, 1); }
+.flash-jl-container.flx-rewind .flx-clock::after  { animation: flx-spin-back-h 1.5s cubic-bezier(.5, 0, .2, 1); }
+.flash-jl-container.flx-rewind .flx-flare { animation: flx-flare-rewind 1.5s ease-out; }
+.flash-jl-container.flx-rewind .flx-ring { animation: flx-spin-back .8s linear infinite; opacity: 1; }
+
+/* ---------- KEYFRAMES ---------- */
+@keyframes flx-idle { 0%, 100% { translate: 0 0; } 50% { translate: 0 -2px; } }
+@keyframes flx-spin { to { rotate: 360deg; } }
+@keyframes flx-spin-back { to { rotate: -360deg; } }
+@keyframes flx-spin-back-h { from { rotate: 90deg; } to { rotate: -30deg; } }
+@keyframes flx-visor { 0%, 90%, 100% { filter: none; } 94% { filter: brightness(2.4); } }
+@keyframes flx-pip { from { filter: drop-shadow(0 0 3px #4fe6ff); } to { filter: drop-shadow(0 0 7px #fff) brightness(1.4); } }
+
+/* Phantom Barrage: chuẩn bị 0–27% (ngồi thấp, kéo căng tia chớp) → thi triển 27–67% (mờ đi vì chạy quá nhanh) → kết thúc 67–100% (hiện lại, phanh gấp) */
+@keyframes flx-core-cast {
+  0%   { scale: 1; translate: 0 0; opacity: 1; filter: none; }
+  14%  { scale: 1.14 .8; translate: calc(var(--flx-dx, 0) * -.5px) 5px; opacity: 1; filter: brightness(1.4); }
+  27%  { scale: 1.2 .72; translate: calc(var(--flx-dx, 0) * -.8px) 7px; filter: brightness(2.2) drop-shadow(0 0 10px #7ff6ff); }
+  33%  { scale: 2.2 .5; translate: calc(var(--flx-dx, 0) * 1.4px) calc(var(--flx-dy, 0) * 1.4px); opacity: .1; filter: blur(5px) brightness(2.6); }
+  62%  { scale: 1.4 .6; translate: calc(var(--flx-dx, 0) * -.4px) 0; opacity: .12; filter: blur(4px); }
+  70%  { scale: .7; translate: 0 0; opacity: 1; filter: brightness(2.6) drop-shadow(0 0 14px #fff); }
+  80%  { scale: 1.18 .9; translate: calc(var(--flx-dx, 0) * .3px) 0; opacity: 1; filter: brightness(1.5); }
+  100% { scale: 1; translate: 0 0; opacity: 1; filter: none; }
+}
+@keyframes flx-aura-cast { 0% { scale: 1; } 27% { scale: .6; filter: blur(4px) brightness(1.6); } 40% { scale: 1.9; filter: blur(8px) brightness(2); } 100% { scale: 1; filter: blur(5px); } }
+@keyframes flx-ghost {
+  0%, 20% { opacity: 0; translate: 0 0; }
+  27%     { opacity: .7; translate: calc(var(--flx-dx, 0) * -.7px) 0; }
+  40%     { opacity: .55; translate: calc(var(--flx-dx, 0) * -1.6px) calc(var(--flx-dy, 0) * -1.6px); }
+  58%     { opacity: .5; translate: calc(var(--flx-dx, 0) * 1.6px) calc(var(--flx-dy, 0) * 1.6px); }
+  72%, 100% { opacity: 0; translate: 0 0; }
+}
+@keyframes flx-ring-cast { 0% { scale: .6; } 27% { scale: 1.3; } 50% { scale: 2.2; opacity: .8; } 100% { scale: 1; } }
+@keyframes flx-flare-cast { 0%, 26% { opacity: 0; scale: .3; } 33% { opacity: 1; scale: 1.5; } 66% { opacity: 0; scale: 1; } 70% { opacity: 1; scale: 1.7; } 100% { opacity: 0; scale: 2.2; } }
+@keyframes flx-pip-spend { 0%, 25% { filter: drop-shadow(0 0 8px #fff) brightness(1.8); } 60% { filter: none; background: rgba(10, 40, 70, .6); } 100% { filter: none; } }
+
+/* Đảo Ngược Thời Gian: chuẩn bị 0–27% (đồng hồ vỡ ra, vết nứt) → thi triển 27–67% (kim quay ngược, bóng ma lùi về) → kết thúc 67–100% (bùng sáng, hồi) */
+@keyframes flx-core-rewind {
+  0%   { scale: 1; translate: 0 0; filter: none; }
+  10%  { scale: .92; translate: 3px 0; filter: saturate(.2) brightness(1.4); }
+  27%  { scale: .86; translate: -4px 0; filter: grayscale(1) brightness(1.7); }
+  40%  { scale: .9; translate: 8px 0; filter: grayscale(1) brightness(1.4) blur(1px); }
+  52%  { scale: .9; translate: -8px 0; filter: grayscale(.8) blur(1px); }
+  66%  { scale: .86; translate: 0 0; filter: grayscale(.4) brightness(2); }
+  74%  { scale: 1.3; filter: brightness(3) drop-shadow(0 0 16px #fff); }
+  100% { scale: 1; translate: 0 0; filter: none; }
+}
+@keyframes flx-aura-rewind { 0% { scale: 1; } 27% { scale: 2.2; opacity: .4; } 66% { scale: .5; opacity: 1; filter: blur(3px) brightness(2); } 74% { scale: 2.4; filter: blur(8px) brightness(2.4); } 100% { scale: 1; } }
+@keyframes flx-ghost-back {
+  0%, 25% { opacity: 0; translate: 0 0; }
+  40%     { opacity: .6; translate: -30px 0; }
+  58%     { opacity: .5; translate: -12px 0; }
+  70%, 100% { opacity: 0; translate: 0 0; }
+}
+@keyframes flx-clock-in { 0%, 10% { opacity: 0; scale: .4; } 27% { opacity: 1; scale: 1.25; } 66% { opacity: 1; scale: 1; } 80% { opacity: .9; scale: 1.5; } 100% { opacity: 0; scale: 2; } }
+@keyframes flx-flare-rewind { 0%, 64% { opacity: 0; scale: .3; } 74% { opacity: 1; scale: 1.6; } 100% { opacity: 0; scale: 2.4; } }
+
+/* ---------- Text tên skill (gradient + glow; không fill-mode) ---------- */
+@keyframes flx-text-rise {
+  0%   { opacity: 0; translate: 0 14px; scale: .8; letter-spacing: 6px; }
+  14%  { opacity: 1; translate: 0 0; scale: 1.1; letter-spacing: 1.5px; }
+  24%  { scale: 1; }
+  80%  { opacity: 1; translate: 0 -3px; }
+  100% { opacity: 0; translate: 0 -16px; }
+}
+.flx-txt { animation: flx-text-rise 1.8s ease-out; }
+.flx-txt::before, .flx-txt::after { content: '⚡'; margin: 0 6px; text-shadow: 0 0 8px #7ff6ff; }
+
+/* ---------- lớp FX gắn <body> (js/02c-pack-flash-fx.js) ---------- */
+.flx-fx-layer { position: fixed; left: 0; top: 0; right: 0; bottom: 0; pointer-events: none; z-index: 99998; overflow: hidden; }
+.flx-fx-layer > * { position: absolute; pointer-events: none; will-change: transform, opacity; }
+html.perf-low .flx-fx-layer { display: none; }
+
+.flx-fx-mote { width: 6px; height: 6px; margin: -3px 0 0 -3px; border-radius: 50%; background: radial-gradient(circle, #fff, #7ff6ff 55%, #1a8fd0); box-shadow: 0 0 8px #3ee0ff; }
+.flx-fx-ring { width: 40px; height: 40px; margin: -20px 0 0 -20px; border-radius: 50%; border: 3px solid #c8fcff; box-shadow: 0 0 14px #3ee0ff, inset 0 0 12px #1fb4f0; }
+.flx-fx-ring-gold { border-color: #ffe9a0; box-shadow: 0 0 16px #ffc830, inset 0 0 12px #e0a010; }
+.flx-fx-ring-big { border-width: 5px; }
+.flx-fx-spark { width: 14px; height: 3px; margin: -1.5px 0 0 -7px; border-radius: 2px; background: linear-gradient(90deg, transparent, #bff8ff, #fff); box-shadow: 0 0 6px #3ee0ff; transform-origin: 0 50%; }
+.flx-fx-flash { width: 80px; height: 80px; margin: -40px 0 0 -40px; border-radius: 50%; mix-blend-mode: screen;
+  background: radial-gradient(circle, #fff 0%, rgba(190, 252, 255, .95) 28%, rgba(40, 190, 255, .45) 58%, transparent 76%); }
+.flx-fx-screen { left: 0; top: 0; right: 0; bottom: 0; background: radial-gradient(circle at 50% 55%, transparent 30%, rgba(30, 190, 255, .4) 100%); }
+.flx-fx-whiteout { left: 0; top: 0; right: 0; bottom: 0; background: #e8ffff; mix-blend-mode: screen; }
+.flx-fx-sepia { left: 0; top: 0; right: 0; bottom: 0; background: radial-gradient(circle at 50% 55%, rgba(255, 220, 140, .0) 20%, rgba(120, 90, 30, .5) 100%); }
+/* "Flash" lao đi: đầu sáng + đuôi sao chổi */
+.flx-fx-runner { width: 34px; height: 12px; margin: -6px 0 0 -17px; border-radius: 50%; transform-origin: 50% 50%;
+  background: radial-gradient(ellipse at 70% 50%, #fff 0 18%, #ff4a3a 45%, rgba(255, 60, 40, 0) 80%); box-shadow: 0 0 12px #ff5a40, 0 0 22px #3ee0ff; }
+.flx-fx-runner-tail { width: 80px; height: 6px; margin: -3px 0 0 -80px; border-radius: 4px; transform-origin: 100% 50%;
+  background: linear-gradient(90deg, transparent, rgba(60, 220, 255, .85), #fff); box-shadow: 0 0 10px #3ee0ff; }
+.flx-fx-svg { left: 0; top: 0; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 0 5px #3ee0ff) drop-shadow(0 0 12px #1a8fd0); }
+.flx-fx-num { translate: 0 0; font: 900 15px/1 system-ui, sans-serif; color: #e8ffff; white-space: nowrap; text-shadow: 0 0 6px #1fb4f0, 0 0 12px rgba(0, 0, 0, .8); }
+.flx-fx-num-big { font-size: 20px; color: #fff; text-shadow: 0 0 8px #3ee0ff, 0 0 16px #1a8fd0, 0 1px 2px #000; }
+.flx-fx-num-hit { font-size: 11px; color: #bff8ff; }
+.flx-fx-num-stun { font-size: 13px; color: #fff3a0; text-shadow: 0 0 8px #f0b010, 0 1px 2px #000; }
+.flx-fx-num-atk { font-size: 13px; color: #ffe27a; text-shadow: 0 0 8px #f0a010, 0 1px 2px #000; }
+.flx-fx-num-shield { font-size: 13px; color: #b0f0ff; text-shadow: 0 0 8px #30b0e0, 0 1px 2px #000; }
+.flx-fx-num-heal { font-size: 13px; color: #a8ffb8; text-shadow: 0 0 8px #20c050, 0 1px 2px #000; }
+.flx-fx-num-time { font-size: 14px; color: #ffe9a8; text-shadow: 0 0 9px #ffb020, 0 1px 2px #000; }
+.flx-fx-clockbig { width: 120px; height: 120px; margin: -60px 0 0 -60px; border-radius: 50%; border: 3px solid #ffe49a; box-shadow: 0 0 18px #ffcc55, inset 0 0 16px rgba(255, 210, 100, .5);
+  background: repeating-conic-gradient(from 0deg, rgba(255, 230, 150, .95) 0 2deg, transparent 2deg 30deg); }
+.flx-fx-clockhand { width: 3px; height: 46px; margin: -46px 0 0 -1.5px; background: #fff; box-shadow: 0 0 6px #ffd060; transform-origin: 50% 100%; border-radius: 2px; }
+.flx-fx-clockhand.h { height: 30px; margin-top: -30px; }

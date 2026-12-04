@@ -1,0 +1,164 @@
+/* =====================================================================
+   MEGUMI FUSHIGURO (megumi_fushiguro) – THẬP CHỦNG ẢNH PHÁP THUẬT · c_mythic      Prefix: mgm-  (gốc giữ .megumi-container)
+   REWORK: thay chấm tròn chữ "M" bằng Megumi thật (tóc nhọn, gakuran xanh cúc vàng, mắt lục, ấn tay Ngọc Khuyển),
+           vũng Ảnh dưới chân, 3 thức thần (Ngọc Khuyển · Nue · Đại Tượng) xoay quanh — con SẼ ĐƯỢC GỌI TIẾP có viền sáng (data-next 0/1/2).
+   Phần 1: model trong thẻ.   Phần 2: animation theo class do JS bật trên .megumi-container (chuẩn bị → thi triển → kết thúc):
+       .mgm-active-dogs   Ngọc Khuyển: Song Nanh 1.2s      .mgm-active-nue    Nue: Lôi Ảnh 1.2s
+       .mgm-active-ele    Đại Tượng: Thủy Triều 1.2s       .mgm-active-domain Khảm Hợp Ám Ế Đình 2.6s
+   Phần 3: lớp FX gắn <body> (.mgm-fx-*) do js/02c-pack-megumi-fx.js vẽ (vẫn chạy khi nhân vật bị thay bằng ảnh).
+   Mọi animation KHÔNG dùng fill-mode forwards: kết thúc tự về trạng thái nền (trung tính) nên perf-low (0.001s) không kẹt hình.
+   Sát thương tính hoàn toàn trong JS (js/battle/skills-03.js).
+   ===================================================================== */
+
+@keyframes mgm-hover  { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-1.5px); } }
+@keyframes mgm-breathe{ 0%,100% { translate: 0 0; } 50% { translate: 0 -1px; } }
+@keyframes mgm-pool   { 0%,100% { scale: 1 1; opacity: .88; } 50% { scale: 1.07 1.12; opacity: 1; } }
+@keyframes mgm-ripple { 0% { scale: .5; opacity: .8; } 100% { scale: 1.15; opacity: 0; } }
+@keyframes mgm-orbit  {
+  from { transform: rotate(var(--mgm-a)) translateX(var(--mgm-r)) rotate(calc(var(--mgm-a) * -1)); }
+  to   { transform: rotate(calc(var(--mgm-a) + 360deg)) translateX(var(--mgm-r)) rotate(calc(var(--mgm-a) * -1 - 360deg)); }
+}
+@keyframes mgm-blink  { 0%,92%,100% { scale: 1 1; } 95% { scale: 1 .1; } }
+@keyframes mgm-sway   { 0%,100% { rotate: 0deg; } 50% { rotate: 2.5deg; } }
+@keyframes mgm-spin   { to { rotate: 360deg; } }
+
+/* ---------- Khung ---------- */
+.megumi-container {
+  --mgm-c: #a9b8ff;
+  width: 52px; height: 52px; position: relative; isolation: isolate; z-index: 1;
+  filter: drop-shadow(0 0 6px rgba(70, 60, 170, .55));
+  animation: mgm-hover 3s ease-in-out infinite;
+}
+.megumi-container * { pointer-events: none; box-sizing: border-box; }
+.megumi-container > * { position: absolute; }
+
+/* Vũng Ảnh dưới chân */
+.mgm-pool { left: -14px; right: -14px; bottom: -5px; height: 20px; border-radius: 50%; z-index: 1;
+  background: radial-gradient(ellipse at 50% 45%, #000 0 38%, #150f33 62%, rgba(60, 40, 140, .55) 78%, transparent 82%);
+  box-shadow: 0 0 10px rgba(80, 60, 200, .6); animation: mgm-pool 2.6s ease-in-out infinite; }
+.mgm-pool::before { content: ''; position: absolute; inset: 3px; border-radius: 50%; border: 1px solid rgba(170, 160, 255, .55);
+  animation: mgm-ripple 2.6s ease-out infinite; }
+
+/* Lãnh địa (ẩn khi nghỉ) */
+.mgm-garden { left: 50%; top: 50%; width: 300%; height: 300%; margin: -150% 0 0 -150%; border-radius: 50%; z-index: 0; opacity: 0; scale: .1;
+  background: radial-gradient(circle, #000 0 28%, #0b0620 52%, rgba(40, 20, 110, .7) 68%, transparent 71%);
+  box-shadow: 0 0 30px 6px rgba(70, 40, 200, .7); }
+.mgm-garden::before { content: ''; position: absolute; inset: 6%; border-radius: 50%;
+  background: repeating-conic-gradient(from 0deg, rgba(190, 170, 255, .6) 0 3deg, transparent 3deg 15deg);
+  -webkit-mask: radial-gradient(circle, transparent 58%, #000 60%, #000 70%, transparent 72%);
+          mask: radial-gradient(circle, transparent 58%, #000 60%, #000 70%, transparent 72%);
+  animation: mgm-spin 8s linear infinite; }
+.mgm-garden::after { content: ''; position: absolute; inset: 30%; border-radius: 50%; border: 2px double rgba(200, 180, 255, .7); }
+
+/* Ba thức thần xoay quanh; con kế tiếp sáng viền */
+.mgm-orbit { inset: 0; z-index: 3; }
+.mgm-sh { left: 50%; top: 50%; width: 11px; height: 8px; margin: -4px 0 0 -5px; --mgm-r: 29px; opacity: .88;
+  animation: mgm-orbit 6s linear infinite; transition: filter .3s, scale .3s; }
+.mgm-sh-dog { --mgm-a: 0deg;   background: #0a0a12; border: 1px solid #e6ecff; border-radius: 60% 45% 45% 55%; }
+.mgm-sh-dog::before { content: ''; position: absolute; left: 1px; top: -4px; width: 4px; height: 4px; background: #0a0a12;
+  clip-path: polygon(50% 0, 0 100%, 100% 100%); }
+.mgm-sh-nue { --mgm-a: 120deg; width: 14px; margin-left: -7px; background: linear-gradient(90deg, #ffd23a, #7a5a00);
+  clip-path: polygon(0 60%, 25% 0, 50% 40%, 75% 0, 100% 60%, 50% 100%); }
+.mgm-sh-ele { --mgm-a: 240deg; width: 9px; height: 9px; background: radial-gradient(circle at 35% 30%, #cfeeff, #2d6ea3 60%, #0e2a47); border-radius: 50%; }
+.megumi-container[data-next="0"] .mgm-sh-dog,
+.megumi-container[data-next="1"] .mgm-sh-nue,
+.megumi-container[data-next="2"] .mgm-sh-ele { scale: 1.35; filter: brightness(1.5) drop-shadow(0 0 4px #fff); opacity: 1; }
+
+/* Hình người */
+.mgm-fig { inset: 0; z-index: 6; animation: mgm-breathe 2.8s ease-in-out infinite; }
+.mgm-fig > * { position: absolute; }
+.mgm-hair-back { left: 11px; top: 3px; width: 30px; height: 22px; background: #06080f;
+  clip-path: polygon(0 80%, 8% 25%, 22% 55%, 34% 0, 50% 40%, 66% 0, 78% 55%, 92% 25%, 100% 80%, 50% 100%); }
+.mgm-body { left: 12px; top: 31px; width: 28px; height: 21px; background: linear-gradient(180deg, #1b2447, #0d1230);
+  clip-path: polygon(18% 0, 82% 0, 100% 100%, 0 100%); }
+.mgm-body::after { content: ''; position: absolute; left: 13px; top: 5px; width: 2px; height: 14px;
+  background: repeating-linear-gradient(180deg, #e8c14a 0 2px, transparent 2px 5px); }
+.mgm-collar { left: 16px; top: 28px; width: 20px; height: 7px; background: #0a0e24; border-radius: 3px 3px 0 0; border-top: 1px solid #3a4780; }
+.mgm-head { left: 15px; top: 10px; width: 22px; height: 21px; background: radial-gradient(circle at 40% 35%, #ffe3c8, #e3b896);
+  border-radius: 42% 42% 50% 50% / 38% 38% 62% 62%; box-shadow: inset 0 -3px 4px rgba(120, 60, 40, .25); }
+.mgm-eye { top: 21px; width: 4px; height: 5px; border-radius: 50%; animation: mgm-blink 4.5s infinite;
+  background: radial-gradient(circle at 40% 30%, #9ff0d0, #1f7a68 55%, #06201c); }
+.mgm-eye-l { left: 19px; } .mgm-eye-r { left: 29px; }
+.mgm-hair { left: 9px; top: 3px; width: 34px; height: 20px; transform-origin: 50% 100%; animation: mgm-sway 3.4s ease-in-out infinite;
+  background: linear-gradient(180deg, #0a0d1a, #1d2347);
+  clip-path: polygon(0 62%, 6% 18%, 18% 46%, 28% 4%, 42% 40%, 50% 0, 58% 40%, 72% 4%, 82% 46%, 94% 18%, 100% 62%, 88% 54%, 80% 66%, 66% 52%, 56% 72%, 50% 54%, 44% 72%, 34% 52%, 20% 66%, 12% 54%); }
+.mgm-hand { left: 19px; top: 37px; width: 14px; height: 9px; background: linear-gradient(180deg, #ffe3c8, #e0b08c);
+  clip-path: polygon(0 100%, 10% 30%, 30% 0, 45% 40%, 55% 40%, 70% 0, 90% 30%, 100% 100%); }
+
+.mgm-flare { left: 50%; top: 50%; width: 90px; height: 90px; margin: -45px 0 0 -45px; border-radius: 50%; z-index: 7; opacity: 0; mix-blend-mode: screen;
+  background: radial-gradient(circle, #fff, var(--mgm-c) 30%, transparent 65%); }
+.mgm-sigil { left: -8px; right: -8px; bottom: -2px; height: 22px; border-radius: 50%; z-index: 2; opacity: 0; scale: .4;
+  border: 2px dashed var(--mgm-c); box-shadow: 0 0 8px var(--mgm-c), inset 0 0 8px var(--mgm-c); }
+.mgm-sigil::after { content: ''; position: absolute; inset: 3px; border-radius: 50%; border: 1px dotted var(--mgm-c); }
+
+/* ---------- Phần 2: chuỗi thi triển ---------- */
+.mgm-active-dogs   { --mgm-c: #c9d4ff; }
+.mgm-active-nue    { --mgm-c: #ffd23a; }
+.mgm-active-ele    { --mgm-c: #47c4ff; }
+.mgm-active-domain { --mgm-c: #9a6bff; }
+
+/* Chung cho 3 thức thần: ấn tay (0-35%) → lao tới (35-60%) → thu về (60-100%) */
+@keyframes mgm-c-fig   { 0%,100% { translate: 0 0; scale: 1; } 20% { translate: 0 2px; scale: .96; } 42% { translate: 0 -3px; scale: 1.07; } 70% { translate: 0 0; scale: 1; } }
+@keyframes mgm-c-hand  { 0%,100% { translate: 0 0; scale: 1; filter: none; } 15%,40% { translate: 0 -8px; scale: 1.25; filter: drop-shadow(0 0 5px var(--mgm-c)); } 65% { translate: 0 -3px; scale: 1.1; } }
+@keyframes mgm-c-pool  { 0%,100% { scale: 1 1; opacity: .88; } 25% { scale: 1.35 1.25; opacity: 1; filter: brightness(1.6); } 55% { scale: 1.15 1.1; } }
+@keyframes mgm-c-sigil { 0%,100% { opacity: 0; scale: .4; } 15% { opacity: .95; scale: 1; } 70% { opacity: .8; scale: 1.2; } 90% { opacity: 0; scale: 1.35; } }
+@keyframes mgm-c-flare { 0%,100% { opacity: 0; scale: .4; } 38% { opacity: .85; scale: 1.1; } 60% { opacity: 0; scale: 1.7; } }
+.mgm-active-dogs .mgm-fig, .mgm-active-nue .mgm-fig, .mgm-active-ele .mgm-fig     { animation: mgm-c-fig 1.2s ease-in-out; }
+.mgm-active-dogs .mgm-hand, .mgm-active-nue .mgm-hand, .mgm-active-ele .mgm-hand   { animation: mgm-c-hand 1.2s ease-in-out; }
+.mgm-active-dogs .mgm-pool, .mgm-active-nue .mgm-pool, .mgm-active-ele .mgm-pool   { animation: mgm-c-pool 1.2s ease-in-out; }
+.mgm-active-dogs .mgm-sigil, .mgm-active-nue .mgm-sigil, .mgm-active-ele .mgm-sigil{ animation: mgm-c-sigil 1.2s ease-out; }
+.mgm-active-dogs .mgm-flare, .mgm-active-nue .mgm-flare, .mgm-active-ele .mgm-flare{ animation: mgm-c-flare 1.2s ease-out; }
+
+/* Lãnh địa: gập tay kết ấn + vũng Ảnh nuốt (0-25%) → bung vườn bóng + chớp (25-60%) → sụp đổ, tan (60-100%) */
+@keyframes mgm-d-fig   { 0%,100% { translate: 0 0; scale: 1; } 12% { translate: 0 3px; scale: .93; } 28% { translate: 0 -4px; scale: 1.12; } 60% { translate: 0 -2px; scale: 1.06; } 85% { translate: 0 1px; scale: .98; } }
+@keyframes mgm-d-hand  { 0%,100% { translate: 0 0; scale: 1; filter: none; } 10%,60% { translate: 0 -9px; scale: 1.5; filter: drop-shadow(0 0 7px #b99bff); } 80% { translate: 0 -3px; scale: 1.15; } }
+@keyframes mgm-d-pool  { 0%,100% { scale: 1 1; opacity: .88; } 18% { scale: 2.3 1.8; opacity: 1; filter: brightness(.5); } 55% { scale: 3.4 2.4; filter: brightness(.7); } 85% { scale: 1.4 1.2; } }
+@keyframes mgm-d-garden{ 0% { opacity: 0; scale: .1; rotate: 0deg; } 20% { opacity: .15; scale: .3; } 34% { opacity: 1; scale: 1; } 70% { opacity: 1; scale: 1.04; rotate: 40deg; } 100% { opacity: 0; scale: 1.25; rotate: 70deg; } }
+@keyframes mgm-d-sigil { 0%,100% { opacity: 0; scale: .4; } 12% { opacity: 1; scale: 1.2; } 60% { opacity: 1; scale: 2.2; } 90% { opacity: 0; scale: 2.8; } }
+@keyframes mgm-d-flare { 0%,100% { opacity: 0; scale: .3; } 26% { opacity: 0; scale: .4; } 32% { opacity: 1; scale: 1.4; } 55% { opacity: 0; scale: 3.4; } }
+@keyframes mgm-d-orbit { 0%,100% { scale: 1; } 30%,65% { scale: 0; } }
+.mgm-active-domain .mgm-fig    { animation: mgm-d-fig 2.6s ease-in-out; }
+.mgm-active-domain .mgm-hand   { animation: mgm-d-hand 2.6s ease-in-out; }
+.mgm-active-domain .mgm-pool   { animation: mgm-d-pool 2.6s ease-in-out; }
+.mgm-active-domain .mgm-garden { animation: mgm-d-garden 2.6s ease-out; }
+.mgm-active-domain .mgm-sigil  { animation: mgm-d-sigil 2.6s ease-out; }
+.mgm-active-domain .mgm-flare  { animation: mgm-d-flare 2.6s ease-out; }
+.mgm-active-domain .mgm-orbit  { animation: mgm-d-orbit 2.6s ease-in-out; }
+
+/* ---------- Phần 3: lớp FX gắn <body> ---------- */
+.mgm-fx-layer { position: fixed; left: 0; top: 0; right: 0; bottom: 0; pointer-events: none; z-index: 99998; overflow: hidden; }
+.mgm-fx-layer > * { position: absolute; pointer-events: none; will-change: transform, opacity; }
+html.perf-low .mgm-fx-layer { display: none; }
+.mgm-fx-svg { left: 0; top: 0; width: 100%; height: 100%; overflow: visible; }
+.mgm-fx-dog { width: 24px; height: 15px; margin: -8px 0 0 -12px; border-radius: 60% 45% 45% 55%; background: #07070d; border: 1px solid #e8eeff; box-shadow: 0 0 10px #8aa0ff; }
+.mgm-fx-dog::before { content: ''; position: absolute; left: 3px; top: -8px; width: 8px; height: 8px; background: #07070d; clip-path: polygon(50% 0, 0 100%, 100% 100%); }
+.mgm-fx-dog::after { content: ''; position: absolute; right: 3px; top: 3px; width: 4px; height: 3px; border-radius: 50%; background: #fff; box-shadow: 0 0 6px #fff; }
+.mgm-fx-dog-w { background: #f4f6ff; border-color: #0a0a14; box-shadow: 0 0 10px #fff; }
+.mgm-fx-dog-w::before { background: #f4f6ff; } .mgm-fx-dog-w::after { background: #0a0a14; box-shadow: none; }
+.mgm-fx-claw { width: 34px; height: 3px; margin: -1.5px 0 0 -17px; border-radius: 50%; background: linear-gradient(90deg, transparent, #fff 35%, #c7d2ff 65%, transparent); box-shadow: 0 0 8px #8aa0ff; }
+.mgm-fx-nue { width: 38px; height: 20px; margin: -10px 0 0 -19px; background: linear-gradient(90deg, #ffe680, #b78a00 55%, #3a2a00);
+  clip-path: polygon(0 62%, 20% 0, 40% 38%, 50% 12%, 60% 38%, 80% 0, 100% 62%, 50% 100%); filter: drop-shadow(0 0 8px #ffd23a); }
+.mgm-fx-flash { width: 120px; height: 120px; margin: -60px 0 0 -60px; border-radius: 50%; mix-blend-mode: screen;
+  background: radial-gradient(circle, #fff, rgba(220, 210, 255, .9) 25%, rgba(120, 90, 255, .5) 50%, transparent 70%); }
+.mgm-fx-flash-y { background: radial-gradient(circle, #fff, rgba(255, 240, 150, .9) 25%, rgba(255, 190, 40, .5) 50%, transparent 70%); }
+.mgm-fx-ring { width: 60px; height: 60px; margin: -30px 0 0 -30px; border-radius: 50%; border: 3px solid #b9a7ff; box-shadow: 0 0 12px #6a4cff, inset 0 0 12px #6a4cff; }
+.mgm-fx-ring-dark { border-color: #1a1040; box-shadow: 0 0 14px #000, inset 0 0 18px #000; background: radial-gradient(circle, rgba(0, 0, 0, .75), transparent 70%); }
+.mgm-fx-spark { width: 8px; height: 2px; margin: -1px 0 0 -4px; background: #c8b8ff; border-radius: 1px; box-shadow: 0 0 5px #7a5cff; }
+.mgm-fx-spark-y { background: #ffe680; box-shadow: 0 0 5px #ffb400; }
+.mgm-fx-wave { height: 54px; border-radius: 50% 50% 0 0 / 100% 100% 0 0; margin-top: -27px;
+  background: linear-gradient(180deg, rgba(190, 235, 255, .95), rgba(40, 140, 220, .85) 40%, rgba(10, 40, 90, .8)); box-shadow: 0 0 18px #47c4ff; }
+.mgm-fx-drop { width: 5px; height: 8px; margin: -4px 0 0 -2px; border-radius: 50% 50% 50% 50% / 70% 70% 30% 30%; background: #bfeaff; box-shadow: 0 0 6px #47c4ff; }
+.mgm-fx-hand { width: 9px; height: 34px; margin: 0 0 0 -4px; transform-origin: 50% 100%; background: linear-gradient(0deg, #000, #1a1040);
+  clip-path: polygon(30% 100%, 20% 40%, 0 20%, 25% 25%, 35% 0, 50% 22%, 65% 0, 75% 25%, 100% 20%, 80% 40%, 70% 100%); box-shadow: 0 0 6px #6a4cff; }
+.mgm-fx-eyes { width: 22px; height: 5px; margin: -2px 0 0 -11px; background:
+  radial-gradient(ellipse at 25% 50%, #fff 0 38%, transparent 42%), radial-gradient(ellipse at 75% 50%, #fff 0 38%, transparent 42%); filter: drop-shadow(0 0 4px #b9a7ff); }
+.mgm-fx-tint { left: 0; top: 0; right: 0; bottom: 0; opacity: 0; background: radial-gradient(circle at var(--x, 50%) var(--y, 50%), rgba(20, 10, 60, .25) 0, rgba(8, 4, 28, .6) 30%, rgba(0, 0, 0, .85) 78%); }
+.mgm-fx-num { font: 900 15px/1 system-ui, sans-serif; color: #e6defc; white-space: nowrap; text-shadow: 0 0 4px #000, 0 0 10px #6a4cff, 0 0 18px #9a6bff; }
+.mgm-fx-num-big  { font-size: 20px; color: #fff; text-shadow: 0 0 4px #000, 0 0 12px #9a6bff, 0 0 22px #5b3cff; }
+.mgm-fx-num-y    { color: #fff6c9; text-shadow: 0 0 4px #000, 0 0 10px #ffb400, 0 0 18px #ffd23a; }
+.mgm-fx-num-b    { color: #e2f6ff; text-shadow: 0 0 4px #000, 0 0 10px #1c8fe0, 0 0 18px #47c4ff; }
+.mgm-fx-num-shd  { font-size: 13px; color: #cfe0ff; text-shadow: 0 0 4px #000, 0 0 10px #4a6cff; }
+
+/* ---------- Text skill (gradient + glow; không fill-mode → perf-low vẫn hiện tới khi JS gỡ) ---------- */
+@keyframes mgm-text-rise { 0% { opacity: 0; translate: 0 12px; scale: .85; } 14% { opacity: 1; translate: 0 0; scale: 1.06; } 24% { scale: 1; } 82% { opacity: 1; translate: 0 -3px; } 100% { opacity: 0; translate: 0 -16px; } }
+.mgm-txt { animation: mgm-text-rise 1.8s ease-out; }

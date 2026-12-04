@@ -1,0 +1,245 @@
+/* =====================================================================
+   GOJO TEEN (AWAKENED · RED) – c_mythic  +  ITEM "Thuật Thức Đảo Nghịch – Hách"
+   Prefix nhân vật: gaw-   |  Prefix item: dnr-   (đã grep: chưa tồn tại trong css/ js/)
+   Quy ước: mọi animation KHÔNG dùng fill-mode forwards → hết animation là về trạng thái trung tính
+   (an toàn cho html.perf-low.perf-battle ép animation về 0.001s).
+   Class kích hoạt skill: gaw-active (Hách) / gaw-skill-heal (Đảo Nghịch) → 21-nikke-game.css tự nâng thẻ lên trên.
+   ===================================================================== */
+
+/* ---------- Khung nhân vật ---------- */
+.gaw-container{width:50px;height:50px;position:relative;isolation:isolate;z-index:1;filter:drop-shadow(0 0 9px rgba(255,40,70,.75))}
+.gaw-container *{pointer-events:none;box-sizing:border-box}
+.gaw-container>*{position:absolute}
+
+.gaw-aura{inset:-70%;border-radius:50%;z-index:0;filter:blur(6px);
+  background:radial-gradient(circle,rgba(255,255,255,.55) 0%,rgba(255,60,90,.45) 22%,rgba(150,0,30,.28) 45%,rgba(0,0,0,0) 70%);
+  animation:gaw-aura 2.2s ease-in-out infinite alternate}
+@keyframes gaw-aura{from{opacity:.55;transform:scale(.92)}to{opacity:1;transform:scale(1.08)}}
+
+/* Cánh Chú Lực: 4 lông dạng lưỡi, trắng nóng ở gốc → đỏ thẫm ở đầu */
+.gaw-wing{top:3px;width:30px;height:42px;z-index:2}
+.gaw-wing i{position:absolute;right:0;height:8px;transform-origin:100% 50%;
+  clip-path:polygon(0 50%,100% 0,92% 50%,100% 100%);
+  background:linear-gradient(270deg,#fff 0%,#ffd0d6 18%,#ff3d58 52%,#7c0620 100%)}
+.gaw-wing i:nth-child(1){top:1px;width:26px;transform:rotate(-34deg)}
+.gaw-wing i:nth-child(2){top:11px;width:32px;transform:rotate(-14deg)}
+.gaw-wing i:nth-child(3){top:21px;width:34px;transform:rotate(6deg)}
+.gaw-wing i:nth-child(4){top:31px;width:28px;transform:rotate(26deg)}
+.gaw-wing-l{left:-21px;transform-origin:100% 55%;animation:gaw-flap-l 2.6s ease-in-out infinite}
+.gaw-wing-r{right:-21px;transform:scaleX(-1);transform-origin:50% 55%;animation:gaw-flap-r 2.6s ease-in-out infinite}
+@keyframes gaw-flap-l{0%,100%{transform:rotate(0)}50%{transform:rotate(-8deg)}}
+@keyframes gaw-flap-r{0%,100%{transform:scaleX(-1) rotate(0)}50%{transform:scaleX(-1) rotate(-8deg)}}
+
+/* Vầng sáng trên đầu (2 lớp) */
+.gaw-halo{left:50%;top:-15px;width:34px;height:11px;margin-left:-17px;border-radius:50%;z-index:9;
+  border:2px solid #ffe9a8;box-shadow:0 0 8px #ffcf6a,0 0 14px rgba(255,60,90,.8),inset 0 0 6px rgba(255,255,255,.6);
+  animation:gaw-halo 2.4s ease-in-out infinite alternate}
+.gaw-halo2{left:50%;top:-12px;width:22px;height:7px;margin-left:-11px;border-radius:50%;z-index:9;
+  border:1px dashed rgba(255,255,255,.9);opacity:.8;animation:gaw-halo 1.8s ease-in-out infinite alternate-reverse}
+@keyframes gaw-halo{from{transform:translateY(1px) scaleX(.94);opacity:.75}to{transform:translateY(-1px) scaleX(1.06);opacity:1}}
+
+/* Giáp vai (vàng-trắng, ngọc đỏ) */
+.gaw-pauldron{top:27px;width:17px;height:11px;border-radius:70% 70% 35% 35%;z-index:7;
+  background:linear-gradient(160deg,#fff,#e8c36a 45%,#7c1126);border:1px solid #fff2c4;box-shadow:0 0 6px rgba(255,200,100,.8)}
+.gaw-pauldron::after{content:"";position:absolute;left:50%;top:50%;width:4px;height:4px;margin:-2px;border-radius:50%;background:#ff2f55;box-shadow:0 0 5px #ff2f55}
+.gaw-pauldron-l{left:-7px;transform:rotate(-14deg)}
+.gaw-pauldron-r{right:-7px;transform:rotate(14deg)}
+
+/* Thân/mặt */
+.gaw-core{inset:0;border-radius:50%;overflow:hidden;z-index:6;
+  background:radial-gradient(circle at 34% 26%,#fff6f2 0%,#ffb6bf 18%,#c3122f 52%,#2a0008 100%);
+  border:2px solid #ffe9b0;box-shadow:inset 0 0 14px rgba(255,60,90,.5),0 0 14px rgba(255,200,120,.35);
+  animation:gaw-float 2.1s ease-in-out infinite alternate}
+@keyframes gaw-float{from{transform:translateY(1.5px)}to{transform:translateY(-1.5px)}}
+.gaw-core>*{position:absolute}
+.gaw-hair{top:-3px;left:-2px;right:-2px;height:24px;background:linear-gradient(180deg,#fff,#dbe8ff 70%,#aebff0);
+  clip-path:polygon(0 70%,4% 30%,13% 62%,22% 6%,33% 56%,42% 0,50% 52%,58% 0,67% 56%,78% 6%,87% 62%,96% 30%,100% 70%,100% 100%,0 100%)}
+.gaw-eye{top:20px;width:10px;height:6px;border-radius:50% 50% 60% 60%;
+  background:radial-gradient(circle,#fff 0%,#e5fbff 30%,#59d6ff 65%,#ff2f55 100%);
+  box-shadow:0 0 7px #fff,0 0 12px rgba(80,210,255,.9),0 0 16px rgba(255,50,80,.8);animation:gaw-blink 3.4s infinite}
+.gaw-eye-l{left:10px}.gaw-eye-r{right:10px}
+@keyframes gaw-blink{0%,90%,100%{transform:scaleY(1)}94%{transform:scaleY(.1)}}
+.gaw-seal{top:27px;width:9px;height:2px;background:linear-gradient(90deg,transparent,#ff6a80,transparent);box-shadow:0 0 4px #ff2f55}
+.gaw-seal-l{left:8px;transform:rotate(14deg)}.gaw-seal-r{right:8px;transform:rotate(-14deg)}
+.gaw-chest{left:0;right:0;bottom:0;height:12px;background:linear-gradient(0deg,#2a0008,#8a1022 60%,transparent);border-top:1px solid rgba(255,230,170,.7)}
+.gaw-mark{left:0;right:0;bottom:2px;text-align:center;font:900 14px/1 sans-serif;color:#fff;
+  text-shadow:0 0 6px #fff,0 0 12px rgba(255,60,90,.95),0 0 20px rgba(255,20,60,.7)}
+
+/* Quả cầu đỏ Hách ở tay phải */
+.gaw-orb{right:-12px;top:5px;width:16px;height:16px;border-radius:50%;z-index:9;
+  background:radial-gradient(circle at 36% 30%,#fff 0%,#ffd1d8 18%,#ff2a4a 55%,#6a0016 100%);
+  box-shadow:0 0 10px #ff2a4a,0 0 20px rgba(255,40,70,.8);animation:gaw-orb 1.6s ease-in-out infinite alternate}
+.gaw-orb::after{content:"";position:absolute;inset:1px;border-radius:50%;
+  background:conic-gradient(from 0deg,transparent 0 30%,rgba(255,255,255,.75) 40%,transparent 55% 80%,rgba(255,200,210,.6) 90%,transparent);
+  animation:gaw-spin 1.1s linear infinite}
+@keyframes gaw-orb{from{transform:scale(.92);box-shadow:0 0 8px #ff2a4a,0 0 14px rgba(255,40,70,.6)}to{transform:scale(1.08);box-shadow:0 0 12px #ff2a4a,0 0 26px rgba(255,40,70,.95)}}
+.gaw-orb-ring{right:-17px;top:0;width:26px;height:26px;border-radius:50%;z-index:8;border:1px dashed rgba(255,150,165,.9);animation:gaw-spin 3s linear infinite reverse}
+@keyframes gaw-spin{to{transform:rotate(360deg)}}
+
+/* Lục Nhãn: 6 điểm sáng quay quanh */
+.gaw-six{inset:-18%;z-index:8;animation:gaw-spin 7s linear infinite}
+.gaw-six i{position:absolute;left:50%;top:50%;width:4px;height:4px;margin:-2px;border-radius:50%;
+  background:radial-gradient(circle,#fff,#7de3ff 60%,#ff3a58);box-shadow:0 0 5px #8fe9ff,0 0 8px rgba(255,60,90,.8)}
+.gaw-six i:nth-child(1){transform:rotate(0deg) translateY(-31px)}
+.gaw-six i:nth-child(2){transform:rotate(60deg) translateY(-31px)}
+.gaw-six i:nth-child(3){transform:rotate(120deg) translateY(-31px)}
+.gaw-six i:nth-child(4){transform:rotate(180deg) translateY(-31px)}
+.gaw-six i:nth-child(5){transform:rotate(240deg) translateY(-31px)}
+.gaw-six i:nth-child(6){transform:rotate(300deg) translateY(-31px)}
+
+/* Tia sét đỏ chớp ngẫu nhiên */
+.gaw-spark{width:4px;height:15px;z-index:8;opacity:0;background:linear-gradient(#fff,#ff3050);
+  clip-path:polygon(50% 0,100% 30%,40% 50%,100% 70%,50% 100%,0 70%,60% 50%,0 30%);animation:gaw-zap 2.4s infinite}
+.gaw-spark-1{left:-5px;top:4px;transform:rotate(-20deg)}
+.gaw-spark-2{right:-4px;bottom:5px;transform:rotate(25deg);animation-delay:.7s}
+.gaw-spark-3{left:8px;bottom:-7px;transform:rotate(-8deg);animation-delay:1.3s}
+.gaw-spark-4{right:11px;top:-9px;transform:rotate(15deg);animation-delay:1.9s}
+@keyframes gaw-zap{0%,88%,100%{opacity:0}91%{opacity:1}94%{opacity:.2}97%{opacity:1}}
+
+/* ---------- Lớp skill (nền = ẩn; chỉ hiện trong lúc class kích hoạt) ---------- */
+.gaw-charge{left:50%;top:50%;width:70px;height:70px;margin:-35px 0 0 -35px;border-radius:50%;z-index:10;opacity:0;
+  border:2px solid #fff;box-shadow:0 0 14px #ff3050,inset 0 0 14px #ff3050}
+.gaw-burst{left:50%;top:50%;width:90px;height:90px;margin:-45px 0 0 -45px;border-radius:50%;z-index:10;opacity:0;
+  background:radial-gradient(circle,rgba(255,255,255,.95) 0%,rgba(255,60,90,.8) 35%,rgba(150,0,30,.35) 62%,transparent 72%)}
+.gaw-flash{inset:-80%;border-radius:50%;z-index:11;opacity:0;background:radial-gradient(circle,rgba(255,255,255,.95),rgba(255,70,90,.5) 40%,transparent 70%)}
+.gaw-heal{inset:-30%;border-radius:50%;z-index:10;opacity:0;
+  background:radial-gradient(circle,rgba(255,255,235,.95) 0,rgba(255,215,130,.6) 35%,rgba(255,80,100,.25) 55%,transparent 70%)}
+.gaw-plus{width:9px;height:9px;z-index:11;opacity:0;
+  background:linear-gradient(#fff,#fff) center/100% 2px no-repeat,linear-gradient(#fff,#fff) center/2px 100% no-repeat;filter:drop-shadow(0 0 4px #ffd36a)}
+.gaw-plus-1{left:2px;top:30px}.gaw-plus-2{left:20px;top:34px}.gaw-plus-3{right:3px;top:28px}
+
+.gaw-container.gaw-active .gaw-charge{animation:gaw-charge 1.4s ease-in}
+.gaw-container.gaw-active .gaw-burst{animation:gaw-burst 1.4s ease-out}
+.gaw-container.gaw-active .gaw-flash{animation:gaw-flash 1.4s ease-out}
+.gaw-container.gaw-active .gaw-orb{animation:gaw-orb-cast 1.4s ease-in-out}
+.gaw-container.gaw-active .gaw-eye{animation:gaw-eye-flash 1.4s ease-in-out}
+.gaw-container.gaw-active .gaw-wing-l{animation:gaw-spread-l 1.4s ease-in-out}
+.gaw-container.gaw-active .gaw-wing-r{animation:gaw-spread-r 1.4s ease-in-out}
+.gaw-container.gaw-skill-heal .gaw-heal{animation:gaw-heal 1.3s ease-out}
+.gaw-container.gaw-skill-heal .gaw-plus{animation:gaw-plus 1.3s ease-out}
+.gaw-container.gaw-skill-heal .gaw-plus-2{animation-delay:.18s}
+.gaw-container.gaw-skill-heal .gaw-plus-3{animation-delay:.36s}
+@keyframes gaw-charge{0%{opacity:0;transform:scale(1.9)}20%{opacity:1}38%{opacity:1;transform:scale(.45)}40%,100%{opacity:0;transform:scale(.4)}}
+@keyframes gaw-burst{0%,38%{opacity:0;transform:scale(.2)}44%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(2.6)}}
+@keyframes gaw-flash{0%,40%{opacity:0}46%{opacity:.95}72%,100%{opacity:0}}
+@keyframes gaw-orb-cast{0%,100%{transform:scale(1)}38%{transform:scale(.7)}46%{transform:scale(2.3)}70%{transform:scale(1.3)}}
+@keyframes gaw-eye-flash{0%,100%{filter:brightness(1)}40%,60%{filter:brightness(2.6)}}
+@keyframes gaw-spread-l{0%,100%{transform:rotate(0) scale(1)}40%,60%{transform:rotate(-16deg) scale(1.35)}}
+@keyframes gaw-spread-r{0%,100%{transform:scaleX(-1) rotate(0) scale(1)}40%,60%{transform:scaleX(-1) rotate(-16deg) scale(1.35)}}
+@keyframes gaw-heal{0%{opacity:0;transform:scale(.6)}25%{opacity:.95}100%{opacity:0;transform:scale(1.25)}}
+@keyframes gaw-plus{0%{opacity:0;transform:translateY(6px) scale(.6)}25%{opacity:1}100%{opacity:0;transform:translateY(-22px) scale(1.2)}}
+
+/* ---------- FX bay trong trận (lớp fixed gắn <body>, JS: window.GawFX) ---------- */
+.gaw-fx-layer{position:fixed;inset:0;pointer-events:none;z-index:99990;overflow:hidden}
+.gaw-fx-layer>*{position:fixed;pointer-events:none}
+.gaw-fx-vig{inset:0;background:radial-gradient(circle at var(--x,50%) var(--y,50%),transparent 25%,rgba(120,0,20,.32) 70%,rgba(30,0,8,.55) 100%)}
+.gaw-fx-orb{width:24px;height:24px;margin:-12px 0 0 -12px;border-radius:50%;
+  background:radial-gradient(circle at 36% 30%,#fff 0,#ffd6dc 16%,#ff2a4a 52%,#52000f 100%);
+  box-shadow:0 0 12px #ff2a4a,0 0 26px rgba(255,40,70,.9),-22px 0 18px rgba(255,40,70,.55)}
+.gaw-fx-orb-big{width:38px;height:38px;margin:-19px 0 0 -19px}
+.gaw-fx-ring{width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 16px #ff2a4a,inset 0 0 12px #ff2a4a}
+.gaw-fx-spike{width:34px;height:3px;margin:-1.5px 0 0 0;background:linear-gradient(90deg,#fff,#ff3050,transparent);transform-origin:0 50%}
+.gaw-fx-spark{width:8px;height:2px;background:#fff;box-shadow:0 0 6px #ff3050;transform-origin:0 50%}
+.gaw-fx-num{font:900 16px/1 sans-serif;color:#fff;text-shadow:0 0 6px #ff2a4a,0 0 12px #000;white-space:nowrap}
+.gaw-fx-num-heal{color:#fff3c4;text-shadow:0 0 6px #ffb300,0 0 12px #000}
+.gaw-fx-plus{width:14px;height:14px;background:linear-gradient(#fff,#fff) center/100% 3px no-repeat,linear-gradient(#fff,#fff) center/3px 100% no-repeat;filter:drop-shadow(0 0 5px #ffd36a)}
+.gaw-fx-pillar{width:46px;height:170px;margin:-170px 0 0 -23px;background:linear-gradient(0deg,rgba(255,240,200,.9),rgba(255,120,120,.5) 50%,transparent);transform-origin:50% 100%}
+
+/* ---------- Text skill (gradient + glow) ---------- */
+.gaw-skill-text{position:fixed;bottom:35px;left:50%;transform:translateX(-50%);padding:8px 22px;border-radius:999px;
+  font-weight:900;font-size:14px;letter-spacing:.5px;white-space:nowrap;color:#fff;
+  background:linear-gradient(90deg,#1a0008,#e0183a,#fff2e6,#e0183a,#1a0008);
+  box-shadow:0 0 18px rgba(255,50,80,.8),0 0 36px rgba(255,255,255,.35);
+  text-shadow:0 0 6px rgba(0,0,0,.95),0 0 12px rgba(255,255,255,.5);border:1px solid rgba(255,255,255,.45);
+  z-index:99999;pointer-events:none;animation:gaw-text 1.8s ease-out forwards}
+.gaw-skill-text.heal{background:linear-gradient(90deg,#2a0d00,#ff8f1f,#fff6cf,#ff4a5e,#1a0008);box-shadow:0 0 20px rgba(255,190,80,.85),0 0 38px rgba(255,80,100,.45)}
+@keyframes gaw-text{0%{opacity:0;transform:translateX(-50%) translateY(10px) scale(.85)}15%{opacity:1;transform:translateX(-50%) translateY(0) scale(1.04)}80%{opacity:1;transform:translateX(-50%) translateY(-6px) scale(1)}100%{opacity:0;transform:translateX(-50%) translateY(-16px) scale(1)}}
+
+/* =====================================================================
+   ITEM: Thuật Thức Đảo Nghịch – Hách  (prefix dnr-)
+   Quả cầu Hách xoay + 3 sóng đẩy ra (Hách = đẩy) + hạt chú lực CHẢY NGƯỢC vào tâm (Đảo Nghịch) + dấu cộng (hồi phục) + sét
+   ===================================================================== */
+.dnr-relic{width:50px;height:50px;position:relative;display:flex;align-items:center;justify-content:center;isolation:isolate;filter:drop-shadow(0 0 10px rgba(255,40,70,.8))}
+.dnr-relic *{pointer-events:none;box-sizing:border-box}
+.dnr-relic>*{position:absolute}
+.dnr-aura{inset:-30%;border-radius:50%;filter:blur(4px);background:radial-gradient(circle,rgba(255,255,255,.5),rgba(255,40,70,.4) 35%,rgba(90,0,20,.2) 60%,transparent 72%);animation:dnr-aura 2s ease-in-out infinite alternate}
+@keyframes dnr-aura{from{opacity:.55;transform:scale(.9)}to{opacity:1;transform:scale(1.08)}}
+.dnr-ring1{inset:-4%;border-radius:50%;border:2px dashed rgba(255,170,185,.9);box-shadow:0 0 8px rgba(255,60,90,.7);animation:dnr-spin 9s linear infinite}
+.dnr-ring2{inset:6%;border-radius:50%;
+  background:conic-gradient(from 0deg,#ff2a4a,transparent 18%,#fff 25%,transparent 40%,#ff2a4a 55%,transparent 75%,#ffb3be 85%,transparent);
+  -webkit-mask:radial-gradient(circle,transparent 62%,#000 64%);mask:radial-gradient(circle,transparent 62%,#000 64%);
+  animation:dnr-spin 3.2s linear infinite reverse}
+@keyframes dnr-spin{to{transform:rotate(360deg)}}
+.dnr-cross{left:50%;top:50%;width:40px;height:40px;margin:-20px 0 0 -20px;opacity:.5;
+  background:linear-gradient(90deg,transparent,#fff 50%,transparent) center/100% 2px no-repeat,linear-gradient(0deg,transparent,#fff 50%,transparent) center/2px 100% no-repeat;
+  filter:drop-shadow(0 0 4px #ffd36a);animation:dnr-spin 6s linear infinite}
+.dnr-wave{left:50%;top:50%;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;border:2px solid rgba(255,120,140,.95);box-shadow:0 0 8px rgba(255,40,70,.8);opacity:0;animation:dnr-wave 2.4s ease-out infinite}
+.dnr-wave.w2{animation-delay:.8s}.dnr-wave.w3{animation-delay:1.6s}
+@keyframes dnr-wave{0%{opacity:.95;transform:scale(.6)}100%{opacity:0;transform:scale(2.3)}}
+.dnr-orb{left:50%;top:50%;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;z-index:5;
+  background:radial-gradient(circle at 36% 30%,#fff 0,#ffd6dc 16%,#ff2a4a 52%,#52000f 100%);
+  box-shadow:0 0 10px #ff2a4a,0 0 22px rgba(255,40,70,.85),inset 0 0 8px rgba(255,255,255,.5);animation:dnr-pulse 1.5s ease-in-out infinite}
+.dnr-orb::after{content:"";position:absolute;inset:2px;border-radius:50%;
+  background:conic-gradient(from 0deg,transparent 0 25%,rgba(255,255,255,.8) 38%,transparent 52% 78%,rgba(255,210,220,.65) 90%,transparent);animation:dnr-spin 1s linear infinite}
+@keyframes dnr-pulse{0%,100%{transform:scale(.94)}50%{transform:scale(1.1)}}
+.dnr-flow i{position:absolute;left:50%;top:50%;width:4px;height:4px;margin:-2px;border-radius:50%;background:#fff;box-shadow:0 0 6px #ff4a64;opacity:0;animation:dnr-in 2s ease-in infinite}
+.dnr-flow i:nth-child(1){--a:0deg}
+.dnr-flow i:nth-child(2){--a:45deg;animation-delay:.25s}
+.dnr-flow i:nth-child(3){--a:90deg;animation-delay:.5s}
+.dnr-flow i:nth-child(4){--a:135deg;animation-delay:.75s}
+.dnr-flow i:nth-child(5){--a:180deg;animation-delay:1s}
+.dnr-flow i:nth-child(6){--a:225deg;animation-delay:1.25s}
+.dnr-flow i:nth-child(7){--a:270deg;animation-delay:1.5s}
+.dnr-flow i:nth-child(8){--a:315deg;animation-delay:1.75s}
+@keyframes dnr-in{0%{opacity:0;transform:rotate(var(--a)) translateX(31px) scale(1)}20%{opacity:1}100%{opacity:0;transform:rotate(var(--a)) translateX(5px) scale(.3)}}
+.dnr-bolt{width:5px;height:20px;z-index:6;opacity:0;background:linear-gradient(#fff,#ff3050);
+  clip-path:polygon(50% 0,100% 30%,40% 50%,100% 70%,50% 100%,0 70%,60% 50%,0 30%);animation:dnr-zap 2.2s infinite}
+.dnr-bolt.b1{left:3px;top:6px;transform:rotate(-25deg)}
+.dnr-bolt.b2{right:3px;bottom:5px;transform:rotate(30deg);animation-delay:1.1s}
+@keyframes dnr-zap{0%,86%,100%{opacity:0}90%{opacity:1}93%{opacity:.15}96%{opacity:1}}
+
+/* =====================================================================
+   OVERLAY THỨC TỈNH (tiến hóa) – JS: window.gawAwaken()   prefix gaw-awk-
+   ===================================================================== */
+.gaw-awk{position:fixed;inset:0;z-index:99998;pointer-events:none;overflow:hidden}
+.gaw-awk>*{position:absolute;pointer-events:none}
+.gaw-awk-dark{inset:0;background:radial-gradient(circle at 50% 46%,rgba(120,0,20,.55),rgba(10,0,4,.92) 75%);animation:gaw-awk-dark 3.4s ease-in-out}
+@keyframes gaw-awk-dark{0%{opacity:0}18%,78%{opacity:1}100%{opacity:0}}
+.gaw-awk-rays{left:50%;top:46%;width:150vmax;height:150vmax;margin:-75vmax 0 0 -75vmax;border-radius:50%;
+  background:repeating-conic-gradient(from 0deg,rgba(255,80,100,.0) 0 9deg,rgba(255,170,150,.28) 10deg 12deg);
+  -webkit-mask:radial-gradient(circle,#000 0,transparent 55%);mask:radial-gradient(circle,#000 0,transparent 55%);animation:gaw-awk-rays 3.4s ease-in-out}
+@keyframes gaw-awk-rays{0%{opacity:0;transform:rotate(0) scale(.4)}35%{opacity:1}100%{opacity:0;transform:rotate(60deg) scale(1.15)}}
+.gaw-awk-ring{left:50%;top:46%;width:30vmin;height:30vmin;margin:-15vmin 0 0 -15vmin;border-radius:50%;border:3px solid #fff;
+  box-shadow:0 0 30px #ff2a4a,inset 0 0 30px #ff2a4a;opacity:0;animation:gaw-awk-ring 2.2s ease-out}
+.gaw-awk-ring.r2{animation-delay:.35s}.gaw-awk-ring.r3{animation-delay:.7s}
+@keyframes gaw-awk-ring{0%{opacity:0;transform:scale(.2)}12%{opacity:1}100%{opacity:0;transform:scale(4)}}
+.gaw-awk-wing{top:46%;width:40vmin;height:50vmin;margin-top:-25vmin;opacity:0}
+.gaw-awk-wing i{position:absolute;right:0;height:8vmin;transform-origin:100% 50%;
+  clip-path:polygon(0 50%,100% 0,92% 50%,100% 100%);background:linear-gradient(270deg,#fff 0%,#ffd0d6 18%,#ff3d58 52%,#7c0620 100%)}
+.gaw-awk-wing i:nth-child(1){top:2vmin;width:30vmin;transform:rotate(-34deg)}
+.gaw-awk-wing i:nth-child(2){top:12vmin;width:37vmin;transform:rotate(-14deg)}
+.gaw-awk-wing i:nth-child(3){top:22vmin;width:40vmin;transform:rotate(6deg)}
+.gaw-awk-wing i:nth-child(4){top:32vmin;width:33vmin;transform:rotate(26deg)}
+.gaw-awk-wing-l{left:50%;margin-left:-43vmin;transform-origin:100% 55%;animation:gaw-awk-wing-l 3.2s cubic-bezier(.2,.8,.2,1)}
+.gaw-awk-wing-r{left:50%;margin-left:3vmin;transform:scaleX(-1);transform-origin:50% 55%;animation:gaw-awk-wing-r 3.2s cubic-bezier(.2,.8,.2,1)}
+@keyframes gaw-awk-wing-l{0%,22%{opacity:0;transform:rotate(30deg) scale(.3)}45%{opacity:1;transform:rotate(-6deg) scale(1.05)}85%{opacity:1;transform:rotate(-2deg) scale(1)}100%{opacity:0;transform:rotate(-8deg) scale(1.1)}}
+@keyframes gaw-awk-wing-r{0%,22%{opacity:0;transform:scaleX(-1) rotate(30deg) scale(.3)}45%{opacity:1;transform:scaleX(-1) rotate(-6deg) scale(1.05)}85%{opacity:1;transform:scaleX(-1) rotate(-2deg) scale(1)}100%{opacity:0;transform:scaleX(-1) rotate(-8deg) scale(1.1)}}
+.gaw-awk-halo{left:50%;top:46%;width:30vmin;height:9vmin;margin:-31vmin 0 0 -15vmin;border-radius:50%;border:.7vmin solid #ffe9a8;
+  box-shadow:0 0 20px #ffcf6a,0 0 40px rgba(255,60,90,.8),inset 0 0 12px rgba(255,255,255,.7);opacity:0;animation:gaw-awk-halo 3.2s ease-out}
+@keyframes gaw-awk-halo{0%,35%{opacity:0;transform:translateY(8vmin) scale(.5)}55%{opacity:1;transform:translateY(0) scale(1)}85%{opacity:1}100%{opacity:0}}
+.gaw-awk-eye{top:46%;width:13vmin;height:5vmin;margin-top:-2.5vmin;border-radius:50%;opacity:0;
+  background:radial-gradient(ellipse,#fff 0%,#e5fbff 28%,#59d6ff 60%,#ff2f55 100%);box-shadow:0 0 24px #fff,0 0 50px rgba(80,210,255,.9),0 0 70px rgba(255,50,80,.9)}
+.gaw-awk-eye.l{left:50%;margin-left:-16vmin;animation:gaw-awk-eye 3.2s ease-in-out}
+.gaw-awk-eye.r{left:50%;margin-left:3vmin;animation:gaw-awk-eye 3.2s ease-in-out}
+@keyframes gaw-awk-eye{0%,25%{opacity:0;transform:scaleY(0)}40%{opacity:1;transform:scaleY(1.2)}52%{transform:scaleY(1)}85%{opacity:1}100%{opacity:0;transform:scale(1.4,.2)}}
+.gaw-awk-flash{inset:0;background:radial-gradient(circle at 50% 46%,#fff,rgba(255,120,140,.7) 45%,transparent 75%);opacity:0;animation:gaw-awk-flash 3.4s ease-out}
+@keyframes gaw-awk-flash{0%,36%{opacity:0}42%{opacity:1}70%,100%{opacity:0}}
+.gaw-awk-title{left:50%;top:58%;transform:translateX(-50%);white-space:nowrap;font:900 6.4vmin/1 sans-serif;letter-spacing:1.2vmin;color:#fff;opacity:0;
+  text-shadow:0 0 12px #ff2a4a,0 0 30px #ff2a4a,0 0 60px #ff7a8a;animation:gaw-awk-title 3.2s ease-out}
+@keyframes gaw-awk-title{0%,48%{opacity:0;letter-spacing:4vmin;filter:blur(8px)}62%{opacity:1;letter-spacing:1.2vmin;filter:blur(0)}85%{opacity:1}100%{opacity:0}}
+.gaw-awk-msg{position:fixed;bottom:12%;left:50%;transform:translateX(-50%);z-index:99999;padding:12px 22px;border-radius:999px;font-weight:900;font-size:min(18px,3.7vw);max-width:96vw;letter-spacing:.8px;color:#fff;white-space:nowrap;pointer-events:none;
+  background:linear-gradient(90deg,#1a0008,#e0183a,#fff2e6,#ffcf6a,#e0183a,#1a0008);background-size:300% 100%;border:1px solid rgba(255,255,255,.8);
+  box-shadow:0 0 48px rgba(255,50,80,.9),0 0 90px rgba(255,200,100,.55),inset 0 0 14px rgba(255,255,255,.4);
+  text-shadow:0 0 8px #000,0 0 18px #fff,0 0 30px #ff2a4a;animation:gaw-awk-msg 3.4s ease-out forwards,gaw-awk-shine 1.6s linear infinite}
+@keyframes gaw-awk-msg{0%{opacity:0;transform:translateX(-50%) scale(.3);filter:blur(8px)}16%{opacity:1;transform:translateX(-50%) scale(1.08);filter:blur(0)}28%{transform:translateX(-50%) scale(1)}85%{opacity:1}100%{opacity:0;transform:translateX(-50%) translateY(-14px) scale(1)}}
+@keyframes gaw-awk-shine{0%{background-position:0 0}100%{background-position:300% 0}}

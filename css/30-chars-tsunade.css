@@ -1,0 +1,168 @@
+/* =====================================================================
+   TSUNADE (Sanin) – tsunade_mythic · hoạt ảnh thi triển "Quái Lực・Thiên Thủ Ấn"
+   Chỉ THÊM: không sửa .tsunade-* cũ (css/05). Prefix mới: tsu-
+   3 pha trong 1.5s:  tụ lực 0–30%  →  phóng 30–53%  →  dư âm 53–100%
+   Class kích hoạt (JS gắn/gỡ): .tsunade-container.tsunade-active-skill
+   Biến JS: --tsu-dx / --tsu-dy (số px, hướng về mục tiêu)
+   Dùng thuộc tính translate/scale riêng → chồng được lên animation idle (transform) cũ.
+   Mọi animation kết thúc ở trạng thái trung tính (không fill-mode) → perf-low (0.001s) không kẹt hình.
+   ===================================================================== */
+
+/* ---------- phần tử mới trong .tsunade-container (ẩn khi nghỉ) ---------- */
+.tsunade-container .tsu-rune,
+.tsunade-container .tsu-charge,
+.tsunade-container .tsu-shock,
+.tsunade-container .tsu-ghost,
+.tsunade-container .tsu-debris,
+.tsunade-container .tsu-seal { opacity: 0; pointer-events: none; }
+
+.tsu-rune { position: absolute; left: 50%; top: 50%; width: 128px; height: 128px; margin: -64px 0 0 -64px; border-radius: 50%; z-index: 0;
+  background:
+    repeating-conic-gradient(from 0deg, transparent 0 9deg, rgba(120, 255, 175, .65) 9deg 11deg),
+    radial-gradient(circle, transparent 55%, rgba(90, 255, 150, .45) 58%, transparent 62%, transparent 72%, rgba(255, 226, 122, .6) 74%, transparent 78%);
+  -webkit-mask: radial-gradient(circle, transparent 36%, #000 38%); mask: radial-gradient(circle, transparent 36%, #000 38%);
+  filter: drop-shadow(0 0 6px #4cff9a); }
+.tsu-charge { position: absolute; left: 50%; top: 50%; width: 46px; height: 46px; margin: -23px 0 0 -23px; border-radius: 50%; z-index: 9;
+  border: 2px solid #b8ffd2; box-shadow: 0 0 12px #4cff9a, inset 0 0 10px #4cff9a; }
+.tsu-charge::after { content: ''; position: absolute; inset: -2px; border-radius: 50%; border: 2px solid #ffe27a; box-shadow: 0 0 10px #ffd34a; }
+.tsunade-container.tsunade-active-skill .tsu-charge::after { animation: tsu-charge2 1.5s ease-in; }
+.tsu-shock { position: absolute; right: -14px; bottom: -14px; width: 40px; height: 40px; z-index: 11; border-radius: 50%; mix-blend-mode: screen;
+  background: radial-gradient(circle, #fff 0%, #eaffd0 28%, rgba(255, 226, 122, .85) 46%, rgba(76, 255, 154, .4) 62%, transparent 72%); }
+.tsu-ghost { position: absolute; inset: 0; border-radius: 50%; z-index: 4; filter: blur(1px);
+  background: radial-gradient(circle at 30% 30%, #fff1cf, #e8c07a 55%, rgba(76, 255, 154, .55)); border: 2px solid rgba(255, 226, 122, .8); }
+.tsu-debris { position: absolute; left: 50%; bottom: -6px; width: 0; height: 0; z-index: 10; }
+.tsu-debris i { position: absolute; left: -3px; top: -3px; width: 7px; height: 6px; background: linear-gradient(135deg, #a9784a, #4b2f17);
+  clip-path: polygon(10% 0, 100% 25%, 80% 100%, 0 70%); opacity: 0; }
+.tsu-debris i:nth-child(1) { --x: -34; --y: -30; } .tsu-debris i:nth-child(2) { --x: -14; --y: -42; }
+.tsu-debris i:nth-child(3) { --x: 16; --y: -38; }  .tsu-debris i:nth-child(4) { --x: 36; --y: -24; }
+.tsu-debris i:nth-child(5) { --x: 4; --y: -50; width: 5px; height: 5px; }
+.tsu-seal { position: absolute; top: 3px; left: 50%; width: 11px; height: 11px; margin-left: -5.5px; z-index: 8; rotate: 45deg;
+  background: linear-gradient(135deg, #eaffd8, #4cff9a); border: 1px solid #fff; box-shadow: 0 0 8px #4cff9a, 0 0 14px #2fbf6a; }
+
+/* ---------- tích lực (đếm 1–4 lần trượt → 5 lần chắc chắn kích hoạt) ---------- */
+.tsunade-container[data-tsu-charge="2"] .tsunade-fist { box-shadow: 0 0 20px rgba(120, 255, 175, .8); }
+.tsunade-container[data-tsu-charge="3"] .tsunade-fist, .tsunade-container[data-tsu-charge="4"] .tsunade-fist { box-shadow: 0 0 26px #4cff9a, 0 0 10px #ffe27a; filter: brightness(1.2); }
+.tsunade-container[data-tsu-charge="4"] .tsunade-core { box-shadow: 0 0 24px #5dff9a, 0 0 9px #ffe680, inset 0 0 12px #fff2cc; border-color: #eaffd0; }
+.tsunade-container[data-tsu-charge="4"] .tsu-seal { opacity: .8; }
+
+/* ---------- KÍCH HOẠT: chồng thêm animation, giữ nguyên animation idle cũ ---------- */
+.tsunade-container.tsunade-active-skill { z-index: 50; }
+.tsunade-container.tsunade-active-skill .tsunade-core  { animation: tsunade-idle 2s infinite alternate ease-in-out, tsu-core-cast 1.5s ease-out; }
+.tsunade-container.tsunade-active-skill .tsunade-chakra-aura { animation: tsunade-aura-pulse 2s infinite alternate ease-in-out, tsu-aura-cast 1.5s ease-out; }
+.tsunade-container.tsunade-active-skill .tsunade-energy-ring { animation: tsunade-ring-spin 6s linear infinite, tsu-ring-cast 1.5s ease-out; }
+.tsunade-container.tsunade-active-skill .tsunade-fist  { animation: tsunade-fist-charge 1.2s infinite alternate ease-in-out, tsu-fist-cast 1.5s ease-out; }
+.tsunade-container.tsunade-active-skill .tsunade-mark  { animation: tsunade-mark-glow 3s infinite alternate, tsu-mark-cast 1.5s ease-out; }
+.tsunade-container.tsunade-active-skill .tsu-rune   { animation: tsu-rune-cast 1.5s ease-out; }
+.tsunade-container.tsunade-active-skill .tsu-charge { animation: tsu-charge-cast 1.5s ease-in; }
+.tsunade-container.tsunade-active-skill .tsu-seal   { animation: tsu-seal-cast 1.5s ease-out; }
+.tsunade-container.tsunade-active-skill .tsu-shock  { animation: tsu-shock-cast 1.5s ease-out; }
+.tsunade-container.tsunade-active-skill .tsu-ghost  { animation: tsu-ghost-cast 1.5s ease-out; }
+.tsunade-container.tsunade-active-skill .tsu-debris { opacity: 1; }
+.tsunade-container.tsunade-active-skill .tsu-debris i { animation: tsu-debris-cast 1.5s ease-out; }
+
+/* pha 1 (0–30%) co người, tụ chakra · pha 2 (30–53%) lao đấm · pha 3 (53–100%) về thế */
+@keyframes tsu-core-cast {
+  0%   { translate: 0 0; scale: 1; filter: none; }
+  14%  { translate: 0 2px; scale: 1.04 .9; filter: brightness(1.1); }
+  30%  { translate: calc(var(--tsu-dx, 0) * -.45px) calc(var(--tsu-dy, 0) * -.45px); scale: .88 .93; filter: brightness(1.25) saturate(1.2); }
+  38%  { translate: calc(var(--tsu-dx, 0) * 1px) calc(var(--tsu-dy, 0) * 1px); scale: 1.2; filter: brightness(1.7); }
+  53%  { translate: calc(var(--tsu-dx, 0) * .8px) calc(var(--tsu-dy, 0) * .8px); scale: 1.1; filter: brightness(1.25); }
+  78%  { translate: 0 1px; scale: 1.04; filter: brightness(1.08); }
+  100% { translate: 0 0; scale: 1; filter: none; }
+}
+@keyframes tsu-aura-cast {
+  0%   { scale: 1; filter: none; }
+  30%  { scale: 1.45; filter: brightness(1.3) saturate(1.3); }
+  40%  { scale: 2.1; filter: brightness(2) hue-rotate(-25deg); }
+  70%  { scale: 1.5; filter: brightness(1.2); }
+  100% { scale: 1; filter: none; }
+}
+@keyframes tsu-ring-cast {
+  0%   { scale: 1; opacity: 1; }
+  30%  { scale: .7; opacity: 1; border-color: #eaffd0; }
+  40%  { scale: 1.9; opacity: .9; border-color: #ffe27a; }
+  100% { scale: 1; opacity: 1; }
+}
+@keyframes tsu-fist-cast {
+  0%   { translate: 0 0; scale: 1; filter: none; }
+  30%  { translate: calc(var(--tsu-dx, 0) * -.2px) calc(var(--tsu-dy, 0) * -.2px); scale: 1.7; filter: brightness(1.5) drop-shadow(0 0 8px #4cff9a); }
+  38%  { translate: calc(var(--tsu-dx, 0) * 1.5px) calc(var(--tsu-dy, 0) * 1.5px); scale: 2.5; filter: brightness(2.2) drop-shadow(0 0 14px #ffe27a); }
+  58%  { translate: calc(var(--tsu-dx, 0) * 1px) calc(var(--tsu-dy, 0) * 1px); scale: 1.8; filter: brightness(1.4); }
+  100% { translate: 0 0; scale: 1; filter: none; }
+}
+@keyframes tsu-mark-cast {
+  0%   { scale: 1; }
+  30%  { scale: 1.8; opacity: 1; box-shadow: 0 0 14px #4cff9a; }
+  100% { scale: 1; }
+}
+@keyframes tsu-rune-cast {
+  0%   { opacity: 0; transform: scale(.35) rotate(0deg); }
+  14%  { opacity: .95; }
+  30%  { opacity: 1; transform: scale(1) rotate(160deg); }
+  40%  { opacity: 1; transform: scale(1.25) rotate(210deg); filter: drop-shadow(0 0 12px #ffe27a) brightness(1.5); }
+  100% { opacity: 0; transform: scale(1.5) rotate(300deg); }
+}
+@keyframes tsu-charge-cast {
+  0%   { opacity: 0; transform: scale(3); }
+  10%  { opacity: 1; }
+  30%  { opacity: 1; transform: scale(.55); }
+  36%  { opacity: 0; transform: scale(.3); }
+  100% { opacity: 0; transform: scale(.3); }
+}
+@keyframes tsu-charge2 { 0% { transform: scale(1.7); opacity: 0; } 20% { opacity: 1; } 30% { transform: scale(1); opacity: 1; } 36% { opacity: 0; } 100% { opacity: 0; } }
+@keyframes tsu-seal-cast {
+  0%   { opacity: 0; scale: .3; }
+  18%  { opacity: 1; scale: 1; }
+  38%  { opacity: 1; scale: 1.6; box-shadow: 0 0 16px #eaffd8, 0 0 28px #4cff9a; }
+  100% { opacity: 0; scale: 1; }
+}
+@keyframes tsu-shock-cast {
+  0%, 34% { opacity: 0; transform: scale(.2); }
+  40%  { opacity: 1; transform: scale(1.1); }
+  56%  { opacity: .55; transform: scale(2.4); }
+  72%, 100% { opacity: 0; transform: scale(3.2); }
+}
+@keyframes tsu-ghost-cast {
+  0%, 34% { opacity: 0; translate: 0 0; }
+  40%  { opacity: .7; translate: 0 0; }
+  66%  { opacity: .28; translate: calc(var(--tsu-dx, 0) * -.15px) calc(var(--tsu-dy, 0) * -.15px); }
+  90%, 100% { opacity: 0; }
+}
+@keyframes tsu-debris-cast {
+  0%, 36% { opacity: 0; transform: translate(0, 0) rotate(0deg); }
+  42%  { opacity: 1; transform: translate(0, 0) rotate(0deg); }
+  62%  { opacity: 1; transform: translate(calc(var(--x) * 1px), calc(var(--y) * 1px)) rotate(200deg); }
+  100% { opacity: 0; transform: translate(calc(var(--x) * 1.35px), 14px) rotate(420deg); }
+}
+
+/* ---------- Text tên skill (không fill-mode → perf-low vẫn hiện đến khi JS gỡ) ---------- */
+@keyframes tsu-text-rise {
+  0%   { opacity: 0; translate: 0 14px; scale: .8; letter-spacing: 6px; }
+  14%  { opacity: 1; translate: 0 0; scale: 1.1; letter-spacing: 1.5px; }
+  24%  { scale: 1; }
+  82%  { opacity: 1; translate: 0 -3px; }
+  100% { opacity: 0; translate: 0 -18px; }
+}
+.tsu-txt { animation: tsu-text-rise 1.8s ease-out; }
+.tsu-txt::before, .tsu-txt::after { content: '❖'; margin: 0 6px; color: #ffe27a; text-shadow: 0 0 8px #ffd34a; }
+
+/* ---------- lớp FX gắn <body> (js/02c-pack-tsunade-fx.js) ---------- */
+.tsu-fx-layer { position: fixed; left: 0; top: 0; right: 0; bottom: 0; pointer-events: none; z-index: 99998; overflow: hidden; }
+.tsu-fx-layer > * { position: absolute; pointer-events: none; will-change: transform, opacity; }
+html.perf-low .tsu-fx-layer { display: none; }
+
+.tsu-fx-mote { width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50% 0 50% 50%; background: radial-gradient(circle at 35% 35%, #eaffd8, #3fe08a 60%, #0f7a3c); box-shadow: 0 0 8px #4cff9a; }
+.tsu-fx-ring { width: 40px; height: 40px; margin: -20px 0 0 -20px; border-radius: 50%; border: 3px solid #eaffd0; box-shadow: 0 0 14px #4cff9a, inset 0 0 12px #4cff9a; }
+.tsu-fx-ring-gold { border-color: #ffe27a; box-shadow: 0 0 16px #ffd34a, inset 0 0 12px #ffb62e; }
+.tsu-fx-wave { width: 70px; height: 26px; margin: -13px 0 0 -35px; border-radius: 50%; border: 3px solid rgba(255, 226, 122, .95); box-shadow: 0 0 12px #ffd34a, 0 0 6px #4cff9a; }
+.tsu-fx-fissure { height: 7px; margin-top: -3.5px; transform-origin: 0 50%; border-radius: 4px;
+  background: linear-gradient(90deg, #fff 0, #ffe27a 12%, #5d3a1a 14%, #2a160a 40%, #5d3a1a 70%, transparent);
+  clip-path: polygon(0 40%, 8% 0, 16% 70%, 26% 10%, 38% 80%, 52% 15%, 66% 70%, 80% 25%, 100% 50%, 82% 80%, 64% 40%, 46% 100%, 30% 45%, 14% 100%, 0 60%);
+  filter: drop-shadow(0 0 5px #ffd34a); }
+.tsu-fx-flash { width: 130px; height: 130px; margin: -65px 0 0 -65px; border-radius: 50%; mix-blend-mode: screen;
+  background: radial-gradient(circle, #fff, rgba(234, 255, 208, .9) 25%, rgba(255, 226, 122, .6) 48%, rgba(76, 255, 154, .3) 62%, transparent 72%); }
+.tsu-fx-rock { width: 9px; height: 8px; margin: -4px 0 0 -4px; background: linear-gradient(135deg, #b98650, #4b2f17); clip-path: polygon(10% 0, 100% 25%, 80% 100%, 0 70%); }
+.tsu-fx-spark { width: 9px; height: 2px; margin: -1px 0 0 -4px; background: #ffe27a; border-radius: 1px; box-shadow: 0 0 6px #ffd34a; }
+.tsu-fx-num { font: 900 15px/1 system-ui, sans-serif; color: #eaffd8; white-space: nowrap; text-shadow: 0 0 4px #000, 0 0 10px #2fbf6a, 0 0 18px #4cff9a; }
+.tsu-fx-num-big { font-size: 22px; color: #fff; text-shadow: 0 0 4px #000, 0 0 12px #ffd34a, 0 0 22px #ff9f2e; }
+.tsu-fx-num-heal { color: #9dffb4; text-shadow: 0 0 4px #000, 0 0 10px #2fe06a; }

@@ -1,0 +1,14 @@
+/* =====================================================================
+   SILLY RNG — Chế độ hiệu năng THẤP (máy yếu). Bật bởi js/24-perf.js.
+   Đo thực tế (CPU chậm 4×): frame time trong trận ~65–100ms → ~20ms.
+   - Trong trận (.perf-battle): mọi animation CSS "nhảy thẳng" tới trạng thái cuối
+     (hiệu ứng nhanh không còn tốn khung hình, nhưng sát thương/HP/kết quả KHÔNG đổi).
+   - Mọi lúc: bỏ blur nền (backdrop-filter) của các lớp phủ.
+   ===================================================================== */
+html.perf-low.perf-battle *, html.perf-low.perf-battle *::before, html.perf-low.perf-battle *::after {
+  animation-duration: .001s !important; animation-delay: 0s !important; animation-iteration-count: 1 !important;
+  -webkit-backdrop-filter: none !important; backdrop-filter: none !important; text-shadow: none !important;
+}
+html.perf-low.perf-battle #ambient-flight-zone { display: none !important; }
+html.perf-low .nkx-ov, html.perf-low .modal { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+html.perf-low .nkx-ov { background: rgba(3, 6, 12, .93) !important; }

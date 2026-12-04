@@ -1,0 +1,273 @@
+/* =====================================================================
+   RIN TOHSAKA (FGO) – JEWEL MAGE · REWORK
+   Prefix: rtj-   (thay thế hoàn toàn rintohsaka-* / rtr-* cũ)
+   Phần 1: hình nhân vật + trạng thái đá (data-gems) + 3 pha cast
+   Phần 2: lớp FX gắn vào <body> (bay tới kẻ địch) + text skill
+   ===================================================================== */
+
+@keyframes rtj-spin   { to { transform: rotate(360deg); } }
+@keyframes rtj-bob    { 0%,100% { transform: translateX(-50%) translateY(0); } 50% { transform: translateX(-50%) translateY(-1.5px); } }
+@keyframes rtj-shadow { 0%,100% { transform: scaleX(1); opacity: .75; } 50% { transform: scaleX(.86); opacity: .55; } }
+@keyframes rtj-aura   { from { opacity: .45; transform: scale(.92); } to { opacity: .8; transform: scale(1.06); } }
+@keyframes rtj-sway-l { 0%,100% { transform: rotate(7deg); }  50% { transform: rotate(-3deg); } }
+@keyframes rtj-sway-r { 0%,100% { transform: rotate(-7deg); } 50% { transform: rotate(3deg); } }
+@keyframes rtj-blink  { 0%,92%,100% { transform: scaleY(1); } 95% { transform: scaleY(.1); } }
+@keyframes rtj-pend   { 0%,100% { filter: brightness(1); } 50% { filter: brightness(1.7); } }
+
+/* ---------- Khung nhân vật ---------- */
+.rtj-container {
+  width: 56px; height: 56px; position: relative;
+  display: flex; align-items: center; justify-content: center;
+  isolation: isolate; z-index: 1;
+  filter: drop-shadow(0 0 8px rgba(255, 60, 110, .55));
+}
+.rtj-shadow {
+  position: absolute; bottom: 1px; left: 50%; width: 34px; height: 7px; margin-left: -17px;
+  border-radius: 50%; background: rgba(15, 4, 16, .75); filter: blur(2.5px); z-index: 0;
+  animation: rtj-shadow 2.8s ease-in-out infinite;
+}
+.rtj-aura {
+  position: absolute; inset: -55%; border-radius: 50%; z-index: 1; opacity: .6; filter: blur(6px);
+  background: radial-gradient(circle, rgba(255,235,245,.32) 0%, rgba(255,50,100,.22) 30%, rgba(80,60,255,.16) 55%, transparent 72%);
+  animation: rtj-aura 3s ease-in-out infinite alternate;
+}
+.rtj-ring { position: absolute; border-radius: 50%; pointer-events: none; z-index: 2; }
+.rtj-ring-o {
+  inset: -45%; border: 1px dashed rgba(255,110,150,.65);
+  box-shadow: 0 0 7px rgba(255,60,110,.6), inset 0 0 10px rgba(90,70,255,.4);
+  animation: rtj-spin 9s linear infinite;
+}
+.rtj-ring-i {
+  inset: -14%; border: 1px solid rgba(255,240,250,.5);
+  border-top-color: #ff3b55; border-right-color: #ffd12e; border-bottom-color: #3fa0ff;
+  animation: rtj-spin 4.5s linear infinite reverse;
+}
+
+/* ---------- 3 viên đá: Ruby / Topaz / Sapphire ---------- */
+.rtj-gems {
+  position: absolute; inset: 0; z-index: 6; pointer-events: none;
+  filter: drop-shadow(0 0 4px rgba(255,170,210,.9));
+  animation: rtj-spin 7s linear infinite;
+}
+.rtj-gem {
+  position: absolute; left: 50%; top: 50%; width: 8px; height: 11px; margin: -5.5px 0 0 -4px;
+  clip-path: polygon(50% 0, 100% 35%, 80% 100%, 20% 100%, 0 35%);
+  transition: filter .25s, opacity .25s;
+}
+.rtj-gem.rtj-g1 { transform: rotate(0deg)   translateY(-28px); }
+.rtj-gem.rtj-g2 { transform: rotate(120deg) translateY(-28px); }
+.rtj-gem.rtj-g3 { transform: rotate(240deg) translateY(-28px); }
+.rtj-gem.rtj-ruby     { background: linear-gradient(145deg, #fff, #ff3b55 42%, #7a0c28); }
+.rtj-gem.rtj-topaz    { background: linear-gradient(145deg, #fffbd0, #ffd12e 42%, #a86a00); }
+.rtj-gem.rtj-sapphire { background: linear-gradient(145deg, #e6f6ff, #3fa0ff 42%, #13338f); }
+
+/* Có data-gems (đang trong trận): đá chưa nạp thì tối; không có thuộc tính (sảnh/sưu tập): sáng cả 3 */
+.rtj-container[data-gems] .rtj-gem { filter: grayscale(1) brightness(.4); opacity: .45; }
+.rtj-container[data-gems="1"] .rtj-gem.rtj-g1,
+.rtj-container[data-gems="2"] .rtj-gem.rtj-g1,
+.rtj-container[data-gems="2"] .rtj-gem.rtj-g2,
+.rtj-container[data-gems="3"] .rtj-gem { filter: none; opacity: 1; }
+.rtj-container.rtj-pulse .rtj-gems { animation: rtj-spin 1.2s linear 1, rtj-spin 7s linear 1.2s infinite; }
+
+/* ---------- Hình người (chibi): hai bím tóc, áo đỏ, mặt dây ruby ---------- */
+.rtj-figure {
+  position: absolute; left: 50%; bottom: 5px; width: 32px; height: 46px; z-index: 8;
+  transform: translateX(-50%); transform-origin: 50% 100%;
+  animation: rtj-bob 2.8s ease-in-out infinite;
+}
+.rtj-tail {
+  position: absolute; top: 6px; width: 9px; height: 25px; z-index: 1;
+  background: linear-gradient(180deg, #2a1d3a, #0d0a16);
+  border-radius: 50% 50% 60% 60% / 30% 30% 70% 70%;
+  transform-origin: 50% 0;
+}
+.rtj-tail::before {
+  content: ""; position: absolute; top: -2px; left: -1px; width: 11px; height: 5px; border-radius: 3px;
+  background: linear-gradient(90deg, #ff4a64, #b3122f); box-shadow: 0 0 5px #ff4a64;
+}
+.rtj-tail.rtj-tl { left: -5px;  animation: rtj-sway-l 2.4s ease-in-out infinite; }
+.rtj-tail.rtj-tr { right: -5px; animation: rtj-sway-r 2.4s ease-in-out infinite; }
+.rtj-body {
+  position: absolute; top: 21px; left: 6px; width: 20px; height: 17px; z-index: 3;
+  background: linear-gradient(180deg, #ee3048, #a5122e);
+  clip-path: polygon(16% 0, 84% 0, 100% 100%, 0 100%);
+}
+.rtj-body::before {
+  content: ""; position: absolute; top: 0; left: 5px; width: 10px; height: 5px; background: #fff3f6;
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+}
+.rtj-skirt {
+  position: absolute; top: 36px; left: 3px; width: 26px; height: 9px; z-index: 2;
+  background: linear-gradient(180deg, #221a30, #0e0a18);
+  clip-path: polygon(12% 0, 88% 0, 100% 100%, 0 100%);
+}
+.rtj-pendant {
+  position: absolute; top: 26px; left: 14px; width: 5px; height: 7px; z-index: 5;
+  background: linear-gradient(145deg, #fff, #ff3b55 55%, #7a0c28);
+  clip-path: polygon(50% 0, 100% 40%, 50% 100%, 0 40%);
+  animation: rtj-pend 1.8s ease-in-out infinite;
+}
+.rtj-head {
+  position: absolute; top: 0; left: 4px; width: 24px; height: 22px; z-index: 4;
+  border-radius: 48% 48% 46% 46%;
+  background: radial-gradient(circle at 40% 70%, #ffe9dc, #ffd2b8);
+  box-shadow: inset -2px -3px 0 rgba(226,140,110,.28);
+}
+.rtj-hair {
+  position: absolute; top: -3px; left: -2px; width: 28px; height: 15px; z-index: 5;
+  background: linear-gradient(160deg, #3a2a4b, #0d0a16 75%);
+  border-radius: 14px 14px 3px 3px;
+  clip-path: polygon(0 100%, 0 45%, 7% 10%, 50% 0, 93% 10%, 100% 45%, 100% 100%,
+                     88% 58%, 74% 100%, 58% 52%, 44% 100%, 28% 56%, 14% 100%);
+}
+.rtj-eyes { position: absolute; top: 11px; left: 5px; width: 14px; height: 4px; z-index: 6; animation: rtj-blink 4.2s infinite; transform-origin: 50% 50%; }
+.rtj-eyes::before, .rtj-eyes::after {
+  content: ""; position: absolute; top: 0; width: 5px; height: 4px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff 0 18%, #38d4ff 20%, #0a6fb8);
+  box-shadow: 0 0 4px #38d4ff;
+}
+.rtj-eyes::before { left: 0; }
+.rtj-eyes::after  { right: 0; }
+.rtj-arm {
+  position: absolute; top: 24px; right: -1px; width: 6px; height: 15px; z-index: 7;
+  background: linear-gradient(180deg, #ee3048, #a5122e); border-radius: 3px;
+  transform-origin: 50% 12%; transform: rotate(10deg);
+}
+.rtj-arm::after {            /* quả cầu ma lực ở tay (chỉ hiện khi niệm) */
+  content: ""; position: absolute; bottom: -5px; left: -1px; width: 8px; height: 8px; border-radius: 50%;
+  background: radial-gradient(circle, #fff 0, #ff8ab0 45%, transparent 72%); opacity: 0;
+}
+
+/* ---------- 3 PHA: CHUẨN BỊ → THI TRIỂN → KẾT THÚC ---------- */
+@keyframes rtj-f-prep { to { transform: translateX(calc(-50% - 3px)) rotate(-7deg) scaleY(.95); } }
+@keyframes rtj-f-cast {
+  0%   { transform: translateX(calc(-50% - 3px)) rotate(-7deg) scaleY(.95); }
+  22%  { transform: translateX(calc(-50% + 7px)) rotate(9deg) scaleY(1.05); }
+  100% { transform: translateX(calc(-50% + 3px)) rotate(4deg) scaleY(1); }
+}
+@keyframes rtj-f-end {
+  0%   { transform: translateX(calc(-50% + 3px)) rotate(4deg); }
+  45%  { transform: translateX(calc(-50% - 1px)) rotate(-2deg) scaleY(.98); }
+  100% { transform: translateX(-50%) rotate(0); }
+}
+@keyframes rtj-a-prep { to { transform: rotate(-45deg); } }
+@keyframes rtj-a-cast { 0% { transform: rotate(-45deg); } 25% { transform: rotate(-98deg); } 100% { transform: rotate(-90deg); } }
+@keyframes rtj-a-end  { from { transform: rotate(-90deg); } to { transform: rotate(10deg); } }
+@keyframes rtj-hand   { 0% { opacity: 0; transform: scale(.3); } 100% { opacity: 1; transform: scale(1.5); } }
+@keyframes rtj-hand-c { 0% { opacity: 1; transform: scale(2.4); } 100% { opacity: 1; transform: scale(1.8); } }
+@keyframes rtj-hand-e { from { opacity: 1; transform: scale(1.8); } to { opacity: 0; transform: scale(.4); } }
+@keyframes rtj-aura-prep { to { opacity: 1; transform: scale(1.35); } }
+@keyframes rtj-aura-cast { 0% { opacity: 1; transform: scale(1.35); } 30% { opacity: 1; transform: scale(1.7); } 100% { opacity: .85; transform: scale(1.25); } }
+@keyframes rtj-aura-end  { from { opacity: .85; transform: scale(1.25); } to { opacity: .6; transform: scale(1); } }
+@keyframes rtj-rainbow   { to { filter: blur(6px) hue-rotate(360deg); } }
+
+.rtj-container.rtj-prep .rtj-figure { animation: rtj-f-prep .52s ease-out forwards; }
+.rtj-container.rtj-cast .rtj-figure { animation: rtj-f-cast .7s cubic-bezier(.2,.8,.3,1) forwards; }
+.rtj-container.rtj-end  .rtj-figure { animation: rtj-f-end .6s ease-out forwards; }
+.rtj-container.rtj-prep .rtj-arm { animation: rtj-a-prep .52s ease-out forwards; }
+.rtj-container.rtj-cast .rtj-arm { animation: rtj-a-cast .7s ease-out forwards; }
+.rtj-container.rtj-end  .rtj-arm { animation: rtj-a-end .6s ease-in-out forwards; }
+.rtj-container.rtj-prep .rtj-arm::after { animation: rtj-hand .52s ease-out forwards; }
+.rtj-container.rtj-cast .rtj-arm::after { animation: rtj-hand-c .7s ease-out forwards; }
+.rtj-container.rtj-end  .rtj-arm::after { animation: rtj-hand-e .6s ease-in forwards; }
+.rtj-container.rtj-prep .rtj-aura { animation: rtj-aura-prep .52s ease-out forwards; }
+.rtj-container.rtj-cast .rtj-aura { animation: rtj-aura-cast .7s ease-out forwards; }
+.rtj-container.rtj-end  .rtj-aura { animation: rtj-aura-end .6s ease-out forwards; }
+.rtj-container.rtj-prep .rtj-gems { animation: rtj-spin .9s linear infinite; transform-origin: 50% 50%; }
+.rtj-container.rtj-cast .rtj-gems { animation: rtj-spin .45s linear infinite; }
+.rtj-container.rtj-prep .rtj-ring-o, .rtj-container.rtj-cast .rtj-ring-o { animation-duration: 1.6s; }
+.rtj-container.rtj-prep .rtj-ring-i, .rtj-container.rtj-cast .rtj-ring-i { animation-duration: .9s; }
+
+/* Biến thể Unlimited Jewel Works: pha dài hơn, hào quang đổi màu cầu vồng */
+.rtj-container.rtj-ultra.rtj-prep .rtj-figure { animation-duration: .7s; }
+.rtj-container.rtj-ultra.rtj-prep .rtj-arm,
+.rtj-container.rtj-ultra.rtj-prep .rtj-arm::after,
+.rtj-container.rtj-ultra.rtj-prep .rtj-aura { animation-duration: .7s; }
+.rtj-container.rtj-ultra.rtj-cast .rtj-figure { animation-duration: 1.3s; }
+.rtj-container.rtj-ultra.rtj-cast .rtj-arm { animation: rtj-a-cast 1.3s ease-out forwards; }
+.rtj-container.rtj-ultra.rtj-cast .rtj-arm::after { animation-duration: 1.3s; }
+.rtj-container.rtj-ultra.rtj-cast .rtj-aura { animation: rtj-aura-cast 1.3s ease-out forwards, rtj-rainbow 1.3s linear infinite; }
+.rtj-container.rtj-ultra.rtj-end  .rtj-figure,
+.rtj-container.rtj-ultra.rtj-end  .rtj-arm,
+.rtj-container.rtj-ultra.rtj-end  .rtj-arm::after,
+.rtj-container.rtj-ultra.rtj-end  .rtj-aura { animation-duration: .7s; }
+
+/* Địch đang bị Thiêu Đốt của Rin */
+.fighter.rtj-burning {
+  box-shadow: inset 0 0 0 1px rgba(255, 80, 60, .75), inset 0 0 14px rgba(255, 70, 40, .5) !important;
+}
+
+/* =====================================================================
+   PHẦN 2 – LỚP FX GẮN VÀO <body> (bay thật sự từ Rin tới kẻ địch)
+   ===================================================================== */
+.rtj-fx-layer { position: fixed; inset: 0; pointer-events: none; z-index: 99990; overflow: hidden; }
+
+/* Vòng ma pháp */
+.rtj-fx-circle { position: absolute; width: 150px; height: 150px; margin: -75px 0 0 -75px; border-radius: 50%; opacity: 0; mix-blend-mode: screen; }
+.rtj-fx-circle i { position: absolute; inset: 0; border-radius: 50%; display: block; }
+.rtj-fx-circle .rtj-ca { border: 2px dashed var(--c1); box-shadow: 0 0 14px var(--c1), inset 0 0 18px var(--c2); animation: rtj-spin 3s linear infinite; }
+.rtj-fx-circle .rtj-cb { inset: 14%; border: 2px solid var(--c2); border-radius: 6%; box-shadow: 0 0 12px var(--c2); animation: rtj-spin 4s linear infinite reverse; }
+.rtj-fx-circle .rtj-cc { inset: 14%; border: 2px solid var(--c1); border-radius: 6%; box-shadow: 0 0 12px var(--c1); animation: rtj-spin 5s linear infinite; }
+.rtj-fx-circle .rtj-cd { inset: 34%; background: radial-gradient(circle, #fff, var(--c1) 42%, transparent 72%); filter: blur(1px); }
+
+/* Quả cầu đá */
+.rtj-fx-orb { position: absolute; left: 0; top: 0; width: 20px; height: 20px; margin: -10px 0 0 -10px; will-change: transform, opacity; }
+.rtj-fx-orb::before { content: ""; position: absolute; inset: -9px; border-radius: 50%; background: radial-gradient(circle, var(--c) 0%, transparent 68%); opacity: .85; filter: blur(2px); }
+.rtj-fx-orb b {
+  position: absolute; inset: 2px 5px; display: block;
+  background: linear-gradient(145deg, #fff, var(--c) 55%, var(--d));
+  clip-path: polygon(50% 0, 100% 35%, 80% 100%, 20% 100%, 0 35%);
+}
+
+/* Vụ nổ khi trúng */
+.rtj-fx-burst { position: absolute; width: 0; height: 0; transform: scale(var(--s, 1)); }
+.rtj-fx-burst u, .rtj-fx-burst s { position: absolute; text-decoration: none; display: block; border-radius: 50%; }
+.rtj-fx-burst u { left: -30px; top: -30px; width: 60px; height: 60px; background: radial-gradient(circle, #fff 0, var(--c) 38%, transparent 70%); animation: rtj-b-flash .45s ease-out forwards; }
+.rtj-fx-burst s { left: -18px; top: -18px; width: 36px; height: 36px; border: 2px solid var(--c); box-shadow: 0 0 12px var(--c); animation: rtj-b-ring .6s ease-out forwards; }
+.rtj-fx-burst i {
+  position: absolute; left: -2px; top: -5px; width: 4px; height: 10px; border-radius: 2px; display: block;
+  background: linear-gradient(#fff, var(--c)); box-shadow: 0 0 6px var(--c);
+  transform: rotate(var(--a)); animation: rtj-b-shard .6s ease-out forwards;
+}
+@keyframes rtj-b-flash { 0% { opacity: 1; transform: scale(.3); } 100% { opacity: 0; transform: scale(1.6); } }
+@keyframes rtj-b-ring  { 0% { opacity: 1; transform: scale(.3); } 100% { opacity: 0; transform: scale(2.4); } }
+@keyframes rtj-b-shard { 0% { opacity: 1; transform: rotate(var(--a)) translateY(0) scaleY(.6); } 100% { opacity: 0; transform: rotate(var(--a)) translateY(-38px) scaleY(1.4); } }
+
+/* Tia sét Topaz */
+.rtj-fx-bolt { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 0 5px #ffd12e) drop-shadow(0 0 12px #ffb300); }
+.rtj-fx-bolt path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.rtj-fx-bolt .rtj-bg { stroke: #ffd12e; stroke-width: 6; opacity: .55; }
+.rtj-fx-bolt .rtj-bc { stroke: #fff; stroke-width: 2.2; }
+
+/* Khiên Sapphire */
+.rtj-fx-ward {
+  position: absolute; width: 86px; height: 86px; margin: -43px 0 0 -43px; border-radius: 50%; opacity: 0;
+  border: 2px solid rgba(170,220,255,.95);
+  background: radial-gradient(circle, rgba(120,190,255,.06), rgba(80,150,255,.32) 70%, rgba(225,246,255,.7) 100%);
+  box-shadow: 0 0 18px #3fa0ff, inset 0 0 18px #9fd4ff;
+}
+.rtj-fx-ward::before { content: ""; position: absolute; inset: 9px; border-radius: 50%; border: 1px dashed rgba(220,245,255,.9); animation: rtj-spin 2s linear infinite; }
+
+/* Vạn hoa (đòn kết Unlimited Jewel Works) */
+.rtj-fx-kal {
+  position: absolute; width: 150px; height: 150px; margin: -75px 0 0 -75px; border-radius: 50%; opacity: 0;
+  background: conic-gradient(#ff3b55, #ffd12e, #3fe08a, #3fa0ff, #b04bff, #ff3b55);
+  -webkit-mask: radial-gradient(circle, transparent 52%, #000 54%, #000 68%, transparent 70%);
+          mask: radial-gradient(circle, transparent 52%, #000 54%, #000 68%, transparent 70%);
+  filter: drop-shadow(0 0 10px #fff);
+}
+.rtj-fx-star { position: absolute; width: 110px; height: 110px; margin: -55px 0 0 -55px; opacity: 0; }
+.rtj-fx-star i { position: absolute; inset: 14%; display: block; border: 2px solid #fff; box-shadow: 0 0 12px #ff5fb0, inset 0 0 10px #ff5fb0; }
+.rtj-fx-star i:nth-child(2) { transform: rotate(45deg); }
+
+/* Phủ màu toàn màn hình */
+.rtj-fx-tint { position: absolute; inset: 0; opacity: 0; background: radial-gradient(circle at var(--x) var(--y), rgba(255,90,170,.4), rgba(90,60,255,.2) 45%, transparent 75%); }
+
+/* Text skill (gradient + glow). Dự án chưa có @keyframes fadeOutUp nên Rin dùng keyframes riêng */
+@keyframes rtj-text-rise {
+  0%   { opacity: 0; transform: translateX(-50%) translateY(14px) scale(.85); }
+  12%  { opacity: 1; transform: translateX(-50%) translateY(0) scale(1.07); }
+  22%  { transform: translateX(-50%) translateY(0) scale(1); }
+  78%  { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); }
+  100% { opacity: 0; transform: translateX(-50%) translateY(-18px) scale(1); }
+}
