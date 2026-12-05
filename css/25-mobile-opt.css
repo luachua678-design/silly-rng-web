@@ -227,11 +227,13 @@ body {
   #modal-guild-hall .modal-content,
   #modal-friends .modal-content,
   #modal-profile-name .modal-content {
-    display: flex !important;
-    flex-direction: column !important;
-    max-height: 94dvh !important;
-    overflow: hidden !important;
-    padding: 10px 8px !important;
+    display: block !important;
+    max-height: 92dvh !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+    padding: 11px 10px !important;
   }
 
   #vx-g-tabs,
@@ -252,12 +254,15 @@ body {
   }
 
   #vx-g-body,
-  #vx-fr-body {
-    flex: 1 1 auto !important;
-    min-height: 0 !important;
+  #vx-fr-body,
+  #vx-prof-body {
     max-height: none !important;
-    overflow-y: auto !important;
-    overflow-x: hidden !important;
+    overflow: visible !important;
+  }
+
+  #nkg-panel .nkg-body {
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
   }
 }
 

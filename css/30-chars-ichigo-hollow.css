@@ -1,0 +1,214 @@
+/* =====================================================================
+   ICHIGO (HOLLOW · VASTO LORDE) – c_mythic  +  ITEM "Hollow Mask"
+   Prefix nhân vật: ihw-   |  Prefix item: hmk-   (đã grep: không trùng trong css/ js/)
+   Không dùng fill-mode: forwards trên animation skill để an toàn khi bật perf-low.
+   Class kích hoạt skill: ihw-skill-getsuga / ihw-active-cero / ihw-skill-frenzy
+   ===================================================================== */
+
+/* ---------- Khung nhân vật Ichigo Hollow ---------- */
+.ihw-container{width:50px;height:50px;position:relative;isolation:isolate;z-index:1;filter:drop-shadow(0 0 10px rgba(255,30,50,.8))}
+.ihw-container *{pointer-events:none;box-sizing:border-box}
+.ihw-container>*{position:absolute}
+
+/* Linh áp Hư Hóa đỏ đen */
+.ihw-aura{inset:-68%;border-radius:50%;z-index:0;filter:blur(5px);
+  background:radial-gradient(circle,rgba(255,45,65,.62) 0%,rgba(140,0,22,.46) 34%,rgba(20,0,8,.28) 58%,transparent 74%);
+  animation:ihw-aura 1.9s ease-in-out infinite alternate}
+@keyframes ihw-aura{from{opacity:.6;transform:scale(.92)}to{opacity:1;transform:scale(1.1)}}
+
+.ihw-reiatsu-ring{inset:-22%;border-radius:50%;z-index:1;
+  border:1.5px dashed rgba(255,70,90,.75);
+  box-shadow:0 0 10px rgba(255,30,55,.55),inset 0 0 10px rgba(0,0,0,.8);
+  animation:ihw-spin 5.5s linear infinite}
+@keyframes ihw-spin{to{transform:rotate(360deg)}}
+
+/* Sừng Vasto Lorde cong vút */
+.ihw-horn{top:-13px;width:13px;height:22px;z-index:8;
+  background:linear-gradient(180deg,#fff7f0 0%,#e8dfd8 55%,#7c1d28 100%);
+  border:1px solid rgba(255,255,255,.7);
+  box-shadow:0 0 7px rgba(255,45,70,.65);
+  animation:ihw-horn-pulse 2.2s ease-in-out infinite alternate}
+.ihw-horn-l{left:2px;border-radius:100% 10% 45% 20%;transform:rotate(-24deg);transform-origin:80% 100%}
+.ihw-horn-r{right:2px;border-radius:10% 100% 20% 45%;transform:rotate(24deg);transform-origin:20% 100%}
+@keyframes ihw-horn-pulse{from{filter:brightness(.95)}to{filter:brightness(1.25) drop-shadow(0 0 6px #ff2a44)}}
+
+/* Lưỡi Trảm Hồn Đao đen-đỏ sau lưng */
+.ihw-blade{right:-14px;top:-8px;width:9px;height:52px;z-index:2;transform:rotate(26deg);transform-origin:50% 80%;
+  background:linear-gradient(90deg,#120004 0%,#3a030d 55%,#ff2a44 85%,#ffdce0 100%);
+  border-radius:2px 80% 2px 2px;
+  box-shadow:0 0 10px rgba(255,30,55,.8);
+  animation:ihw-blade-idle 2.4s ease-in-out infinite alternate}
+.ihw-blade::after{content:"";position:absolute;bottom:-6px;left:2px;width:5px;height:10px;background:#111;border:1px solid #ff4d66;border-radius:1px}
+@keyframes ihw-blade-idle{from{transform:rotate(24deg)}to{transform:rotate(30deg)}}
+
+/* Quả cầu Cero đang tụ giữa cặp sừng (nền mờ, bùng lên khi cast) */
+.ihw-cero-orb{left:50%;top:-12px;width:14px;height:14px;margin-left:-7px;border-radius:50%;z-index:9;opacity:.38;
+  background:radial-gradient(circle,#fff 0%,#ff98a4 28%,#ff0f32 62%,#300008 100%);
+  box-shadow:0 0 10px #ff1a3c,0 0 20px rgba(255,20,50,.85);
+  animation:ihw-cero-idle 1.7s ease-in-out infinite alternate}
+@keyframes ihw-cero-idle{from{transform:scale(.82)}to{transform:scale(1.08)}}
+
+/* Thân & Mặt nạ Hollow */
+.ihw-core{inset:0;border-radius:50%;overflow:hidden;z-index:6;
+  background:radial-gradient(circle at 50% 35%,#1d060b 0%,#0b0205 62%,#000 100%);
+  border:2px solid #ff304d;
+  box-shadow:inset 0 0 14px rgba(255,30,55,.55),0 0 14px rgba(255,30,55,.45);
+  animation:ihw-float 2s ease-in-out infinite alternate}
+@keyframes ihw-float{from{transform:translateY(1.5px)}to{transform:translateY(-1.5px)}}
+.ihw-core>*{position:absolute}
+
+/* Tóc cam rực dại kiểu Vasto Lorde */
+.ihw-hair{top:-4px;left:-4px;right:-4px;height:26px;z-index:3;
+  background:linear-gradient(180deg,#ff8b2e 0%,#e64616 65%,#5e0c05 100%);
+  clip-path:polygon(0 78%,6% 24%,15% 60%,24% 8%,35% 54%,45% 0,52% 48%,61% 2%,71% 56%,80% 10%,89% 62%,96% 28%,100% 78%,100% 100%,0 100%)}
+
+/* Mặt nạ Hollow trắng xương + sọc đỏ thẫm */
+.ihw-mask{left:6px;right:6px;top:9px;height:28px;border-radius:46% 46% 52% 52%;z-index:4;
+  background:linear-gradient(180deg,#fff9f4 0%,#efe2d9 68%,#c7b4a8 100%);
+  border:1px solid rgba(50,10,15,.45);
+  box-shadow:inset 0 -3px 6px rgba(90,0,15,.35),0 0 6px rgba(255,255,255,.35)}
+.ihw-mask::before,.ihw-mask::after{content:"";position:absolute;top:2px;width:5px;height:18px;background:linear-gradient(180deg,#b8001f,#ff2b4a);border-radius:4px;opacity:.9}
+.ihw-mask::before{left:5px;transform:rotate(-14deg)}
+.ihw-mask::after{right:5px;transform:rotate(14deg)}
+
+/* Hốc mắt đen & con ngươi vàng-đỏ rực */
+.ihw-eye{top:18px;width:10px;height:6px;z-index:6;border-radius:65% 25% 70% 35%;background:#070103;
+  box-shadow:0 0 3px #000}
+.ihw-eye::after{content:"";position:absolute;top:1.5px;left:3px;width:4px;height:3px;border-radius:50%;
+  background:radial-gradient(circle,#fff6b0 0%,#ff9800 55%,#ff1744 100%);
+  box-shadow:0 0 6px #ffae00,0 0 10px #ff1744}
+.ihw-eye-l{left:11px;transform:rotate(12deg)}
+.ihw-eye-r{right:11px;transform:scaleX(-1) rotate(12deg)}
+
+/* Lỗ Hollow ở ngực */
+.ihw-hole{left:50%;bottom:5px;width:9px;height:9px;margin-left:-4.5px;border-radius:50%;z-index:6;
+  background:#020002;border:1.5px solid #ff3352;
+  box-shadow:0 0 7px rgba(255,35,65,.9),inset 0 0 4px rgba(255,80,100,.6)}
+
+.ihw-mark{left:0;right:0;bottom:1px;text-align:center;z-index:7;font:900 10px/1 sans-serif;letter-spacing:.5px;color:#ffd8df;
+  text-shadow:0 0 5px #ff1744,0 0 10px #000}
+
+/* Tia linh áp chớp quanh người */
+.ihw-spark{width:4px;height:14px;z-index:8;opacity:0;background:linear-gradient(#fff,#ff1f42);
+  clip-path:polygon(50% 0,100% 32%,42% 50%,100% 70%,50% 100%,0 70%,58% 50%,0 32%);
+  animation:ihw-zap 2.1s infinite}
+.ihw-spark-1{left:-6px;top:6px;transform:rotate(-22deg)}
+.ihw-spark-2{right:-6px;bottom:6px;transform:rotate(24deg);animation-delay:.7s}
+.ihw-spark-3{left:9px;bottom:-7px;transform:rotate(-6deg);animation-delay:1.35s}
+@keyframes ihw-zap{0%,86%,100%{opacity:0}90%{opacity:1}94%{opacity:.2}97%{opacity:1}}
+
+/* ---------- Lớp hiệu ứng skill trên thẻ (mặc định ẩn, không dùng forwards) ---------- */
+.ihw-getsuga{left:50%;top:50%;width:84px;height:84px;margin:-42px 0 0 -42px;border-radius:50%;z-index:11;opacity:0;
+  border-top:5px solid #ff1f42;border-right:4px solid #fff;
+  box-shadow:0 0 18px #ff1f42,inset 0 0 12px rgba(255,30,60,.65)}
+.ihw-burst{left:50%;top:50%;width:92px;height:92px;margin:-46px 0 0 -46px;border-radius:50%;z-index:11;opacity:0;
+  background:radial-gradient(circle,rgba(255,255,255,.95) 0%,rgba(255,25,55,.85) 36%,rgba(80,0,15,.4) 64%,transparent 74%)}
+
+.ihw-container.ihw-skill-getsuga .ihw-getsuga{animation:ihw-getsuga-slash 1.15s ease-out}
+.ihw-container.ihw-skill-getsuga .ihw-blade{animation:ihw-blade-swing 1.15s ease-in-out}
+.ihw-container.ihw-active-cero .ihw-cero-orb{animation:ihw-cero-charge 1.35s ease-in-out}
+.ihw-container.ihw-active-cero .ihw-burst{animation:ihw-cero-burst 1.35s ease-out}
+.ihw-container.ihw-active-cero .ihw-core{animation:ihw-core-roar 1.35s ease-in-out}
+.ihw-container.ihw-skill-frenzy .ihw-aura{animation:ihw-frenzy-aura 1.2s ease-out}
+.ihw-container.ihw-skill-frenzy .ihw-burst{animation:ihw-cero-burst 1.2s ease-out}
+
+@keyframes ihw-getsuga-slash{0%{opacity:0;transform:rotate(-55deg) scale(.4)}25%{opacity:1;transform:rotate(15deg) scale(1.15)}100%{opacity:0;transform:rotate(140deg) scale(1.8)}}
+@keyframes ihw-blade-swing{0%,100%{transform:rotate(26deg)}30%{transform:rotate(-48deg) scale(1.15)}60%{transform:rotate(115deg) scale(1.22)}}
+@keyframes ihw-cero-charge{0%{opacity:.4;transform:scale(.9)}40%{opacity:1;transform:scale(2.4);box-shadow:0 0 24px #fff,0 0 42px #ff1744}65%{opacity:1;transform:scale(1.6)}100%{opacity:.4;transform:scale(1)}}
+@keyframes ihw-cero-burst{0%,35%{opacity:0;transform:scale(.25)}48%{opacity:1;transform:scale(1.15)}100%{opacity:0;transform:scale(2.5)}}
+@keyframes ihw-core-roar{0%,100%{transform:scale(1)}40%{transform:scale(1.14);filter:brightness(1.4)}}
+@keyframes ihw-frenzy-aura{0%{opacity:.6;transform:scale(.9)}45%{opacity:1;transform:scale(1.45)}100%{opacity:.7;transform:scale(1)}}
+
+/* ---------- FX bay trong trận (lớp fixed gắn <body>, JS: window.IhwFX) ---------- */
+.ihw-fx-layer{position:fixed;inset:0;pointer-events:none;z-index:99990;overflow:hidden}
+.ihw-fx-layer>*{position:fixed;pointer-events:none}
+.ihw-fx-vig{inset:0;background:radial-gradient(circle at var(--x,50%) var(--y,50%),transparent 22%,rgba(120,0,18,.35) 68%,rgba(12,0,4,.62) 100%)}
+.ihw-fx-crescent{width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;
+  border-right:8px solid #ff1f42;border-top:3px solid #fff;
+  box-shadow:8px 0 22px #ff1f42,-4px 0 14px rgba(0,0,0,.9)}
+.ihw-fx-beam{height:18px;margin-top:-9px;border-radius:999px;transform-origin:0 50%;
+  background:linear-gradient(90deg,#fff 0%,#ff98a4 18%,#ff1035 55%,#1b0006 100%);
+  box-shadow:0 0 18px #ff1035,0 0 36px rgba(255,20,50,.85)}
+.ihw-fx-ring{width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;border:3px solid #fff;
+  box-shadow:0 0 18px #ff1f42,inset 0 0 12px #ff1f42}
+.ihw-fx-slash{width:58px;height:4px;margin:-2px 0 0 -29px;border-radius:2px;
+  background:linear-gradient(90deg,transparent,#fff,#ff1f42,transparent);
+  box-shadow:0 0 12px #ff1f42}
+.ihw-fx-num{font:900 16px/1 sans-serif;color:#ffccd5;text-shadow:0 0 7px #ff1744,0 0 12px #000;white-space:nowrap}
+.ihw-fx-num-heal{color:#fff0c2;text-shadow:0 0 7px #ff9800,0 0 12px #000}
+
+/* ---------- Text UI tên skill (gradient + glow) ---------- */
+.ihw-skill-text{position:fixed;bottom:35px;left:50%;transform:translateX(-50%);padding:8px 22px;border-radius:999px;
+  font-weight:900;font-size:14px;letter-spacing:.5px;white-space:nowrap;color:#fff;
+  background:linear-gradient(90deg,#120004,#b80024,#ffe4e8,#ff1f42,#120004);
+  box-shadow:0 0 20px rgba(255,25,55,.85),0 0 40px rgba(130,0,20,.65);
+  text-shadow:0 0 6px #000,0 0 14px rgba(255,190,200,.7);border:1px solid rgba(255,170,185,.6);
+  z-index:99999;pointer-events:none;animation:ihw-text 1.8s ease-out forwards}
+.ihw-skill-text.cero{background:linear-gradient(90deg,#090002,#ff0f32,#fff7d6,#ff0f32,#090002);
+  box-shadow:0 0 26px rgba(255,25,55,.95),0 0 50px rgba(255,140,80,.55)}
+.ihw-skill-text.frenzy{background:linear-gradient(90deg,#1c0400,#ff5500,#fff3c4,#ff1744,#1c0400);
+  box-shadow:0 0 24px rgba(255,110,30,.9),0 0 44px rgba(255,25,55,.6)}
+@keyframes ihw-text{0%{opacity:0;transform:translateX(-50%) translateY(10px) scale(.85)}16%{opacity:1;transform:translateX(-50%) translateY(0) scale(1.05)}80%{opacity:1;transform:translateX(-50%) translateY(-6px) scale(1)}100%{opacity:0;transform:translateX(-50%) translateY(-16px) scale(1)}}
+
+/* =====================================================================
+   ITEM: Hollow Mask (prefix hmk-)
+   ===================================================================== */
+.hmk-relic{width:50px;height:50px;position:relative;display:flex;align-items:center;justify-content:center;isolation:isolate;
+  filter:drop-shadow(0 0 10px rgba(255,30,55,.8))}
+.hmk-relic *{pointer-events:none;box-sizing:border-box}
+.hmk-relic>*{position:absolute}
+.hmk-aura{inset:-28%;border-radius:50%;filter:blur(4px);
+  background:radial-gradient(circle,rgba(255,60,80,.55),rgba(130,0,20,.4) 42%,rgba(10,0,4,.2) 66%,transparent 75%);
+  animation:hmk-aura 2s ease-in-out infinite alternate}
+@keyframes hmk-aura{from{opacity:.55;transform:scale(.92)}to{opacity:1;transform:scale(1.08)}}
+.hmk-ring{inset:-2%;border-radius:50%;border:2px dashed rgba(255,120,140,.85);
+  box-shadow:0 0 8px rgba(255,30,55,.65);animation:hmk-spin 8s linear infinite}
+@keyframes hmk-spin{to{transform:rotate(360deg)}}
+.hmk-shell{width:34px;height:38px;border-radius:48% 48% 54% 54%;z-index:4;overflow:hidden;
+  background:linear-gradient(165deg,#ffffff 0%,#f0e4db 62%,#bfb0a6 100%);
+  border:1.5px solid #2b090f;box-shadow:inset 0 -5px 8px rgba(70,0,12,.35),0 0 12px rgba(255,255,255,.4);
+  animation:hmk-bob 2.2s ease-in-out infinite alternate}
+@keyframes hmk-bob{from{transform:translateY(1px)}to{transform:translateY(-2px)}}
+.hmk-stripe{position:absolute;top:2px;width:9px;height:28px;background:linear-gradient(180deg,#ff1e3e,#8e0018);opacity:.92}
+.hmk-stripe-l{left:2px;clip-path:polygon(0 0,100% 25%,70% 100%,15% 80%)}
+.hmk-stripe-r{right:2px;clip-path:polygon(100% 0,0 25%,30% 100%,85% 80%)}
+.hmk-eye{position:absolute;top:14px;width:10px;height:6px;border-radius:70% 20% 70% 30%;background:#090103}
+.hmk-eye::after{content:"";position:absolute;top:1.5px;left:3px;width:4px;height:3px;border-radius:50%;
+  background:#ffae00;box-shadow:0 0 5px #ff1744}
+.hmk-eye-l{left:4px;transform:rotate(14deg)}
+.hmk-eye-r{right:4px;transform:scaleX(-1) rotate(14deg)}
+.hmk-teeth{position:absolute;left:7px;right:7px;bottom:4px;height:5px;border-radius:2px;
+  background:repeating-linear-gradient(90deg,#1a0407 0 2px,#fff 2px 4px);opacity:.85}
+
+/* =====================================================================
+   OVERLAY THỨC TỈNH (tiến hóa) – JS: window.ihwAwaken()   prefix ihw-awk-
+   ===================================================================== */
+.ihw-awk{position:fixed;inset:0;z-index:99998;pointer-events:none;overflow:hidden}
+.ihw-awk>*{position:absolute;pointer-events:none}
+.ihw-awk-dark{inset:0;background:radial-gradient(circle at 50% 46%,rgba(140,0,22,.58),rgba(6,0,2,.94) 76%);animation:ihw-awk-dark 3.4s ease-in-out}
+@keyframes ihw-awk-dark{0%{opacity:0}18%,78%{opacity:1}100%{opacity:0}}
+.ihw-awk-rays{left:50%;top:46%;width:150vmax;height:150vmax;margin:-75vmax 0 0 -75vmax;border-radius:50%;
+  background:repeating-conic-gradient(from 0deg,rgba(255,30,55,0) 0 8deg,rgba(255,60,85,.32) 9deg 12deg);
+  -webkit-mask:radial-gradient(circle,#000 0,transparent 56%);mask:radial-gradient(circle,#000 0,transparent 56%);animation:ihw-awk-rays 3.4s ease-in-out}
+@keyframes ihw-awk-rays{0%{opacity:0;transform:rotate(0) scale(.4)}35%{opacity:1}100%{opacity:0;transform:rotate(-55deg) scale(1.15)}}
+.ihw-awk-ring{left:50%;top:46%;width:28vmin;height:28vmin;margin:-14vmin 0 0 -14vmin;border-radius:50%;border:3px solid #ff2a44;
+  box-shadow:0 0 30px #ff1744,inset 0 0 30px #ff1744;opacity:0;animation:ihw-awk-ring 2.2s ease-out}
+.ihw-awk-ring.r2{animation-delay:.35s}.ihw-awk-ring.r3{animation-delay:.7s}
+@keyframes ihw-awk-ring{0%{opacity:0;transform:scale(.2)}14%{opacity:1}100%{opacity:0;transform:scale(4.2)}}
+.ihw-awk-eye{top:46%;width:14vmin;height:6vmin;margin-top:-3vmin;border-radius:65% 25% 70% 35%;opacity:0;
+  background:radial-gradient(ellipse,#fff6c2 0%,#ff9800 35%,#ff1744 75%,#200004 100%);
+  box-shadow:0 0 26px #ffae00,0 0 60px #ff1744}
+.ihw-awk-eye.l{left:50%;margin-left:-17vmin;transform:rotate(12deg);animation:ihw-awk-eye 3.2s ease-in-out}
+.ihw-awk-eye.r{left:50%;margin-left:3vmin;transform:scaleX(-1) rotate(12deg);animation:ihw-awk-eye 3.2s ease-in-out}
+@keyframes ihw-awk-eye{0%,22%{opacity:0;transform:scaleY(0)}40%{opacity:1;transform:scaleY(1.2)}55%{transform:scaleY(1)}85%{opacity:1}100%{opacity:0;transform:scale(1.4,.2)}}
+.ihw-awk-flash{inset:0;background:radial-gradient(circle at 50% 46%,#fff,rgba(255,40,70,.75) 45%,transparent 75%);opacity:0;animation:ihw-awk-flash 3.4s ease-out}
+@keyframes ihw-awk-flash{0%,34%{opacity:0}42%{opacity:1}72%,100%{opacity:0}}
+.ihw-awk-title{left:50%;top:58%;transform:translateX(-50%);white-space:nowrap;font:900 6vmin/1 sans-serif;letter-spacing:1.1vmin;color:#fff;opacity:0;
+  text-shadow:0 0 12px #ff1744,0 0 32px #ff1744,0 0 64px #ff7a8a;animation:ihw-awk-title 3.2s ease-out}
+@keyframes ihw-awk-title{0%,46%{opacity:0;letter-spacing:3.6vmin;filter:blur(8px)}62%{opacity:1;letter-spacing:1.1vmin;filter:blur(0)}85%{opacity:1}100%{opacity:0}}
+.ihw-awk-msg{position:fixed;bottom:12%;left:50%;transform:translateX(-50%);z-index:99999;padding:12px 22px;border-radius:999px;font-weight:900;font-size:min(18px,3.7vw);max-width:96vw;letter-spacing:.8px;color:#fff;white-space:nowrap;pointer-events:none;
+  background:linear-gradient(90deg,#120004,#c90024,#ffe8eb,#ff9800,#c90024,#120004);background-size:300% 100%;border:1px solid rgba(255,200,205,.8);
+  box-shadow:0 0 48px rgba(255,30,55,.9),0 0 90px rgba(255,140,40,.5),inset 0 0 14px rgba(255,255,255,.4);
+  text-shadow:0 0 8px #000,0 0 18px #fff,0 0 30px #ff1744;animation:ihw-awk-msg 3.4s ease-out forwards,ihw-awk-shine 1.6s linear infinite}
+@keyframes ihw-awk-msg{0%{opacity:0;transform:translateX(-50%) scale(.3);filter:blur(8px)}16%{opacity:1;transform:translateX(-50%) scale(1.08);filter:blur(0)}28%{transform:translateX(-50%) scale(1)}85%{opacity:1}100%{opacity:0;transform:translateX(-50%) translateY(-14px) scale(1)}}
+@keyframes ihw-awk-shine{0%{background-position:0 0}100%{background-position:300% 0}}
