@@ -257,7 +257,7 @@
   function syncModalAndBackgroundAnimations() {
     if (!CFG.modalPauseCulling || document.hidden) return;
 
-    var modals = document.querySelectorAll('.modal, #gacha-cutscene-overlay, #axe-cutscene-overlay, #srng-cloud-sheet, #srng-pvp-arena');
+    var modals = document.querySelectorAll('.modal, #gacha-cutscene-overlay, #axe-cutscene-overlay, #nkg-ov, #srng-pvp-arena');
     var hasOpenFullscreenModal = false;
 
     for (var i = 0; i < modals.length; i++) {
