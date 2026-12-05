@@ -4,7 +4,7 @@
  * và thu gọn bố cục các cửa sổ để vừa khít màn hình điện thoại.
  * ========================================================================= */
 
-/* 1. Tạm dừng animation ngoài khung nhìn & modal đang đóng (giữ nguyên đồ họa khi nhìn thấy) */
+/* 1. Tạm dừng animation ngoài khung nhìn, modal đang đóng & khi ẩn app */
 .srng-offscreen,
 .srng-offscreen *,
 .srng-offscreen *::before,
@@ -20,11 +20,23 @@
 .srng-bg-paused,
 .srng-bg-paused *,
 .srng-bg-paused *::before,
-.srng-bg-paused *::after {
+.srng-bg-paused *::after,
+.srng-doc-hidden *,
+.srng-doc-hidden *::before,
+.srng-doc-hidden *::after {
   animation-play-state: paused !important;
 }
 
-/* 2. Cô lập layout/paint & content-visibility cho các lưới đông nhân vật */
+/* 2. Cô lập layout/paint, giảm trễ cảm ứng 300ms & tối ưu cuộn trên Android WebView */
+button,
+.action-btn,
+[role="button"],
+input,
+select {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
 #dex-grid,
 #available-chars-grid,
 #vs-draft-grid,
@@ -39,6 +51,16 @@
   -webkit-overflow-scrolling: touch;
   overscroll-behavior: contain;
   touch-action: pan-y;
+}
+
+#battle-log,
+#roll-log,
+#vx-log,
+.battle-log,
+.roll-log {
+  contain: layout style paint;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
 }
 
 #dex-grid > *,
@@ -61,11 +83,12 @@
   box-sizing: border-box;
 }
 
-/* 3. Khóa tràn ngang & thu gọn khung cửa sổ chung cho điện thoại */
+/* 3. Khóa tràn ngang, bỏ blur nặng trên mobile & thu gọn cửa sổ */
 html,
 body {
   max-width: 100vw;
   overflow-x: hidden;
+  touch-action: manipulation;
 }
 
 @media (max-width: 860px), (max-height: 520px) {
@@ -73,6 +96,8 @@ body {
     padding: 6px !important;
     box-sizing: border-box !important;
     overscroll-behavior: contain;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
   }
 
   .modal .modal-content {
@@ -84,6 +109,8 @@ body {
     border-radius: 14px !important;
     overflow-x: hidden !important;
     overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
     box-sizing: border-box !important;
   }
 
@@ -197,7 +224,9 @@ body {
     }
   }
 
-  #modal-guild-hall .modal-content {
+  #modal-guild-hall .modal-content,
+  #modal-friends .modal-content,
+  #modal-profile-name .modal-content {
     display: flex !important;
     flex-direction: column !important;
     max-height: 94dvh !important;
