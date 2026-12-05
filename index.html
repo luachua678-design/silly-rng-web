@@ -529,7 +529,21 @@
 <script data-srng-ota="1">
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', function () {
-    navigator.serviceWorker.register('./sw-ota.js').catch(function () {});
+    navigator.serviceWorker.register('./sw-ota.js').then(function (reg) {
+      fetch('./version.json', { cache: 'no-store' })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (v) {
+          if (!v || !v.version) return;
+          var prev = localStorage.getItem('__srng_ota_ver');
+          if (prev && prev !== v.version) {
+            localStorage.setItem('__srng_ota_ver', v.version);
+            reg.update().then(function () { window.location.reload(); }).catch(function () {});
+          } else {
+            localStorage.setItem('__srng_ota_ver', v.version);
+          }
+        })
+        .catch(function () {});
+    }).catch(function () {});
   });
 }
 </script>
