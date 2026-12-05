@@ -21,7 +21,8 @@ window.STUDIO_MANIFEST = {
   "css/30-chars-kabuto.css",
   "css/30-chars-kakuzu.css",
   "css/30-chars-flash.css",
-  "css/30-chars-superman.css"
+  "css/30-chars-superman.css",
+  "css/30-chars-ichigo-hollow.css"
  ],
  "js": [
   "js/01-state-config.js",
@@ -29,6 +30,7 @@ window.STUDIO_MANIFEST = {
   "js/02c-pack-rapi.js",
   "js/02c-pack-anis.js",
   "js/02c-pack-gojo-awakened.js",
+  "js/02c-pack-ichigo-hollow.js",
   "js/90-studio-data.js",
   "js/90-studio-order.js",
   "js/90-studio-apply.js",
@@ -47,6 +49,7 @@ window.STUDIO_MANIFEST = {
   "js/battle/skills-12.js",
   "js/battle/skills-pack-rapi.js",
   "js/battle/skills-pack-anis.js",
-  "js/battle/skills-pack-gojo-awakened.js"
+  "js/battle/skills-pack-gojo-awakened.js",
+  "js/battle/skills-pack-ichigo-hollow.js"
  ]
 };

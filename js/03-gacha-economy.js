@@ -175,6 +175,13 @@ function getEvolveData(charId) {
             type: 'custom',
             rewardText: 'Giải phóng Người Mạnh Nhất tái lâm chiến trường'
         },
+        'ichigo_first_zanpakuto': {
+            toId: 'ichigo_hollow',
+            toName: 'Ichigo (Hollow)',
+            requirement: 'Hollow Mask + 7999 vàng',
+            type: 'custom',
+            rewardText: 'Đeo mặt nạ Hư Hóa – Vasto Lorde thức tỉnh'
+        },
     };
     return evolveMap[charId] || null;
 }
@@ -233,6 +240,10 @@ function meetsEvolveRequirements(charId) {
         return unlockedIds.includes('nguc_mon_cuong') &&
             unlockedIds.includes('luc_nhan') &&
             gold >= 2000;
+    }
+    if (charId === 'ichigo_first_zanpakuto') {
+        return unlockedIds.includes('hollow_mask') &&
+            gold >= 7999;
     }
     return false;
 }
@@ -367,6 +378,10 @@ function evolveCharacter(fromId) {
         if (!unlockedIds.includes('dao_nghich_hach')) return alert("Bạn cần roll ra Thuật Thức Đảo Nghịch – Hách trước.");
         if (gold < 9999) return alert("Cần 9999 vàng để thức tỉnh Gojo Teen.");
         gold -= 9999;
+    } else if (fromId === 'ichigo_first_zanpakuto') {
+        if (!unlockedIds.includes('hollow_mask')) return alert("Bạn cần roll ra Hollow Mask trước.");
+        if (gold < 7999) return alert("Cần 7999 vàng để thức tỉnh Ichigo (Hollow).");
+        gold -= 7999;
     } else if (fromId === 'gojo') {
         if (!unlockedIds.includes('nguc_mon_cuong')) return alert("Bạn cần roll ra Ngục Môn Cương trước.");
         if (!unlockedIds.includes('luc_nhan')) return alert("Bạn cần roll ra Lục Nhãn trước.");
@@ -433,6 +448,13 @@ function evolveCharacter(fromId) {
     if (evo.toId === 'gojo_teen_awakened') {
         if (typeof gawAwaken === 'function') gawAwaken("🔴 HÁCH – ĐẢO NGHỊCH! GOJO TEEN THỨC TỈNH!! 🔴");
         // làm mới bảng Kỹ năng đang mở để nút tiến hóa tắt ngay; bỏ alert chặn để hiệu ứng lột xác chạy trọn vẹn
+        const pm = document.getElementById('passive-modal');
+        if (pm && pm.style.display === 'flex' && typeof showPassive === 'function') showPassive(fromId);
+        return;
+    }
+
+    if (evo.toId === 'ichigo_hollow') {
+        if (typeof ihwAwaken === 'function') ihwAwaken("🩸 HOLLOW MASK VỠ TAN – ICHIGO (HOLLOW) THỨC TỈNH!! 🩸");
         const pm = document.getElementById('passive-modal');
         if (pm && pm.style.display === 'flex' && typeof showPassive === 'function') showPassive(fromId);
         return;
