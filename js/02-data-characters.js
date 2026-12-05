@@ -4181,7 +4181,7 @@ const rarities = [{
     {
         id: 'megumi_fushiguro',
         name: "Megumi Fushiguro",
-        chance: 999,
+        chance: 1,
 
         class: "c_mythic",
         atk: 410,
