@@ -113,16 +113,35 @@
     try {
       if (name === 'rarities' && typeof rarities !== 'undefined') return rarities;
       if (name === 'CHARACTERS' && typeof CHARACTERS !== 'undefined') return CHARACTERS;
+      if (name === 'playerTeam' && typeof playerTeam !== 'undefined') return playerTeam;
       if (name === 'team' && typeof team !== 'undefined') return team;
       if (name === 'currentTeam' && typeof currentTeam !== 'undefined') return currentTeam;
       if (name === 'myTeam' && typeof myTeam !== 'undefined') return myTeam;
       if (name === 'lbData' && typeof lbData !== 'undefined') return lbData;
       if (name === 'equippedQuirks' && typeof equippedQuirks !== 'undefined') return equippedQuirks;
+      if (name === 'dupeCounts' && typeof dupeCounts !== 'undefined') return dupeCounts;
+      if (name === 'level' && typeof level !== 'undefined') return level;
+      if (name === 'rankStars' && typeof rankStars !== 'undefined') return rankStars;
+      if (name === 'gold' && typeof gold !== 'undefined') return gold;
+      if (name === 'vsPlayerName' && typeof vsPlayerName !== 'undefined') return vsPlayerName;
+      if (name === 'vsBots' && typeof vsBots !== 'undefined') return vsBots;
+      if (name === 'vsGetCharById' && typeof vsGetCharById !== 'undefined') return vsGetCharById;
+      if (name === 'lbBonus' && typeof lbBonus !== 'undefined') return lbBonus;
+      if (name === 'affGiftStats' && typeof affGiftStats !== 'undefined') return affGiftStats;
+      if (name === 'getRankInfo' && typeof getRankInfo !== 'undefined') return getRankInfo;
+      if (name === 'start3v3Battle' && typeof start3v3Battle !== 'undefined') return start3v3Battle;
     } catch (e) {}
     return undefined;
   }
 
   function findCharMeta(idOrName) {
+    var getById = getGlobalOrLexical('vsGetCharById');
+    if (typeof getById === 'function' && idOrName) {
+      try {
+        var found = getById(idOrName);
+        if (found) return found;
+      } catch (e) {}
+    }
     var list = getGlobalOrLexical('rarities') || getGlobalOrLexical('CHARACTERS') || window.CHARS || [];
     if (Array.isArray(list)) {
       for (var i = 0; i < list.length; i++) {
@@ -136,10 +155,14 @@
 
   function readNativePlayerName() {
     try {
-      var kList = ['vs_player_name', 'playerName', 'vsPlayerName', 'nickname'];
+      var lexicalName = getGlobalOrLexical('vsPlayerName');
+      if (typeof lexicalName === 'string' && lexicalName.trim().length >= 2 && lexicalName.trim() !== 'Người chơi') {
+        return lexicalName.trim().slice(0, 32);
+      }
+      var kList = ['vsPlayerName', 'vs_player_name', 'playerName', 'nickname'];
       for (var i = 0; i < kList.length; i++) {
         var val = localStorage.getItem(kList[i]);
-        if (val && val.trim().length >= 2) return val.trim().slice(0, 32);
+        if (val && val.trim().length >= 2 && val.trim() !== 'Người chơi') return val.trim().slice(0, 32);
       }
     } catch (e) {}
     return '';
@@ -148,10 +171,10 @@
   function readGameTeamSnapshot() {
     var rawTeam = null;
     var globalCandidates = [
+      getGlobalOrLexical('playerTeam'),
       getGlobalOrLexical('currentTeam'),
       getGlobalOrLexical('team'),
       getGlobalOrLexical('myTeam'),
-      window.playerTeam,
       window.selectedTeam
     ];
     for (var g = 0; g < globalCandidates.length; g++) {
@@ -162,7 +185,7 @@
     }
 
     if (!rawTeam) {
-      var lsKeys = ['team', 'currentTeam', 'myTeam', 'selectedTeam', 'silly_rng_team', 'playerTeam', 'party', 'lineup'];
+      var lsKeys = ['playerTeam', 'team', 'currentTeam', 'myTeam', 'selectedTeam', 'silly_rng_team', 'party', 'lineup'];
       for (var k = 0; k < lsKeys.length; k++) {
         var parsed = safeParseJson(localStorage.getItem(lsKeys[k]));
         if (Array.isArray(parsed) && parsed.length > 0) {
@@ -179,7 +202,7 @@
           if (!key || key.indexOf('__srng') === 0) continue;
           var obj = safeParseJson(localStorage.getItem(key));
           if (obj && typeof obj === 'object' && !Array.isArray(obj)) {
-            var cand = obj.team || obj.currentTeam || obj.myTeam || obj.equippedTeam || obj.squad || obj.party || obj.lineup;
+            var cand = obj.playerTeam || obj.team || obj.currentTeam || obj.myTeam || obj.equippedTeam || obj.squad || obj.party || obj.lineup;
             if (Array.isArray(cand) && cand.length > 0) {
               rawTeam = cand;
               break;
@@ -191,6 +214,9 @@
 
     var lbMap = getGlobalOrLexical('lbData') || safeParseJson(localStorage.getItem('lb_data')) || safeParseJson(localStorage.getItem('limitBreak')) || {};
     var quirkMap = getGlobalOrLexical('equippedQuirks') || safeParseJson(localStorage.getItem('equippedQuirks')) || safeParseJson(localStorage.getItem('quirks')) || {};
+    var dupeMap = getGlobalOrLexical('dupeCounts') || safeParseJson(localStorage.getItem('dupeCounts')) || {};
+    var lbBonusFn = getGlobalOrLexical('lbBonus');
+    var affGiftFn = getGlobalOrLexical('affGiftStats');
 
     var units = [];
     if (Array.isArray(rawTeam)) {
@@ -201,25 +227,52 @@
         var meta = findCharMeta(id) || (typeof entry === 'object' ? entry : {});
         var name = String((meta && meta.name) || (entry && entry.name) || id).slice(0, 60);
         var rarity = String((meta && meta.rarity) || (entry && entry.rarity) || 'Rare').slice(0, 32);
-        var baseAtk = Math.max(10, Number((meta && meta.atk) || (entry && entry.atk) || 120) || 120);
-        var baseHp = Math.max(50, Number((meta && meta.hp) || (entry && entry.hp) || 680) || 680);
+        var baseAtk = Math.max(10, Number((entry && entry.atk) || (meta && meta.atk) || 120) || 120);
+        var baseHp = Math.max(50, Number((entry && entry.hp) || (meta && meta.hp) || 680) || 680);
 
+        var lbExtra = 0;
+        if (typeof lbBonusFn === 'function') {
+          try { lbExtra = Number(lbBonusFn(id)) || 0; } catch (e) {}
+        }
         var stars = 0;
         if (lbMap && lbMap[id] != null) stars = Number(lbMap[id]) || 0;
         else if (entry && entry.stars != null) stars = Number(entry.stars) || 0;
+        else if (lbExtra > 0) stars = Math.round(lbExtra / 0.1);
         stars = Math.min(20, Math.max(0, Math.floor(stars)));
+
+        var dupeCount = Number(dupeMap && dupeMap[id]) || 0;
+        var dupeBonus = 1 + dupeCount * 0.01 + (lbExtra > 0 ? lbExtra : stars * 0.12);
 
         var qAtk = 0;
         var qHp = 0;
         var qEntry = quirkMap && quirkMap[id];
         if (qEntry && typeof qEntry === 'object') {
-          qAtk = Math.min(5000, Math.max(0, Number(qEntry.atkPct || qEntry.atk || 0) || 0));
-          qHp = Math.min(5000, Math.max(0, Number(qEntry.hpPct || qEntry.hp || 0) || 0));
+          if (typeof qEntry.type === 'string' && qEntry.bonus != null) {
+            var pctVal = Math.round((Number(qEntry.bonus) || 0) * 100);
+            if (qEntry.type === 'atk') qAtk = pctVal;
+            else if (qEntry.type === 'hp') qHp = pctVal;
+          } else {
+            qAtk = Number(qEntry.atkPct || qEntry.atk || 0) || 0;
+            qHp = Number(qEntry.hpPct || qEntry.hp || 0) || 0;
+          }
+          qAtk = Math.min(5000, Math.max(0, Math.round(qAtk)));
+          qHp = Math.min(5000, Math.max(0, Math.round(qHp)));
         }
 
-        var starMult = 1 + stars * 0.12;
-        var finalAtk = Math.round(baseAtk * starMult * (1 + qAtk / 100));
-        var finalHp = Math.round(baseHp * starMult * (1 + qHp / 100));
+        var affAtk = 0;
+        var affHp = 0;
+        if (typeof affGiftFn === 'function') {
+          try {
+            var aff = affGiftFn(id);
+            if (aff) {
+              affAtk = Number(aff.atk) || 0;
+              affHp = Number(aff.hp) || 0;
+            }
+          } catch (e) {}
+        }
+
+        var finalAtk = Math.floor(baseAtk * dupeBonus * (1 + qAtk / 100)) + affAtk;
+        var finalHp = Math.floor(baseHp * dupeBonus * (1 + qHp / 100)) + affHp;
 
         var passiveText = String((meta && (meta.skillName || meta.passiveName || meta.passive)) || '').replace(/<[^>]*>/g, '').trim();
         var skillName = passiveText ? passiveText.slice(0, 48) : (rarity + ' Burst');
@@ -265,11 +318,21 @@
       }
     }
 
+    var lvLex = getGlobalOrLexical('level');
     var lvEl = document.getElementById('level-display');
-    var playerLevel = Math.min(1000000, Math.max(1, Number((lvEl && lvEl.textContent) || localStorage.getItem('level') || 1) || 1));
+    var playerLevel = Math.min(1000000, Math.max(1, Math.floor(Number(lvLex || (lvEl && lvEl.textContent) || localStorage.getItem('level') || 1) || 1)));
 
+    var rankFn = getGlobalOrLexical('getRankInfo');
+    var rStarsLex = getGlobalOrLexical('rankStars');
+    var rankFromFn = '';
+    if (typeof rankFn === 'function' && rStarsLex != null) {
+      try {
+        var rInfo = rankFn(rStarsLex);
+        if (rInfo && rInfo.name) rankFromFn = rInfo.name;
+      } catch (e) {}
+    }
     var rankEl = document.getElementById('rank-name');
-    var rankName = String((rankEl && rankEl.textContent) || localStorage.getItem('rankName') || 'Dũng Sĩ 1').trim().slice(0, 40) || 'Dũng Sĩ 1';
+    var rankName = String(rankFromFn || (rankEl && rankEl.textContent) || localStorage.getItem('rankName') || 'Dũng Sĩ 1').trim().slice(0, 40) || 'Dũng Sĩ 1';
 
     var powerEl = document.getElementById('vs-player-power-value');
     var domPower = powerEl ? Number(String(powerEl.textContent || '').replace(/[^0-9]/g, '')) : 0;
@@ -604,7 +667,7 @@
 
   var state = {
     tab: 'profile', // Fallback sheet tab
-    friendsTab: 'friends', // 'friends' | 'chat' | 'pvp' inside #modal-friends
+    friendsTab: 'friends', // 'friends' | 'chat' | 'pvp' | 'legacy' inside #modal-friends
     guildTab: 'guild', // 'guild' | 'chat' | 'legacy' inside #modal-guild-hall
     inlineAuthOpen: false,
     authMode: 'login',
@@ -622,6 +685,9 @@
     pendingIncoming: [],
     pendingOutgoing: [],
     searchResults: [],
+    onlineRealPlayers: [],
+    onlineScanBusy: false,
+    lastOnlineScanAt: 0,
     guild: null,
     guildMembers: [],
     guildInvites: [],
@@ -727,16 +793,20 @@
     style.id = 'srng-online-style';
     style.textContent = [
       '#srng-global-toast{display:none;position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:100025;max-width:92vw;padding:8px 13px;border-radius:10px;background:#0f293a;border:1px solid #38bdf8;font:700 11.5px/1.35 system-ui,sans-serif;color:#e0f2fe;box-shadow:0 8px 24px rgba(0,0,0,.55);pointer-events:none;text-align:center}',
-      '.srng-native-modal-content{display:flex!important;flex-direction:column!important;max-height:92dvh!important;overflow:hidden!important}',
-      '.srng-native-mount{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;overflow:hidden;color:#e6edf7;font:400 12px/1.4 system-ui,sans-serif;text-align:left}',
-      '.srng-native-mount.compact{flex:0 0 auto;overflow:visible}',
-      '.srng-mount-scroll{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding-right:2px}',
+      '.srng-native-modal-content{display:block!important;max-height:92dvh!important;overflow-y:auto!important;overflow-x:hidden!important;-webkit-overflow-scrolling:touch}',
+      '.srng-native-mount{display:block;width:100%;color:#e6edf7;font:400 12px/1.4 system-ui,sans-serif;text-align:left;margin-bottom:8px}',
+      '.srng-native-mount.compact{margin-bottom:8px}',
+      '.srng-mount-scroll{width:100%}',
+      '#srng-cloud-card .srng-native-mount{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;overflow:hidden;margin-bottom:0}',
+      '#srng-cloud-card .srng-mount-scroll{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding-right:2px}',
+      '#srng-nkg-bridge{display:flex;align-items:center;justify-content:space-between;gap:8px;background:linear-gradient(90deg,#0f293a,#1e1b4b);border-bottom:1px solid #38bdf8;padding:7px 11px;font:600 11px/1.3 system-ui,sans-serif;color:#e0f2fe;flex-shrink:0}',
       '#srng-cloud-fab{position:fixed;right:10px;bottom:10px;z-index:99990;background:linear-gradient(135deg,#0f172a,#1e293b);color:#e2e8f0;border:1px solid #38bdf8;border-radius:12px;padding:7px 11px;font:700 11.5px/1.2 system-ui,sans-serif;cursor:pointer;box-shadow:0 8px 20px rgba(0,0,0,.5);display:flex;align-items:center;gap:6px}',
       '#srng-cloud-fab .srng-dot{background:#ef4444;color:#fff;border-radius:99px;padding:1px 5px;font-size:10px;display:none}',
       '#srng-cloud-sheet,#srng-pvp-arena{display:none;position:fixed;inset:0;z-index:100010;background:rgba(4,7,14,.86);backdrop-filter:blur(4px);align-items:center;justify-content:center;padding:8px}',
       '#srng-cloud-card{width:100%;max-width:440px;max-height:92dvh;display:flex;flex-direction:column;background:#111827;border:1px solid #263248;border-radius:16px;padding:12px;color:#e6edf7;font:400 12px/1.4 system-ui,sans-serif;overflow:hidden}',
       '.srng-tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin:6px 0}',
       '.srng-tabs.t3{grid-template-columns:repeat(3,minmax(0,1fr))}',
+      '.srng-tabs.t4{grid-template-columns:repeat(4,minmax(0,1fr))}',
       '.srng-tabs button{margin:0;padding:7px 3px;font-size:11px;font-weight:700;border-radius:8px;border:1px solid #263248;background:#0b0f17;color:#94a3b8;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
       '.srng-tabs button.on{background:#0ea5e9;color:#05140e;border-color:#38bdf8}',
       '.srng-box{background:#0b0f17;border:1px solid #222c3e;border-radius:10px;padding:9px;margin-bottom:8px}',
@@ -761,7 +831,7 @@
       '.srng-auth-err{background:#450a0a;border:1px solid #ef4444;color:#fecaca;border-radius:9px;padding:8px 10px;font-size:11.5px;line-height:1.4;margin-bottom:8px;text-align:left}',
       '.srng-auth-div{display:flex;align-items:center;gap:8px;margin:9px 0;color:#64748b;font-size:11px}',
       '.srng-auth-div span{flex:1;height:1px;background:#1e293b}',
-      '.srng-chat-box{max-height:210px;min-height:110px;overflow-y:auto;background:#070a10;border:1px solid #1e293b;border-radius:8px;padding:7px;margin-bottom:7px;display:flex;flex-direction:column;gap:5px}',
+      '.srng-chat-box{max-height:220px;min-height:110px;overflow-y:auto;background:#070a10;border:1px solid #1e293b;border-radius:8px;padding:7px;margin-bottom:7px;display:flex;flex-direction:column;gap:5px}',
       '.srng-msg{padding:5px 8px;border-radius:8px;background:#162033;font-size:11.5px;max-width:86%;word-break:break-word}',
       '.srng-msg.me{align-self:flex-end;background:#064e3b;border:1px solid #10b981}',
       '#srng-pvp-card{width:100%;max-width:480px;max-height:94dvh;display:flex;flex-direction:column;background:#0d131f;border:1px solid #38bdf8;border-radius:16px;padding:11px;color:#e6edf7;font:400 11.5px/1.35 system-ui,sans-serif;overflow:hidden}',
@@ -787,6 +857,20 @@
   function injectUnifiedServerUi() {
     injectOnlineStyles();
 
+    var renderDebounceTimer = null;
+    function scheduleRenderAll(force) {
+      if (force) {
+        if (renderDebounceTimer) { clearTimeout(renderDebounceTimer); renderDebounceTimer = null; }
+        renderAll(true);
+        return;
+      }
+      if (renderDebounceTimer) return;
+      renderDebounceTimer = setTimeout(function () {
+        renderDebounceTimer = null;
+        renderAll(false);
+      }, 65);
+    }
+
     ensureFirebase().then(function (api) {
       api.authMod.onAuthStateChanged(api.auth, function (u) {
         currentUser = u;
@@ -800,6 +884,7 @@
           state.friends = [];
           state.pendingIncoming = [];
           state.pendingOutgoing = [];
+          state.onlineRealPlayers = [];
           state.guild = null;
           state.guildMembers = [];
           state.guildInvites = [];
@@ -810,7 +895,7 @@
           state.pvpMatches = [];
           state.botStore = loadBotStore('guest');
           updateUnreadBadge();
-          renderAll();
+          scheduleRenderAll(true);
         }
       });
     }).catch(function () {});
@@ -859,7 +944,7 @@
         document.body.appendChild(sheet);
         fab.onclick = function () {
           sheet.style.display = 'flex';
-          renderAll();
+          scheduleRenderAll(true);
         };
         document.getElementById('srng-c-close').onclick = function () {
           sheet.style.display = 'none';
@@ -878,48 +963,98 @@
     }
 
     // Ensure mounts inside native Server Ao modals (#modal-friends, #modal-guild-hall, #modal-profile-name)
-    function ensureSingleMount(modalId, mountId, legacyIds) {
+    function ensureSingleMount(modalId, mountId, insertAfterTitleOnly) {
       var modal = document.getElementById(modalId);
       if (!modal) return null;
       var content = modal.querySelector('.modal-content') || modal;
       content.classList.add('srng-native-modal-content');
       content.style.maxHeight = '92dvh';
-      content.style.overflow = 'hidden';
+      content.style.overflowY = 'auto';
+      content.style.overflowX = 'hidden';
 
       var mount = document.getElementById(mountId);
       if (!mount) {
         mount = document.createElement('div');
         mount.id = mountId;
         mount.className = 'srng-native-mount';
-        var closeBtn = content.querySelector('button[onclick*="closeModal"]');
-        if (closeBtn && closeBtn.parentNode === content) {
-          content.insertBefore(mount, closeBtn);
+        var titleEl = content.querySelector('h3');
+        if (insertAfterTitleOnly && titleEl && titleEl.parentNode === content) {
+          titleEl.insertAdjacentElement('afterend', mount);
         } else {
-          content.appendChild(mount);
-        }
-      }
-
-      if (legacyIds && legacyIds.length) {
-        var hideLegacy = !(modalId === 'modal-guild-hall' && state.guildTab === 'legacy');
-        for (var i = 0; i < legacyIds.length; i++) {
-          var leg = document.getElementById(legacyIds[i]);
-          if (leg) leg.style.display = hideLegacy ? 'none' : '';
-        }
-        if (modalId === 'modal-guild-hall') {
-          mount.classList.toggle('compact', !hideLegacy);
+          var closeBtn = content.querySelector('button[onclick*="closeModal"]');
+          if (closeBtn && closeBtn.parentNode === content) {
+            content.insertBefore(mount, closeBtn);
+          } else {
+            content.appendChild(mount);
+          }
         }
       }
       return mount;
     }
 
-    function ensureNativeMounts() {
-      syncFallbackVisibility();
-      ensureSingleMount('modal-friends', 'srng-mount-friends', ['vx-fr-tabs', 'vx-fr-body']);
-      ensureSingleMount('modal-guild-hall', 'srng-mount-guild', ['vx-g-tabs', 'vx-g-body']);
-      ensureSingleMount('modal-profile-name', 'srng-mount-profile', ['vx-prof-body']);
+    function toggleLegacyNode(el, visible) {
+      if (!el) return;
+      if (visible) {
+        el.style.removeProperty('display');
+      } else {
+        el.style.setProperty('display', 'none', 'important');
+      }
     }
 
-    // Hook native opener functions & watch modal visibility changes
+    function ensureNativeMounts() {
+      syncFallbackVisibility();
+      var frMount = ensureSingleMount('modal-friends', 'srng-mount-friends', true);
+      if (frMount) {
+        var showFrLegacy = state.friendsTab === 'legacy';
+        toggleLegacyNode(document.getElementById('vx-fr-tabs'), showFrLegacy);
+        toggleLegacyNode(document.getElementById('vx-fr-body'), showFrLegacy);
+      }
+
+      var gMount = ensureSingleMount('modal-guild-hall', 'srng-mount-guild', true);
+      if (gMount) {
+        var showGLegacy = state.guildTab === 'legacy';
+        toggleLegacyNode(document.getElementById('vx-g-tabs'), showGLegacy);
+        toggleLegacyNode(document.getElementById('vx-g-body'), showGLegacy);
+      }
+
+      // Profile keeps #vx-prof-body visible below compact Online Cloud card!
+      var pMount = ensureSingleMount('modal-profile-name', 'srng-mount-profile', true);
+      if (pMount) {
+        pMount.classList.add('compact');
+        var pBody = document.getElementById('vx-prof-body');
+        if (pBody) pBody.style.display = '';
+      }
+    }
+
+    function decorateNkgOverlay() {
+      var panel = document.getElementById('nkg-panel');
+      if (!panel) return;
+      var bridge = document.getElementById('srng-nkg-bridge');
+      if (!bridge) {
+        bridge = document.createElement('div');
+        bridge.id = 'srng-nkg-bridge';
+        bridge.innerHTML =
+          '<span>🤖 Võ Hội Bot · <b style="color:#38bdf8">Mời người thật & Chat Online</b></span>' +
+          '<button type="button" id="srng-nkg-go-online" class="srng-btn pri" style="padding:4px 9px;font-size:10.5px;white-space:nowrap">🏛️ Hội Quán Online</button>';
+        panel.insertBefore(bridge, panel.firstChild);
+        var btn = document.getElementById('srng-nkg-go-online');
+        if (btn) {
+          btn.onclick = function () {
+            if (window.NKG && typeof window.NKG.close === 'function') {
+              try { window.NKG.close(); } catch (e) {}
+            }
+            state.guildTab = 'guild';
+            if (typeof window.vsOpenGuildHall === 'function') {
+              window.vsOpenGuildHall('guild');
+            } else {
+              openModalById('modal-guild-hall');
+            }
+          };
+        }
+      }
+    }
+
+    // Hook native opener functions (including 23-nikke-guild NKG & vx.duel) & watch modal visibility
     function installModalWatchers() {
       var modalIds = ['modal-friends', 'modal-guild-hall', 'modal-profile-name'];
       for (var i = 0; i < modalIds.length; i++) {
@@ -931,7 +1066,10 @@
             var mo = new MutationObserver(function () {
               if (isModalVisible(m)) {
                 ensureNativeMounts();
-                renderAll(true);
+                if (currentUser && (mid === 'modal-friends' || mid === 'modal-guild-hall') && Date.now() - state.lastOnlineScanAt > 20000) {
+                  refreshOnlineRealPlayers(false);
+                }
+                scheduleRenderAll(true);
               }
             });
             mo.observe(m, { attributes: true, attributeFilter: ['style', 'class'] });
@@ -939,8 +1077,9 @@
         })(modalIds[i]);
       }
 
-      var openerNames = ['vsOpenFriendsModal', 'vsOpenGuildHall', 'vsOpenProfileModal'];
-      for (var k = 0; k < openerNames.length; k++) {
+      // 1. Friends & Profile modal wrappers
+      var standardOpeners = ['vsOpenFriendsModal', 'vsOpenProfileModal'];
+      for (var k = 0; k < standardOpeners.length; k++) {
         (function (fnName) {
           var orig = window[fnName];
           if (typeof orig === 'function' && !orig.__srngWrapped) {
@@ -948,19 +1087,113 @@
               var res = orig.apply(this, arguments);
               setTimeout(function () {
                 ensureNativeMounts();
-                renderAll(true);
+                if (currentUser && fnName === 'vsOpenFriendsModal' && Date.now() - state.lastOnlineScanAt > 20000) {
+                  refreshOnlineRealPlayers(false);
+                }
+                scheduleRenderAll(true);
               }, 0);
               return res;
             };
             wrapped.__srngWrapped = true;
             window[fnName] = wrapped;
           }
-        })(openerNames[k]);
+        })(standardOpeners[k]);
+      }
+
+      // 2. Guild Hall opener: override 23-nikke-guild.js so tapping 🏛️ opens unified #modal-guild-hall
+      var gFn = window.vsOpenGuildHall;
+      if (typeof gFn !== 'function' || !gFn.__srngGuildWrapped) {
+        var origGuild = gFn;
+        var wrappedGuild = function (tab) {
+          if (tab === '__nkg__' && window.NKG && typeof window.NKG.open === 'function') {
+            var cm = document.getElementById('modal-guild-hall');
+            if (cm) cm.style.display = 'none';
+            return window.NKG.open();
+          }
+          if (window.NKG && typeof window.NKG.isOpen === 'function' && window.NKG.isOpen()) {
+            try { window.NKG.close(); } catch (e) {}
+          }
+          var gm = document.getElementById('modal-guild-hall');
+          if (gm) {
+            if (typeof window.vx === 'object' && window.vx && typeof window.vx.gtab === 'function') {
+              try { window.vx.gtab('info'); } catch (e) {}
+            }
+            gm.style.display = 'flex';
+            gm.classList.add('show');
+            if (tab === 'guild' || tab === 'chat' || tab === 'legacy') state.guildTab = tab;
+            ensureNativeMounts();
+            if (currentUser && Date.now() - state.lastOnlineScanAt > 20000) {
+              refreshOnlineRealPlayers(false);
+            }
+            scheduleRenderAll(true);
+            return;
+          }
+          if (typeof origGuild === 'function') return origGuild.apply(this, arguments);
+        };
+        wrappedGuild.__srngGuildWrapped = true;
+        window.vsOpenGuildHall = wrappedGuild;
+      }
+
+      // 3. Patch NKG.render so #nkg-ov always has a 1-tap bridge button back to Online Guild Hall
+      if (window.NKG && typeof window.NKG.render === 'function' && !window.NKG.render.__srngNkgPatched) {
+        var origNkgRender = window.NKG.render;
+        var patchedNkgRender = function () {
+          var r = origNkgRender.apply(this, arguments);
+          try { decorateNkgOverlay(); } catch (e) {}
+          return r;
+        };
+        patchedNkgRender.__srngNkgPatched = true;
+        window.NKG.render = patchedNkgRender;
+      }
+      try { decorateNkgOverlay(); } catch (e) {}
+
+      // 4. Patch vx.duel so clicking "⚔️ Giao hữu" on native bot friends uses real start3v3Battle!
+      if (window.vx && typeof window.vx.duel === 'function' && !window.vx.duel.__srngDuelWrapped) {
+        var origDuel = window.vx.duel;
+        var wrappedDuel = function (botId) {
+          var vsList = getGlobalOrLexical('vsBots');
+          var nativeBot = Array.isArray(vsList) ? vsList.find(function (x) { return x && x.id === botId; }) : null;
+          if (nativeBot && typeof getGlobalOrLexical('start3v3Battle') === 'function') {
+            var teamSnap = (nativeBot.teamIds || []).slice(0, 5).map(function (cid, idx) {
+              var m = findCharMeta(cid) || {};
+              return {
+                id: String(m.id || cid || ('nb_' + idx)),
+                name: String(m.name || cid),
+                rarity: String(m.rarity || 'Epic'),
+                atk: Number(m.atk) || 180,
+                hp: Number(m.hp) || 950,
+                stars: 0,
+                quirkAtk: 0,
+                quirkHp: 0,
+                color: String(m.color || '#fb7185'),
+                skillName: String(m.skillName || 'Chiến Kỹ')
+              };
+            });
+            if (teamSnap.length > 0) {
+              var localSnap = readGameTeamSnapshot();
+              if (!localSnap.teamSnapshot.length) {
+                notify('Đội hình của bạn đang trống! Hãy xếp tướng vào Đội Hình rồi thử lại.');
+                return;
+              }
+              var myName = (state.myProfile && state.myProfile.nickname) || readNativePlayerName() || getUserDisplayLabel(currentUser) || 'Bạn';
+              launchRealInGamePvpBattle(
+                { uid: getActiveUid(), nickname: myName, power: localSnap.power, teamSnapshot: localSnap.teamSnapshot },
+                { uid: 'bot_vs_' + nativeBot.id, isBot: true, nickname: nativeBot.name, power: 0, teamSnapshot: teamSnap }
+              );
+              return;
+            }
+          }
+          return origDuel.apply(this, arguments);
+        };
+        wrappedDuel.__srngDuelWrapped = true;
+        window.vx.duel = wrappedDuel;
       }
     }
 
     ensureNativeMounts();
     installModalWatchers();
+    setTimeout(installModalWatchers, 350);
+    setTimeout(installModalWatchers, 1200);
 
     var domWatchTimer = null;
     try {
@@ -1208,7 +1441,7 @@
           if (nextGuildId !== prevGuildId) {
             subscribeGuildRoom(api, nextGuildId);
           }
-          renderAll();
+          scheduleRenderAll(false);
         }, function () {})
       );
 
@@ -1234,7 +1467,7 @@
           state.pendingIncoming = inc;
           state.pendingOutgoing = out;
           updateUnreadBadge();
-          renderAll();
+          scheduleRenderAll(false);
         }, function () {})
       );
 
@@ -1252,7 +1485,7 @@
           });
           state.guildInvites = list;
           updateUnreadBadge();
-          renderAll();
+          scheduleRenderAll(false);
         }, function () {})
       );
 
@@ -1271,7 +1504,7 @@
             return tb - ta;
           });
           state.directChats = list;
-          renderAll();
+          scheduleRenderAll(false);
         }, function () {})
       );
 
@@ -1290,7 +1523,7 @@
             return tb - ta;
           });
           state.pvpMatches = list;
-          renderAll();
+          scheduleRenderAll(false);
         }, function () {})
       );
     }
@@ -1300,13 +1533,13 @@
       state.guild = null;
       state.guildMembers = [];
       state.guildMessages = [];
-      if (!guildId) { renderAll(); return; }
+      if (!guildId) { scheduleRenderAll(false); return; }
       var fs = api.fsMod;
 
       activeGuildUnsubs.push(
         fs.onSnapshot(fs.doc(api.db, 'guilds', guildId), function (s) {
           state.guild = s.exists() ? s.data() : null;
-          renderAll();
+          scheduleRenderAll(false);
         }, function () {})
       );
       activeGuildUnsubs.push(
@@ -1317,7 +1550,7 @@
             snap.forEach(function (d) { arr.push(d.data()); });
             arr.sort(function (a, b) { return (b.power || 0) - (a.power || 0); });
             state.guildMembers = arr;
-            renderAll();
+            scheduleRenderAll(false);
           },
           function () {}
         )
@@ -1330,7 +1563,7 @@
             snap.forEach(function (d) { arr.push(d.data()); });
             arr.reverse();
             state.guildMessages = arr;
-            renderAll();
+            scheduleRenderAll(false);
           },
           function () {}
         )
@@ -1377,34 +1610,38 @@
       state.directMessages = [];
       renderAll(true);
 
-      var api = await ensureFirebase();
-      var fs = api.fsMod;
-      var cid = pairKey(currentUser.uid, partnerUid);
-      var chatRef = fs.doc(api.db, 'directChats', cid);
-      var chatSnap = await fs.getDoc(chatRef);
-      if (!chatSnap.exists()) {
-        await fs.setDoc(chatRef, {
-          chatId: cid,
-          participants: [currentUser.uid, partnerUid],
-          lastMessage: '',
-          lastSenderUid: currentUser.uid,
-          createdAt: fs.serverTimestamp(),
-          updatedAt: fs.serverTimestamp()
-        });
-      }
-      activeDmUnsub = fs.onSnapshot(
-        fs.query(fs.collection(api.db, 'directChats', cid, 'messages'), fs.orderBy('createdAt', 'desc'), fs.limit(50)),
-        function (snap) {
-          var list = [];
-          snap.forEach(function (d) { list.push(d.data()); });
-          list.reverse();
-          state.directMessages = list;
-          renderAll();
-        },
-        function (err) {
-          notify('Không đọc được tin nhắn: ' + err.message);
+      try {
+        var api = await ensureFirebase();
+        var fs = api.fsMod;
+        var cid = pairKey(currentUser.uid, partnerUid);
+        var chatRef = fs.doc(api.db, 'directChats', cid);
+        var chatSnap = await fs.getDoc(chatRef);
+        if (!chatSnap.exists()) {
+          await fs.setDoc(chatRef, {
+            chatId: cid,
+            participants: [currentUser.uid, partnerUid],
+            lastMessage: '',
+            lastSenderUid: currentUser.uid,
+            createdAt: fs.serverTimestamp(),
+            updatedAt: fs.serverTimestamp()
+          });
         }
-      );
+        activeDmUnsub = fs.onSnapshot(
+          fs.query(fs.collection(api.db, 'directChats', cid, 'messages'), fs.orderBy('createdAt', 'desc'), fs.limit(50)),
+          function (snap) {
+            var list = [];
+            snap.forEach(function (d) { list.push(d.data()); });
+            list.reverse();
+            state.directMessages = list;
+            scheduleRenderAll(false);
+          },
+          function (err) {
+            notify('Không đọc được tin nhắn: ' + (err && err.message ? err.message : err));
+          }
+        );
+      } catch (err) {
+        notify('Không mở được khung chat: ' + (err && err.message ? err.message : err));
+      }
     }
 
     function updateUnreadBadge() {
@@ -1426,12 +1663,264 @@
       }
     }
 
+    async function refreshOnlineRealPlayers(showToastOnFail) {
+      if (!currentUser) {
+        state.onlineRealPlayers = [];
+        return [];
+      }
+      if (state.onlineScanBusy) return state.onlineRealPlayers;
+      state.onlineScanBusy = true;
+      try {
+        var api = await ensureFirebase();
+        var fs = api.fsMod;
+        var listSnap = await fs.getDocs(
+          fs.query(fs.collection(api.db, 'publicProfiles'), fs.where('isPublic', '==', true), fs.limit(35))
+        );
+        var list = [];
+        listSnap.forEach(function (d) {
+          var item = d.data();
+          if (item && item.uid && item.uid !== currentUser.uid) {
+            list.push(item);
+          }
+        });
+        list.sort(function (a, b) {
+          var ta = a.updatedAt && a.updatedAt.toMillis ? a.updatedAt.toMillis() : 0;
+          var tb = b.updatedAt && b.updatedAt.toMillis ? b.updatedAt.toMillis() : 0;
+          return tb - ta;
+        });
+        state.onlineRealPlayers = list;
+        state.lastOnlineScanAt = Date.now();
+        return list;
+      } catch (e) {
+        if (showToastOnFail) notify('Không tải được danh sách người chơi thật: ' + (e.message || e));
+        return state.onlineRealPlayers;
+      } finally {
+        state.onlineScanBusy = false;
+        scheduleRenderAll(false);
+      }
+    }
+
+    async function persistPvpMatchRecord(me, op, playerWon, aLeft, eLeft, rounds) {
+      var winnerSide = playerWon ? 'ally' : 'enemy';
+      var winUid = playerWon ? me.uid : op.uid;
+      var matchId = 'pvp_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
+      var safeRounds = Math.max(1, Math.min(100, Math.floor(Number(rounds) || 1)));
+      var safeA = Math.max(0, Math.min(5, Math.floor(Number(aLeft) || 0)));
+      var safeE = Math.max(0, Math.min(5, Math.floor(Number(eLeft) || 0)));
+      var myNick = String(me.nickname || 'Bạn').trim().slice(0, 40) || 'Bạn';
+      var opNick = String(op.nickname || 'Đối thủ').trim().slice(0, 40) || 'Đối thủ';
+      var summary = (winnerSide === 'ally' ? myNick : opNick) + ' thắng sau ' + safeRounds + ' nhịp (' + safeA + ' vs ' + safeE + ' sống sót)';
+
+      if (op.isBot || isBotUid(op.uid)) {
+        var localRec = {
+          matchId: matchId,
+          challengerUid: me.uid,
+          challengerName: myNick,
+          opponentUid: op.uid,
+          opponentName: opNick,
+          winnerUid: winUid,
+          rounds: safeRounds,
+          challengerPower: Number(me.power || 0),
+          opponentPower: Number(op.power || 0),
+          challengerSurvivors: safeA,
+          opponentSurvivors: safeE,
+          summaryText: summary.slice(0, 240),
+          createdAtMs: Date.now(),
+          isBot: true
+        };
+        state.botStore.botPvpMatches.unshift(localRec);
+        state.botStore.botPvpMatches = state.botStore.botPvpMatches.slice(0, 25);
+        saveBotStore(getActiveUid(), state.botStore);
+        scheduleRenderAll(true);
+        return;
+      }
+
+      if (!currentUser) return;
+      try {
+        var api = await ensureFirebase();
+        var fs = api.fsMod;
+        await fs.setDoc(fs.doc(api.db, 'pvpMatches', matchId), {
+          matchId: matchId,
+          challengerUid: me.uid,
+          challengerName: myNick,
+          opponentUid: op.uid,
+          opponentName: opNick,
+          participants: [me.uid, op.uid],
+          winnerUid: winUid,
+          rounds: safeRounds,
+          challengerPower: Math.max(0, Math.round(Number(me.power || 0))),
+          opponentPower: Math.max(0, Math.round(Number(op.power || 0))),
+          challengerSurvivors: safeA,
+          opponentSurvivors: safeE,
+          summaryText: summary.slice(0, 240),
+          createdAt: fs.serverTimestamp()
+        });
+      } catch (e) {}
+    }
+
+    function showNativePvpResultOverlay(me, op, playerWon, pTeamSnap, eTeamSnap, durationSec) {
+      var arenaEl = document.getElementById('srng-pvp-arena');
+      var cardEl = document.getElementById('srng-pvp-card');
+      if (!arenaEl || !cardEl) return;
+
+      function snapCard(u, isEnemy) {
+        var maxH = Math.max(1, Number(u.maxHp || u.hp || 1));
+        var curH = Math.max(0, Number(u.currentHp != null ? u.currentHp : u.hp || 0));
+        var pct = Math.max(0, Math.min(100, Math.round((curH / maxH) * 100)));
+        return '<div class="srng-unit' + (curH <= 0 ? ' dead' : '') + '">' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;gap:4px">' +
+          '<span style="font-weight:700;color:' + esc(u.color || (isEnemy ? '#fb7185' : '#38bdf8')) + ';white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(u.name || 'Hero') + '</span>' +
+          '<span style="font-size:9.5px;color:#cbd5e1">' + pct + '%</span>' +
+          '</div>' +
+          '<div class="srng-hpbar' + (isEnemy ? ' enemy' : '') + '"><i style="width:' + pct + '%"></i></div>' +
+          '</div>';
+      }
+
+      var aAlive = (pTeamSnap || []).filter(function (c) { return c && c.currentHp > 0; }).length;
+      var eAlive = (eTeamSnap || []).filter(function (c) { return c && c.currentHp > 0; }).length;
+      var canCombatLog = typeof CombatLog !== 'undefined' && CombatLog && typeof CombatLog.show === 'function' && typeof CombatLog.on === 'function' && CombatLog.on();
+
+      arenaEl.style.display = 'flex';
+      cardEl.innerHTML =
+        '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px">' +
+        '<strong style="font-size:13.5px;color:' + (playerWon ? '#10b981' : '#fb7185') + '">' + (playerWon ? '🏆 CHIẾN THẮNG GIAO HỮU!' : '💀 THẤT BẠI GIAO HỮU!') + '</strong>' +
+        '<button type="button" id="srng-pvp-exit" class="srng-btn" style="padding:4px 8px">Đóng</button>' +
+        '</div>' +
+        '<div style="display:flex;justify-content:space-between;font-size:11px;margin-top:6px;color:#cbd5e1">' +
+        '<span><b style="color:#38bdf8">' + esc(me.nickname) + '</b> (' + aAlive + '/' + (pTeamSnap ? pTeamSnap.length : 0) + ' sống)</span>' +
+        '<span><b style="color:#fb7185">' + esc(op.nickname) + '</b> (' + eAlive + '/' + (eTeamSnap ? eTeamSnap.length : 0) + ' sống)</span>' +
+        '</div>' +
+        '<div style="text-align:center;font-size:11px;color:#fbbf24;margin:4px 0">Trận đấu thật · Thời gian: ' + durationSec + 's</div>' +
+        '<div class="srng-arena-teams">' +
+        '<div>' + (pTeamSnap || []).map(function (u) { return snapCard(u, false); }).join('') + '</div>' +
+        '<div>' + (eTeamSnap || []).map(function (u) { return snapCard(u, true); }).join('') + '</div>' +
+        '</div>' +
+        '<div style="display:flex;gap:6px;margin-top:8px">' +
+        '<button type="button" id="srng-pvp-rematch" class="srng-btn pri" style="flex:1">⚔️ Đấu lại</button>' +
+        (canCombatLog ? '<button type="button" id="srng-pvp-clog" class="srng-btn sky">📜 Log</button>' : '') +
+        '<button type="button" id="srng-pvp-done" class="srng-btn" style="flex:1">Xong</button>' +
+        '</div>';
+
+      document.getElementById('srng-pvp-exit').onclick = function () { arenaEl.style.display = 'none'; };
+      document.getElementById('srng-pvp-done').onclick = function () { arenaEl.style.display = 'none'; };
+      document.getElementById('srng-pvp-rematch').onclick = function () {
+        arenaEl.style.display = 'none';
+        launchRealInGamePvpBattle(me, op);
+      };
+      var clogBtn = document.getElementById('srng-pvp-clog');
+      if (clogBtn) {
+        clogBtn.onclick = function () {
+          arenaEl.style.display = 'none';
+          try { CombatLog.show(); } catch (e) {}
+        };
+      }
+    }
+
+    function buildRealBattleEnemyTeam(teamSnapshot) {
+      return (teamSnapshot || []).slice(0, 5).map(function (u, idx) {
+        var meta = findCharMeta(u.id) || findCharMeta(u.name);
+        var cCol = String(u.color || (meta && meta.color) || '#fb7185');
+        var fallbackArt = '<div style="width:42px;height:42px;border-radius:10px;background:linear-gradient(135deg,#1e293b,#0f172a);border:2px solid ' + esc(cCol) + ';display:flex;align-items:center;justify-content:center;font-weight:900;font-size:17px;color:' + esc(cCol) + '">' + esc(String(u.name || '?').charAt(0).toUpperCase()) + '</div>';
+        var base = meta ? Object.assign({}, meta) : {};
+        base.id = String((meta && meta.id) || u.id || ('pvp_e_' + idx));
+        base.name = String(u.name || (meta && meta.name) || ('Đối thủ ' + (idx + 1)));
+        base.rarity = String(u.rarity || (meta && meta.rarity) || 'Epic');
+        base.class = String((meta && meta.class) || 'c_epic');
+        base.content = (meta && meta.content) ? meta.content : fallbackArt;
+        base.color = cCol;
+        base.atk = Math.max(10, Math.round(Number(u.atk) || (meta && meta.atk) || 120));
+        base.hp = Math.max(50, Math.round(Number(u.hp) || (meta && meta.hp) || 700));
+        base.shield = Math.max(0, Math.round(Number(u.shield) || (meta && meta.shield) || 0));
+        base.isBoss = false;
+        base.isEnemy = true;
+        return base;
+      });
+    }
+
+    function launchRealInGamePvpBattle(me, op) {
+      var startFn = getGlobalOrLexical('start3v3Battle');
+      var realTeam = getGlobalOrLexical('playerTeam');
+      if (typeof startFn !== 'function' || !Array.isArray(realTeam) || realTeam.length === 0) {
+        runRealPvpArena(me, op);
+        return;
+      }
+
+      // Close open modals so #modal-battle opens cleanly on top
+      var toHide = ['modal-friends', 'modal-guild-hall', 'modal-profile-name', 'srng-cloud-sheet'];
+      for (var m = 0; m < toHide.length; m++) {
+        var el = document.getElementById(toHide[m]);
+        if (el) el.style.display = 'none';
+      }
+      if (window.NKG && typeof window.NKG.isOpen === 'function' && window.NKG.isOpen()) {
+        try { window.NKG.close(); } catch (e) {}
+      }
+
+      var customEnemyTeam = buildRealBattleEnemyTeam(op.teamSnapshot);
+      if (customEnemyTeam.length === 0) {
+        notify('Đối thủ chưa có đội hình hợp lệ.');
+        return;
+      }
+
+      var prevHandler = (window.vsHandlePvpBattleEnd && !window.vsHandlePvpBattleEnd.__srngFriendPvp)
+        ? window.vsHandlePvpBattleEnd
+        : (window.__srngSavedPvpEndHandler || null);
+      if (prevHandler) window.__srngSavedPvpEndHandler = prevHandler;
+
+      var battleStartMs = Date.now();
+      var nkbHud = document.getElementById('nkb-hud');
+      var prevHudDisp = nkbHud ? nkbHud.style.display : '';
+
+      var pvpEndHandler = function (playerWon, pTeamSnap, eTeamSnap) {
+        window.vsPvpMode = false;
+        window.vsHandlePvpBattleEnd = prevHandler || function () {};
+        if (nkbHud) nkbHud.style.display = prevHudDisp;
+        var bm = document.getElementById('modal-battle');
+        if (bm) bm.style.display = 'none';
+
+        var aLeft = (pTeamSnap || []).filter(function (c) { return c && c.currentHp > 0; }).length;
+        var eLeft = (eTeamSnap || []).filter(function (c) { return c && c.currentHp > 0; }).length;
+        var sec = Math.max(1, Math.round((Date.now() - battleStartMs) / 1000));
+
+        persistPvpMatchRecord(me, op, playerWon, aLeft, eLeft, sec);
+        setTimeout(function () {
+          var clogOverlay = document.getElementById('clog-ov');
+          if (clogOverlay) clogOverlay.remove();
+          showNativePvpResultOverlay(me, op, playerWon, pTeamSnap, eTeamSnap, sec);
+        }, 90);
+      };
+      pvpEndHandler.__srngFriendPvp = true;
+
+      if (!op || !op.uid || op.uid === me.uid) {
+        notify('Đối thủ PvP không hợp lệ.');
+        return;
+      }
+
+      window.vsPvpMode = true;
+      window.vsHandlePvpBattleEnd = pvpEndHandler;
+      try {
+        startFn(false, customEnemyTeam);
+      } catch (err) {
+        window.vsPvpMode = false;
+        window.vsHandlePvpBattleEnd = prevHandler || function () {};
+        if (nkbHud) nkbHud.style.display = prevHudDisp;
+        runRealPvpArena(me, op);
+        return;
+      }
+
+      if (nkbHud) nkbHud.style.display = 'none';
+      var titleEl = document.getElementById('battle-title');
+      if (titleEl) {
+        titleEl.style.display = '';
+        titleEl.textContent = '⚔️ GIAO HỮU: ' + me.nickname + ' vs ' + op.nickname;
+      }
+    }
+
     async function startRealPvpBattle(opponentUid) {
       var botBattle = isBotUid(opponentUid);
       if (!botBattle && !currentUser) {
         state.inlineAuthOpen = true;
         notify('Hãy đăng nhập tài khoản để đấu PvP với người chơi thật!');
-        renderAll(true);
+        scheduleRenderAll(true);
         return;
       }
       try {
@@ -1441,7 +1930,7 @@
           if (!botOp) { notify('Không tìm thấy dữ liệu Bot đối thủ.'); return; }
           var localSnap = readGameTeamSnapshot();
           var myUid = getActiveUid();
-          var myDisplay = (state.myProfile && state.myProfile.nickname) || getUserDisplayLabel(currentUser);
+          var myDisplay = (state.myProfile && state.myProfile.nickname) || readNativePlayerName() || getUserDisplayLabel(currentUser);
           me = state.myProfile && state.myProfile.teamSnapshot && state.myProfile.teamSnapshot.length > 0
             ? Object.assign({}, state.myProfile, {
                 teamSnapshot: localSnap.teamSnapshot.length > 0 ? localSnap.teamSnapshot : state.myProfile.teamSnapshot,
@@ -1459,7 +1948,7 @@
             return;
           }
           if (currentUser) syncPublicProfileAndTeam(null).catch(function () {});
-          runRealPvpArena(me, botOp);
+          launchRealInGamePvpBattle(me, botOp);
           return;
         }
 
@@ -1480,7 +1969,7 @@
           notify(op.nickname + ' chưa đồng bộ đội hình ra trận.');
           return;
         }
-        runRealPvpArena(me, op);
+        launchRealInGamePvpBattle(me, op);
       } catch (e) {
         notify('Lỗi mở PvP: ' + (e && e.message ? e.message : e));
       }
@@ -1515,7 +2004,7 @@
 
       var ally = cloneRoster(me.teamSnapshot, 'A');
       var enemy = cloneRoster(op.teamSnapshot, 'E');
-      var logs = ['⚔️ Bắt đầu giao hữu thật: ' + me.nickname + ' vs ' + op.nickname + '!'];
+      var logs = ['⚔️ Bắt đầu giao hữu: ' + me.nickname + ' vs ' + op.nickname + '!'];
       var round = 1;
       var finished = false;
       var winnerSide = null;
@@ -1566,7 +2055,7 @@
 
         cardEl.innerHTML =
           '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px">' +
-          '<strong style="font-size:13px;color:#fbbf24">⚔️ GIAO HỮU PVP ĐỘI HÌNH THẬT</strong>' +
+          '<strong style="font-size:13px;color:#fbbf24">⚔️ GIAO HỮU PVP</strong>' +
           '<div style="display:flex;gap:5px">' +
           '<button type="button" id="srng-pvp-spd" class="srng-btn sky" style="padding:4px 8px">' + (speedMs < 400 ? '2x' : '1x') + '</button>' +
           '<button type="button" id="srng-pvp-exit" class="srng-btn" style="padding:4px 8px">Đóng</button>' +
@@ -1606,62 +2095,6 @@
         }
       }
 
-      async function saveMatchRecord() {
-        if (resultSaved) return;
-        resultSaved = true;
-        var aLeft = living(ally).length;
-        var eLeft = living(enemy).length;
-        var winUid = winnerSide === 'ally' ? me.uid : op.uid;
-        var matchId = 'pvp_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
-        var summary = (winnerSide === 'ally' ? me.nickname : op.nickname) + ' thắng sau ' + round + ' hiệp (' + aLeft + ' vs ' + eLeft + ' sống sót)';
-
-        if (op.isBot || isBotUid(op.uid)) {
-          var localRec = {
-            matchId: matchId,
-            challengerUid: me.uid,
-            challengerName: String(me.nickname || 'Bạn').slice(0, 40),
-            opponentUid: op.uid,
-            opponentName: String(op.nickname || 'Bot').slice(0, 40),
-            winnerUid: winUid,
-            rounds: Math.max(1, Math.min(100, round)),
-            challengerPower: Number(me.power || 0),
-            opponentPower: Number(op.power || 0),
-            challengerSurvivors: aLeft,
-            opponentSurvivors: eLeft,
-            summaryText: summary.slice(0, 240),
-            createdAtMs: Date.now(),
-            isBot: true
-          };
-          state.botStore.botPvpMatches.unshift(localRec);
-          state.botStore.botPvpMatches = state.botStore.botPvpMatches.slice(0, 25);
-          saveBotStore(getActiveUid(), state.botStore);
-          renderAll(true);
-          return;
-        }
-
-        if (!currentUser) return;
-        try {
-          var api = await ensureFirebase();
-          var fs = api.fsMod;
-          await fs.setDoc(fs.doc(api.db, 'pvpMatches', matchId), {
-            matchId: matchId,
-            challengerUid: me.uid,
-            challengerName: me.nickname.slice(0, 40),
-            opponentUid: op.uid,
-            opponentName: op.nickname.slice(0, 40),
-            participants: [me.uid, op.uid],
-            winnerUid: winUid,
-            rounds: Math.max(1, Math.min(100, round)),
-            challengerPower: Number(me.power || 0),
-            opponentPower: Number(op.power || 0),
-            challengerSurvivors: aLeft,
-            opponentSurvivors: eLeft,
-            summaryText: summary.slice(0, 240),
-            createdAt: fs.serverTimestamp()
-          });
-        } catch (e) {}
-      }
-
       function stepTurn() {
         if (finished) return;
         for (var c = 0; c < ally.length; c++) { ally[c].acting = false; ally[c].hitFlash = false; }
@@ -1680,7 +2113,10 @@
           }
           logs.push((winnerSide === 'ally' ? '🏆 ' + me.nickname : '🏆 ' + op.nickname) + ' thắng sau ' + round + ' hiệp!');
           renderArena();
-          saveMatchRecord();
+          if (!resultSaved) {
+            resultSaved = true;
+            persistPvpMatchRecord(me, op, winnerSide === 'ally', aLive.length, eLive.length, round);
+          }
           return;
         }
 
@@ -1865,32 +2301,58 @@
     // -----------------------------------------------------------------------
     function renderProfileSection(el) {
       if (!currentUser) {
-        el.innerHTML = buildAuthCardHtml();
+        if (!state.inlineAuthOpen && hasNativeServerModals()) {
+          el.innerHTML =
+            '<div class="srng-box" style="display:flex;justify-content:space-between;align-items:center;gap:8px">' +
+            '<div><b style="color:#38bdf8">🌐 Tài khoản Online & Cloud Save</b><div style="font-size:10.5px;color:#94a3b8">Đăng nhập để lưu tiến độ lên Cloud, đặt tên công khai & kết bạn thật.</div></div>' +
+            '<button type="button" data-ref="open-prof-auth" class="srng-btn pri" style="white-space:nowrap">🔐 Đăng nhập</button>' +
+            '</div>';
+          q(el, 'open-prof-auth').onclick = function () {
+            state.inlineAuthOpen = true;
+            renderProfileMount(true);
+          };
+          return;
+        }
+        el.innerHTML =
+          (hasNativeServerModals()
+            ? '<div style="display:flex;justify-content:flex-end;margin-bottom:4px"><button type="button" data-ref="close-prof-auth" class="srng-btn" style="padding:3px 8px;font-size:10.5px">Thu gọn</button></div>'
+            : '') +
+          buildAuthCardHtml();
+        var closeAuth = q(el, 'close-prof-auth');
+        if (closeAuth) {
+          closeAuth.onclick = function () {
+            state.inlineAuthOpen = false;
+            renderProfileMount(true);
+          };
+        }
         bindAuthCardEvents(el);
         return;
       }
 
       var myNick = (state.myProfile && state.myProfile.nickname) || '';
-      var team = (state.myProfile && state.myProfile.teamSnapshot) || [];
+      var liveSnap = readGameTeamSnapshot();
+      var team = (liveSnap.teamSnapshot && liveSnap.teamSnapshot.length > 0)
+        ? liveSnap.teamSnapshot
+        : ((state.myProfile && state.myProfile.teamSnapshot) || []);
       var isPwAcc = isPasswordUser(currentUser);
       el.innerHTML =
         '<div class="srng-box">' +
-        '<div style="font-weight:700;margin-bottom:6px;color:#38bdf8">📝 Tên công khai (để bạn bè tìm kiếm)</div>' +
+        '<div style="font-weight:700;margin-bottom:6px;color:#38bdf8">📝 Tên công khai (để bạn bè & hội quán tìm thấy bạn)</div>' +
         '<div style="display:flex;gap:6px">' +
         '<input data-ref="nick-inp" class="srng-inp" maxlength="32" value="' + esc(myNick) + '" placeholder="Nhập tên nhân vật (2-32 ký tự)">' +
         '<button type="button" data-ref="nick-save" class="srng-btn pri" style="white-space:nowrap">Lưu tên</button>' +
         '</div>' +
-        '<div style="color:#94a3b8;font-size:10.5px;margin-top:5px">Người chơi khác tìm đúng tên này trong Server để kết bạn, mời hội & đấu giao hữu thật.</div>' +
+        '<div style="color:#94a3b8;font-size:10.5px;margin-top:5px">Lưu xong sẽ đồng bộ luôn với tên hồ sơ trong game & Server Online.</div>' +
         '</div>' +
         '<div class="srng-box">' +
         '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">' +
-        '<span style="font-weight:700;color:#fbbf24">⚔️ Đội hình PvP đang đồng bộ (' + team.length + '/5)</span>' +
-        '<button type="button" data-ref="sync-team" class="srng-btn sky">Cập nhật đội hình</button>' +
+        '<span style="font-weight:700;color:#fbbf24">⚔️ Đội hình PvP (' + team.length + '/5 · ' + Number(liveSnap.power || (state.myProfile && state.myProfile.power) || 0).toLocaleString('vi-VN') + ')</span>' +
+        '<button type="button" data-ref="sync-team" class="srng-btn sky">Đồng bộ lên Server</button>' +
         '</div>' +
         (team.length === 0
-          ? '<div style="color:#f59e0b;font-size:11px">Chưa thấy tướng nào trong Đội Hình. Hãy vào mục Đội Hình trong game xếp tướng rồi bấm "Cập nhật đội hình".</div>'
+          ? '<div style="color:#f59e0b;font-size:11px">Chưa có tướng trong Đội Hình. Hãy vào Đội Hình xếp tướng rồi bấm "Đồng bộ lên Server".</div>'
           : team.map(function (u) {
-              return '<div class="srng-row"><span><b style="color:' + esc(u.color) + '">' + esc(u.name) + '</b> <small style="color:#94a3b8">(' + esc(u.rarity) + (u.stars ? ' ★' + u.stars : '') + ')</small></span><span style="color:#cbd5e1;font-size:10.5px">ATK ' + u.atk + ' · HP ' + u.hp + '</span></div>';
+              return '<div class="srng-row"><span><b style="color:' + esc(u.color) + '">' + esc(u.name) + '</b> <small style="color:#94a3b8">(' + esc(u.rarity) + (u.stars ? ' ★' + u.stars : '') + ')</small></span><span style="color:#cbd5e1;font-size:10.5px">ATK ' + Number(u.atk).toLocaleString('vi-VN') + ' · HP ' + Number(u.hp).toLocaleString('vi-VN') + '</span></div>';
             }).join('')) +
         '</div>' +
         '<div class="srng-box">' +
@@ -1914,6 +2376,11 @@
         if (val.length < 2) { notify('Tên phải dài từ 2 đến 32 ký tự.'); return; }
         try {
           await syncPublicProfileAndTeam(val);
+          try {
+            localStorage.setItem('vsPlayerName', val.slice(0, 18));
+            var vxName = document.getElementById('vx-name');
+            if (vxName) vxName.value = val.slice(0, 18);
+          } catch (e) {}
           notify('Đã lưu tên "' + val + '" và đồng bộ đội hình!');
         } catch (e) { notify(e.message || 'Không lưu được tên.'); }
       };
@@ -1942,11 +2409,12 @@
           var saveRef = fs.doc(api.db, 'users', currentUser.uid, 'saves', 'auto_main');
           var saveSnap = await fs.getDoc(saveRef);
           var snapInfo = readGameTeamSnapshot();
+          var goldLex = getGlobalOrLexical('gold');
           var fields = {
             label: 'Auto Cloud Save',
             schemaVersion: 1,
             playerLevel: snapInfo.playerLevel,
-            gold: Math.min(1000000000000, Math.max(0, Number(map.gold || 0) || 0)),
+            gold: Math.min(1000000000000, Math.max(0, Number(goldLex != null ? goldLex : (map.gold || 0)) || 0)),
             rolls: Math.min(1000000000, Math.max(0, Number(map.rolls || 0) || 0)),
             charCount: snapInfo.teamSnapshot.length,
             byteSize: bytes,
@@ -2041,10 +2509,11 @@
       }
 
       var displayResults = state.searchResults;
-      var showingDefaultBots = false;
+      var showingDefaultMixed = false;
       if (!displayResults || displayResults.length === 0) {
-        showingDefaultBots = true;
-        displayResults = getServerBotsMeta().slice(0, 6).map(buildBotProfile).filter(Boolean);
+        showingDefaultMixed = true;
+        var botsDefault = getServerBotsMeta().slice(0, 6).map(buildBotProfile).filter(Boolean);
+        displayResults = (state.onlineRealPlayers || []).slice(0, 8).concat(botsDefault);
       }
 
       var incHtml = state.pendingIncoming.length === 0 ? '' :
@@ -2057,12 +2526,22 @@
             '</div></div>';
         }).join('') + '</div>';
 
+      var gInvHtml = state.guildInvites.length === 0 ? '' :
+        '<div class="srng-box"><div style="font-weight:700;color:#c084fc;margin-bottom:4px">🏛️ Lời mời vào Hội Quán (' + state.guildInvites.length + ')</div>' +
+        state.guildInvites.map(function (iv) {
+          return '<div class="srng-row"><span><b>' + esc(iv.guildName) + '</b> (từ ' + esc(iv.fromName) + ')</span>' +
+            '<button type="button" class="srng-btn pri" data-act="go-guild-inv">Xem & Vào</button></div>';
+        }).join('') + '</div>';
+
       var friendsHtml =
         '<div class="srng-box"><div style="font-weight:700;color:#10b981;margin-bottom:4px">👥 Bạn bè trên Server (' + allFriends.length + ')</div>' +
         (allFriends.length === 0
           ? '<div style="color:#94a3b8;font-size:11px">Chưa có bạn bè. Hãy tìm người chơi thật hoặc Bot bên trên để kết bạn!</div>'
           : allFriends.map(function (fr) {
-              var inviteBtn = state.guild ? '<button type="button" class="srng-btn warn" data-act="inv-guild" data-uid="' + esc(fr.uid) + '" data-name="' + esc(fr.name) + '">Mời hội</button>' : '';
+              var alreadyInMyGuild = !fr.isBot && state.guildMembers.some(function (m) { return m.uid === fr.uid; });
+              var inviteBtn = state.guild && !alreadyInMyGuild
+                ? '<button type="button" class="srng-btn warn" data-act="inv-guild" data-uid="' + esc(fr.uid) + '" data-name="' + esc(fr.name) + '">Mời hội</button>'
+                : '';
               var badge = fr.isBot ? '<span class="srng-tag bot">🤖 Bot</span>' : '<span class="srng-tag real">🌐 Thật</span>';
               var subPower = fr.isBot && fr.power ? '<div style="font-size:10px;color:#94a3b8">Lv ' + fr.playerLevel + ' · ⚔️ ' + Number(fr.power).toLocaleString('vi-VN') + '</div>' : '';
               return '<div class="srng-row"><div><span style="font-weight:700">' + esc(fr.name) + '</span>' + badge + subPower + '</div>' +
@@ -2080,23 +2559,33 @@
         '<input data-ref="search-inp" class="srng-inp" value="' + esc(state.searchQuery) + '" placeholder="Nhập tên người chơi hoặc tên Bot...">' +
         '<button type="button" data-ref="search-btn" class="srng-btn sky" style="white-space:nowrap">Tìm</button>' +
         '</div>' +
-        (showingDefaultBots ? '<div style="color:#94a3b8;font-size:10.5px;margin-bottom:4px">💡 Đề xuất Bot Server (bấm <b>Tìm</b> để quét cả người chơi thật đang online):</div>' : '') +
+        (showingDefaultMixed
+          ? '<div style="color:#94a3b8;font-size:10.5px;margin-bottom:4px">' +
+            (currentUser
+              ? '🌐 Đang hiện người chơi thật & Bot trên Server (' + state.onlineRealPlayers.length + ' người thật đang mở):'
+              : '🤖 Đang hiện Bot Server (đăng nhập để thấy & kết bạn Người chơi thật):') +
+            '</div>'
+          : '') +
         displayResults.map(function (p) {
           var isFriend = !!friendUids[p.uid];
           var isBot = Boolean(p.isBot || isBotUid(p.uid));
           var badge = isBot ? '<span class="srng-tag bot">🤖 Bot</span>' : '<span class="srng-tag real">🌐 Thật</span>';
+          var inGuildInv = !isBot && state.guild && !state.guildMembers.some(function (m) { return m.uid === p.uid; });
           return '<div class="srng-row">' +
-            '<div><b>' + esc(p.nickname) + '</b>' + badge + ' <div style="color:#94a3b8;font-size:10px">Lv ' + p.playerLevel + ' · ⚔️ ' + Number(p.power || 0).toLocaleString('vi-VN') + '</div></div>' +
-            '<div style="display:flex;gap:4px">' +
+            '<div><b>' + esc(p.nickname) + '</b>' + badge + ' <div style="color:#94a3b8;font-size:10px">Lv ' + p.playerLevel + ' · ⚔️ ' + Number(p.power || 0).toLocaleString('vi-VN') + (p.guildName ? ' · [' + esc(p.guildName) + ']' : '') + '</div></div>' +
+            '<div style="display:flex;gap:4px;flex-wrap:wrap">' +
             (!isFriend
               ? '<button type="button" class="srng-btn pri" data-act="' + (isBot ? 'add-bot-fr' : 'add-fr') + '" data-uid="' + esc(p.uid) + '" data-name="' + esc(p.nickname) + '">Kết bạn</button>'
               : '<span style="color:#10b981;font-size:10.5px;padding:4px">Đã KB</span>') +
+            (inGuildInv
+              ? '<button type="button" class="srng-btn warn" data-act="inv-guild" data-uid="' + esc(p.uid) + '" data-name="' + esc(p.nickname) + '">Mời hội</button>'
+              : '') +
             '<button type="button" class="srng-btn sky" data-act="pvp" data-uid="' + esc(p.uid) + '">⚔️ Đấu</button>' +
             '</div></div>';
         }).join('') +
         '</div>';
 
-      el.innerHTML = searchHtml + incHtml + friendsHtml;
+      el.innerHTML = gInvHtml + incHtml + searchHtml + friendsHtml;
 
       var sInp = q(el, 'search-inp');
       if (sInp) {
@@ -2111,7 +2600,6 @@
         var results = [];
         var seen = {};
 
-        // Always match Server Bots first
         var allBots = getServerBotsMeta();
         for (var b = 0; b < allBots.length; b++) {
           var bm = allBots[b];
@@ -2135,14 +2623,18 @@
               }
             }
             var listSnap = await fs.getDocs(fs.query(fs.collection(api.db, 'publicProfiles'), fs.where('isPublic', '==', true), fs.limit(50)));
+            var allReal = [];
             listSnap.forEach(function (d) {
               var item = d.data();
-              if (item.uid === currentUser.uid || seen[item.uid]) return;
-              if (!qLower || String(item.nicknameLower || '').indexOf(qLower) !== -1) {
+              if (item.uid === currentUser.uid) return;
+              allReal.push(item);
+              if (!seen[item.uid] && (!qLower || String(item.nicknameLower || item.nickname || '').toLowerCase().indexOf(qLower) !== -1)) {
                 realResults.push(item);
                 seen[item.uid] = true;
               }
             });
+            state.onlineRealPlayers = allReal;
+            state.lastOnlineScanAt = Date.now();
             results = realResults.concat(results);
           } catch (e) { notify('Lỗi tìm người chơi thật: ' + (e.message || e)); }
         } else {
@@ -2158,7 +2650,14 @@
         if (!btn) return;
         var act = btn.getAttribute('data-act');
         try {
-          if (act === 'add-bot-fr') {
+          if (act === 'go-guild-inv') {
+            var fm = document.getElementById('modal-friends');
+            if (fm) fm.style.display = 'none';
+            state.guildTab = 'guild';
+            if (typeof window.vsOpenGuildHall === 'function') window.vsOpenGuildHall('guild');
+            else openModalById('modal-guild-hall');
+            return;
+          } else if (act === 'add-bot-fr') {
             var bUid = btn.getAttribute('data-uid');
             var bName = btn.getAttribute('data-name') || 'Bot';
             if (state.botStore.botFriends.indexOf(bUid) === -1) {
@@ -2233,7 +2732,7 @@
     }
 
     // -----------------------------------------------------------------------
-    // GUILD + HYBRID BOTS
+    // GUILD + HYBRID BOTS + REAL PLAYER INVITE BROWSER
     // -----------------------------------------------------------------------
     async function sendGuildInvite(toUid, toName) {
       if (!currentUser || !state.guild) { notify('Bạn cần đăng nhập & ở trong Hội Quán mới mời được.'); return; }
@@ -2261,6 +2760,12 @@
         return;
       }
 
+      if (toUid === currentUser.uid) { notify('Bạn đang ở trong hội rồi.'); return; }
+      if (state.guildMembers.some(function (m) { return m.uid === toUid; })) {
+        notify(toName + ' đã là thành viên của hội rồi.');
+        return;
+      }
+
       try {
         var api = await ensureFirebase();
         var fs = api.fsMod;
@@ -2268,21 +2773,32 @@
         var invRef = fs.doc(api.db, 'guildInvites', invId);
         var oldInv = await fs.getDoc(invRef);
         if (oldInv.exists()) {
-          await fs.deleteDoc(invRef);
+          var od = oldInv.data();
+          if (od && od.status === 'pending') {
+            notify('Đã gửi lời mời tới ' + toName + ' trước đó rồi (đang chờ nhận).');
+            return;
+          }
+          if (od && (od.fromUid === currentUser.uid || od.toUid === currentUser.uid)) {
+            await fs.deleteDoc(invRef);
+          }
         }
+        var safeGName = (String(state.guild.name || '').trim() || 'Guild').slice(0, 40);
+        if (safeGName.length < 2) safeGName = 'Guild';
+        var safeFromName = (String((state.myProfile && state.myProfile.nickname) || '').trim() || 'Leader').slice(0, 40);
+        var safeToName = (String(toName || '').trim() || 'Player').slice(0, 40);
         await fs.setDoc(invRef, {
           inviteId: invId,
           guildId: state.guild.guildId,
-          guildName: state.guild.name.slice(0, 40),
+          guildName: safeGName,
           fromUid: currentUser.uid,
-          fromName: ((state.myProfile && state.myProfile.nickname) || 'Leader').slice(0, 40),
+          fromName: safeFromName,
           toUid: toUid,
-          toName: toName.slice(0, 40),
+          toName: safeToName,
           status: 'pending',
           createdAt: fs.serverTimestamp(),
           updatedAt: fs.serverTimestamp()
         });
-        notify('Đã gửi lời mời vào hội "' + state.guild.name + '" tới ' + toName + '!');
+        notify('Đã gửi lời mời vào hội "' + safeGName + '" tới ' + safeToName + '!');
       } catch (e) { notify('Không thể mời vào hội: ' + (e.message || e)); }
     }
 
@@ -2319,7 +2835,7 @@
           }).join('') + '</div>';
 
         el.innerHTML = invHtml +
-          '<div class="srng-box"><div style="font-weight:700;color:#38bdf8;margin-bottom:6px">🏛️ Tạo Hội Quán Mới (Hỗ trợ cả Người Thật & Bot)</div>' +
+          '<div class="srng-box"><div style="font-weight:700;color:#38bdf8;margin-bottom:6px">🏛️ Tạo Hội Quán Mới (Mời được cả Người Thật & Bot)</div>' +
           '<div style="display:flex;flex-direction:column;gap:6px">' +
           '<input data-ref="g-name" class="srng-inp" maxlength="40" value="' + esc(state.guildNameInput) + '" placeholder="Tên Hội Quán (2-40 ký tự)">' +
           '<input data-ref="g-tag" class="srng-inp" maxlength="6" value="' + esc(state.guildTagInput) + '" placeholder="Tag viết tắt (vd: SRNG)">' +
@@ -2351,8 +2867,8 @@
               var gid = 'g_' + Date.now() + '_' + currentUser.uid.slice(0, 6);
               var me = state.myProfile || readGameTeamSnapshot();
               var nick = ((me && me.nickname) || getUserDisplayLabel(currentUser) || 'Leader').slice(0, 40);
-              var myPow = Math.max(0, Math.min(1000000000000, Number((me && me.power) || 0) || 0));
-              var myLv = Math.max(1, Math.min(1000000, Number((me && me.playerLevel) || 1) || 1));
+              var myPow = Math.max(0, Math.min(1000000000000, Math.round(Number((me && me.power) || 0) || 0)));
+              var myLv = Math.max(1, Math.min(1000000, Math.floor(Number((me && me.playerLevel) || 1) || 1)));
 
               await fs.setDoc(fs.doc(api.db, 'guilds', gid), {
                 guildId: gid,
@@ -2392,6 +2908,30 @@
         var g = state.guild;
         var isLeader = g.leaderUid === currentUser.uid;
         var guildBots = getGuildBotProfiles(g.guildId);
+        var memberUidMap = {};
+        for (var gm = 0; gm < state.guildMembers.length; gm++) {
+          memberUidMap[state.guildMembers[gm].uid] = true;
+        }
+
+        // Build list of inviteable real friends + online real players (excluding self & current guild members)
+        var inviteCandidates = [];
+        var seenCand = {};
+        seenCand[currentUser.uid] = true;
+        for (var rf = 0; rf < state.friends.length; rf++) {
+          var fr = state.friends[rf];
+          var fUid = fr.fromUid === currentUser.uid ? fr.toUid : fr.fromUid;
+          var fName = fr.fromUid === currentUser.uid ? fr.toName : fr.fromName;
+          if (!fUid || seenCand[fUid] || memberUidMap[fUid]) continue;
+          seenCand[fUid] = true;
+          inviteCandidates.push({ uid: fUid, nickname: fName, isFriend: true, playerLevel: null, power: null, guildName: '' });
+        }
+        for (var rp = 0; rp < state.onlineRealPlayers.length; rp++) {
+          var p = state.onlineRealPlayers[rp];
+          if (!p || !p.uid || seenCand[p.uid] || memberUidMap[p.uid]) continue;
+          seenCand[p.uid] = true;
+          inviteCandidates.push({ uid: p.uid, nickname: p.nickname, isFriend: false, playerLevel: p.playerLevel, power: p.power, guildName: p.guildName || '' });
+        }
+
         var combinedMembers = state.guildMembers.map(function (m) {
           return Object.assign({}, m, { isBot: false });
         }).concat(guildBots.map(function (bp) {
@@ -2412,8 +2952,27 @@
           '<div><span style="color:#fbbf24;font-weight:700">[' + esc(g.tag) + '] ' + esc(g.name) + '</span><div style="font-size:10.5px;color:#94a3b8">Thành viên: ' + state.guildMembers.length + ' Thật + ' + guildBots.length + ' Bot · Hội trưởng: ' + esc(g.leaderName) + '</div></div>' +
           '<button type="button" data-ref="g-leave" class="srng-btn danger">' + (isLeader && state.guildMembers.length <= 1 ? 'Giải tán' : 'Rời hội') + '</button>' +
           '</div></div>' +
-          '<div class="srng-box"><div style="font-weight:700;color:#38bdf8;margin-bottom:5px">📨 Mời người chơi thật & Tuyển Bot hỗ trợ</div>' +
-          '<div style="display:flex;gap:6px;margin-bottom:6px"><input data-ref="inv-nick" class="srng-inp" value="' + esc(state.guildInvNickInput) + '" placeholder="Nhập đúng Nickname bạn bè thật..."><button type="button" data-ref="inv-send" class="srng-btn pri" style="white-space:nowrap">Mời</button></div>' +
+          '<div class="srng-box">' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">' +
+          '<span style="font-weight:700;color:#38bdf8">📨 Mời Người Chơi Thật Vào Hội</span>' +
+          '<button type="button" data-ref="g-scan-real" class="srng-btn sky" style="padding:4px 8px;font-size:10.5px">' + (state.onlineScanBusy ? 'Đang quét...' : '🔄 Quét người thật') + '</button>' +
+          '</div>' +
+          '<div style="display:flex;gap:6px;margin-bottom:6px"><input data-ref="inv-nick" class="srng-inp" value="' + esc(state.guildInvNickInput) + '" placeholder="Tìm theo tên người chơi thật..."><button type="button" data-ref="inv-send" class="srng-btn pri" style="white-space:nowrap">Mời</button></div>' +
+          (inviteCandidates.length === 0
+            ? '<div style="color:#94a3b8;font-size:10.5px;margin-bottom:6px">Chưa thấy người chơi thật khác ngoài hội. Bấm <b>🔄 Quét người thật</b> hoặc nhập tên để mời.</div>'
+            : '<div style="max-height:155px;overflow-y:auto;border:1px solid #1b2435;border-radius:8px;padding:0 6px;margin-bottom:6px">' +
+              inviteCandidates.slice(0, 15).map(function (c) {
+                var metaStr = c.playerLevel != null
+                  ? ('Lv ' + c.playerLevel + ' · ⚔️ ' + Number(c.power || 0).toLocaleString('vi-VN') + (c.guildName ? ' · [' + esc(c.guildName) + ']' : ''))
+                  : (c.isFriend ? 'Bạn bè thật' : '');
+                return '<div class="srng-row">' +
+                  '<div><b>' + esc(c.nickname) + '</b> <span class="srng-tag real">' + (c.isFriend ? '❤️ Bạn thật' : '🌐 Thật') + '</span>' +
+                  (metaStr ? '<div style="font-size:10px;color:#94a3b8">' + metaStr + '</div>' : '') +
+                  '</div>' +
+                  '<button type="button" class="srng-btn pri" data-gact="inv-real" data-uid="' + esc(c.uid) + '" data-name="' + esc(c.nickname) + '" style="white-space:nowrap">📨 Mời hội</button>' +
+                  '</div>';
+              }).join('') +
+              '</div>') +
           '<button type="button" data-ref="g-add-bot" class="srng-btn sky" style="width:100%">🤖 Tuyển thêm 1 Bot Server vào Hội</button>' +
           '</div>' +
           '<div class="srng-box"><div style="font-weight:700;color:#10b981;margin-bottom:4px">👥 Thành viên Hội (' + combinedMembers.length + ')</div>' +
@@ -2428,6 +2987,13 @@
 
         var invNickInp = q(el, 'inv-nick');
         if (invNickInp) invNickInp.oninput = function () { state.guildInvNickInput = invNickInp.value; };
+
+        var scanBtn = q(el, 'g-scan-real');
+        if (scanBtn) {
+          scanBtn.onclick = function () {
+            refreshOnlineRealPlayers(true).then(function () { renderAll(true); });
+          };
+        }
 
         q(el, 'g-add-bot').onclick = function () {
           var existingIds = state.botStore.guildBotsByGuildId[g.guildId] || [];
@@ -2446,16 +3012,37 @@
         q(el, 'inv-send').onclick = async function () {
           var rawNick = (invNickInp ? invNickInp.value : state.guildInvNickInput || '').trim();
           var slug = slugifyNickname(rawNick);
-          if (slug.length < 2) { notify('Hãy nhập Nickname hợp lệ.'); return; }
+          if (rawNick.length < 2) { notify('Hãy nhập Nickname hợp lệ (tối thiểu 2 ký tự).'); return; }
           try {
             var api = await ensureFirebase();
             var fs = api.fsMod;
-            var nSnap = await fs.getDoc(fs.doc(api.db, 'nicknames', slug));
-            if (!nSnap.exists()) { notify('Không tìm thấy người chơi tên "' + rawNick + '".'); return; }
-            var d = nSnap.data();
-            if (d.ownerUid === currentUser.uid) { notify('Bạn đã ở trong hội rồi.'); return; }
+            var targetUid = '';
+            var targetName = rawNick;
+            if (slug.length >= 2) {
+              var nSnap = await fs.getDoc(fs.doc(api.db, 'nicknames', slug));
+              if (nSnap.exists()) {
+                targetUid = nSnap.data().ownerUid;
+                targetName = nSnap.data().nickname;
+              }
+            }
+            if (!targetUid) {
+              var qLow = rawNick.toLowerCase();
+              var pSnap = await fs.getDocs(fs.query(fs.collection(api.db, 'publicProfiles'), fs.where('isPublic', '==', true), fs.limit(50)));
+              pSnap.forEach(function (docSnap) {
+                var item = docSnap.data();
+                if (!targetUid && item && item.uid !== currentUser.uid) {
+                  var low = String(item.nicknameLower || item.nickname || '').toLowerCase();
+                  if (low === qLow || low.indexOf(qLow) !== -1) {
+                    targetUid = item.uid;
+                    targetName = item.nickname;
+                  }
+                }
+              });
+            }
+            if (!targetUid) { notify('Không tìm thấy người chơi thật tên "' + rawNick + '".'); return; }
+            if (targetUid === currentUser.uid) { notify('Bạn đã ở trong hội rồi.'); return; }
             state.guildInvNickInput = '';
-            await sendGuildInvite(d.ownerUid, d.nickname);
+            await sendGuildInvite(targetUid, targetName);
           } catch (e) { notify('Lỗi mời hội: ' + (e.message || e)); }
         };
 
@@ -2469,7 +3056,7 @@
               await fs.deleteDoc(fs.doc(api.db, 'guilds', gid));
             } else {
               await fs.updateDoc(fs.doc(api.db, 'guilds', gid), {
-                memberCount: Math.max(1, (g.memberCount || 1) - 1),
+                memberCount: Math.max(1, Math.floor((Number(g.memberCount) || 1) - 1)),
                 updatedAt: fs.serverTimestamp()
               });
               await fs.deleteDoc(fs.doc(api.db, 'guilds', gid, 'members', currentUser.uid));
@@ -2490,6 +3077,10 @@
         var gact = btn.getAttribute('data-gact');
         if (gact === 'gpvp') {
           startRealPvpBattle(btn.getAttribute('data-uid'));
+          return;
+        }
+        if (gact === 'inv-real') {
+          sendGuildInvite(btn.getAttribute('data-uid'), btn.getAttribute('data-name') || 'Player');
           return;
         }
         if (gact === 'kick-bot' && state.guild) {
@@ -2514,7 +3105,7 @@
             var gname = btn.getAttribute('data-gname');
             var invId = btn.getAttribute('data-id');
             var me = state.myProfile || readGameTeamSnapshot();
-            var nick = (me.nickname || 'Player').slice(0, 40);
+            var nick = String(me.nickname || 'Player').slice(0, 40);
             var gSnap = await fs.getDoc(fs.doc(api.db, 'guilds', gid));
             if (!gSnap.exists()) { notify('Hội Quán này không còn tồn tại.'); return; }
             var gData = gSnap.data();
@@ -2524,14 +3115,14 @@
               guildId: gid,
               nickname: nick,
               role: 'member',
-              playerLevel: Number(me.playerLevel || 1),
-              power: Number(me.power || 0),
+              playerLevel: Math.max(1, Math.floor(Number(me.playerLevel || 1))),
+              power: Math.max(0, Math.round(Number(me.power || 0))),
               joinedAt: fs.serverTimestamp(),
               updatedAt: fs.serverTimestamp()
             });
             await fs.updateDoc(fs.doc(api.db, 'guilds', gid), {
-              memberCount: Math.min(50, (gData.memberCount || 1) + 1),
-              totalPower: Number(gData.totalPower || 0) + Number(me.power || 0),
+              memberCount: Math.floor(Math.min(50, (Number(gData.memberCount) || 1) + 1)),
+              totalPower: Math.round(Number(gData.totalPower || 0) + Number(me.power || 0)),
               updatedAt: fs.serverTimestamp()
             });
             await fs.updateDoc(fs.doc(api.db, 'guildInvites', invId), {
@@ -2541,7 +3132,7 @@
             });
             await fs.updateDoc(fs.doc(api.db, 'publicProfiles', currentUser.uid), {
               guildId: gid,
-              guildName: gname.slice(0, 48),
+              guildName: String(gname || '').slice(0, 48),
               updatedAt: fs.serverTimestamp()
             });
             notify('Đã gia nhập Hội Quán ' + gname + '!');
@@ -2821,14 +3412,22 @@
       if (!mount || (!force && !isModalVisible(modal))) return;
       if (!force && mountIsTyping(mount)) return;
 
+      var mc = modal ? modal.querySelector('.modal-content') : null;
+      var savedScroll = mc ? mc.scrollTop : 0;
+
+      var isLegacy = state.friendsTab === 'legacy';
+      toggleLegacyNode(document.getElementById('vx-fr-tabs'), isLegacy);
+      toggleLegacyNode(document.getElementById('vx-fr-body'), isLegacy);
+
       mount.innerHTML =
         buildAuthBarHtml(true) +
-        '<div class="srng-tabs t3" style="flex-shrink:0">' +
-        '<button type="button" data-ftab="friends" class="' + (state.friendsTab === 'friends' ? 'on' : '') + '">👥 Bạn bè & Tìm</button>' +
+        '<div class="srng-tabs t4" style="flex-shrink:0">' +
+        '<button type="button" data-ftab="friends" class="' + (state.friendsTab === 'friends' ? 'on' : '') + '">👥 Bạn bè</button>' +
         '<button type="button" data-ftab="chat" class="' + (state.friendsTab === 'chat' ? 'on' : '') + '">💬 Nhắn tin</button>' +
-        '<button type="button" data-ftab="pvp" class="' + (state.friendsTab === 'pvp' ? 'on' : '') + '">⚔️ Đấu PvP</button>' +
+        '<button type="button" data-ftab="pvp" class="' + (state.friendsTab === 'pvp' ? 'on' : '') + '">⚔️ Giao hữu</button>' +
+        '<button type="button" data-ftab="legacy" class="' + (state.friendsTab === 'legacy' ? 'on' : '') + '">📰 BXH & Quà</button>' +
         '</div>' +
-        '<div class="srng-mount-scroll" data-ref="scroll-body"></div>';
+        (isLegacy ? '' : '<div class="srng-mount-scroll" data-ref="scroll-body"></div>');
 
       bindAuthBarEvents(mount);
 
@@ -2840,16 +3439,21 @@
         };
       }
 
-      var bodyEl = q(mount, 'scroll-body');
-      if (!currentUser && state.inlineAuthOpen) {
-        bodyEl.innerHTML = buildAuthCardHtml();
-        bindAuthCardEvents(bodyEl);
-        return;
+      if (!isLegacy) {
+        var bodyEl = q(mount, 'scroll-body');
+        if (!currentUser && state.inlineAuthOpen) {
+          bodyEl.innerHTML = buildAuthCardHtml();
+          bindAuthCardEvents(bodyEl);
+        } else if (state.friendsTab === 'friends') {
+          renderFriendsSection(bodyEl);
+        } else if (state.friendsTab === 'chat') {
+          renderChatSection(bodyEl, false);
+        } else {
+          renderPvpSection(bodyEl);
+        }
       }
 
-      if (state.friendsTab === 'friends') renderFriendsSection(bodyEl);
-      else if (state.friendsTab === 'chat') renderChatSection(bodyEl, false);
-      else renderPvpSection(bodyEl);
+      if (mc && savedScroll > 0) mc.scrollTop = savedScroll;
     }
 
     function renderGuildMount(force) {
@@ -2858,11 +3462,12 @@
       if (!mount || (!force && !isModalVisible(modal))) return;
       if (!force && mountIsTyping(mount)) return;
 
+      var mc = modal ? modal.querySelector('.modal-content') : null;
+      var savedScroll = mc ? mc.scrollTop : 0;
+
       var isLegacy = state.guildTab === 'legacy';
-      var legTabs = document.getElementById('vx-g-tabs');
-      var legBody = document.getElementById('vx-g-body');
-      if (legTabs) legTabs.style.display = isLegacy ? '' : 'none';
-      if (legBody) legBody.style.display = isLegacy ? '' : 'none';
+      toggleLegacyNode(document.getElementById('vx-g-tabs'), isLegacy);
+      toggleLegacyNode(document.getElementById('vx-g-body'), isLegacy);
       mount.classList.toggle('compact', isLegacy);
 
       mount.innerHTML =
@@ -2870,7 +3475,7 @@
         '<div class="srng-tabs t3" style="flex-shrink:0">' +
         '<button type="button" data-gtab="guild" class="' + (state.guildTab === 'guild' ? 'on' : '') + '">🏛️ Hội Quán</button>' +
         '<button type="button" data-gtab="chat" class="' + (state.guildTab === 'chat' ? 'on' : '') + '">💬 Chat Hội</button>' +
-        '<button type="button" data-gtab="legacy" class="' + (state.guildTab === 'legacy' ? 'on' : '') + '">⚔️ Võ Hội / Sảnh gốc</button>' +
+        '<button type="button" data-gtab="legacy" class="' + (state.guildTab === 'legacy' ? 'on' : '') + '">⚔️ Võ Hội / Guild War</button>' +
         '</div>' +
         (isLegacy ? '' : '<div class="srng-mount-scroll" data-ref="scroll-body"></div>');
 
@@ -2879,20 +3484,30 @@
       var tabBtns = mount.querySelectorAll('button[data-gtab]');
       for (var i = 0; i < tabBtns.length; i++) {
         tabBtns[i].onclick = function () {
-          state.guildTab = this.getAttribute('data-gtab') || 'guild';
+          var nextTab = this.getAttribute('data-gtab') || 'guild';
+          if (nextTab === 'legacy' && window.NKG && typeof window.NKG.open === 'function') {
+            if (modal) modal.style.display = 'none';
+            window.NKG.open();
+            return;
+          }
+          state.guildTab = nextTab;
           renderGuildMount(true);
         };
       }
 
-      if (isLegacy) return;
-      var bodyEl = q(mount, 'scroll-body');
-      if (!currentUser && state.inlineAuthOpen) {
-        bodyEl.innerHTML = buildAuthCardHtml();
-        bindAuthCardEvents(bodyEl);
-        return;
+      if (!isLegacy) {
+        var bodyEl = q(mount, 'scroll-body');
+        if (!currentUser && state.inlineAuthOpen) {
+          bodyEl.innerHTML = buildAuthCardHtml();
+          bindAuthCardEvents(bodyEl);
+        } else if (state.guildTab === 'chat') {
+          renderChatSection(bodyEl, true);
+        } else {
+          renderGuildSection(bodyEl);
+        }
       }
-      if (state.guildTab === 'chat') renderChatSection(bodyEl, true);
-      else renderGuildSection(bodyEl);
+
+      if (mc && savedScroll > 0) mc.scrollTop = savedScroll;
     }
 
     function renderProfileMount(force) {
@@ -2901,12 +3516,21 @@
       if (!mount || (!force && !isModalVisible(modal))) return;
       if (!force && mountIsTyping(mount)) return;
 
+      var mc = modal ? modal.querySelector('.modal-content') : null;
+      var savedScroll = mc ? mc.scrollTop : 0;
+
+      // Always keep native #vx-prof-body visible (Rank, Lực chiến, Bộ sưu tập, Thành tựu, Danh hiệu)
+      var pBody = document.getElementById('vx-prof-body');
+      if (pBody) pBody.style.display = '';
+
       mount.innerHTML =
         buildAuthBarHtml(false) +
         '<div class="srng-mount-scroll" data-ref="scroll-body"></div>';
 
       bindAuthBarEvents(mount);
       renderProfileSection(q(mount, 'scroll-body'));
+
+      if (mc && savedScroll > 0) mc.scrollTop = savedScroll;
     }
 
     function renderFallbackSheet(force) {
