@@ -1042,7 +1042,7 @@ const rarities = [{
     {
         id: 'naruto_kurama_link',
         name: "Naruto (Kurama Link)",
-        chance: 1,
+        chance: 999,
 
         class: "c_mythic",
         atk: 420,
@@ -3260,25 +3260,30 @@ const rarities = [{
         name: "Kula Diamond",
         chance: 10,
         class: "c_legendary",
-        atk: 195,
-        hp: 310,
+        atk: 220,
+        hp: 330,
         passive: {
-            name: "Diamond Edge & Freeze",
-            desc: "20% tỷ lệ lướt băng điệu nghệ, thi triển Cột Băng (Diamond Edge) đâm từ dưới đất lên, gây 220% ATK vào mục tiêu chính (Đóng Băng 1.5s) và 100% ATK sát thương lan. Kula tự tạo Khiên Băng bằng 15% HP tối đa."
+            name: "Diamond Edge & Freeze Execution",
+            desc: "Khởi trận tạo Khiên Băng bằng 15% HP tối đa. Mỗi đòn đánh tích 1 tầng Hàn Khí (tối đa 3) và có 24% tỷ lệ lướt băng tung [Diamond Edge]: cột băng đâm từ dưới đất gây 230% ATK lên mục tiêu chính (275% nếu địch đang Đóng Băng; Đóng Băng 1.5s), 105% ATK sát thương lan, đồng thời tạo Khiên Băng 14% HP tối đa. Khi đủ 3 tầng Hàn Khí: bùng nổ [Freeze Execution] phá 50% Khiên địch, gây 240% ATK toàn đội hình (310% ATK nếu mục tiêu đang Đóng Băng), Đóng Băng 1.8s và hồi 10% HP tối đa."
         },
         content: `
         <div class="kula-container">
             <div class="kula-ice-aura"></div>
+            <div class="kula-frost-ring"></div>
             <div class="kula-skate-trail"></div>
-            <div class="kula-diamond-edge k-edge1" style="--rot: -25deg;"></div>
-            <div class="kula-diamond-edge k-edge2" style="--rot: 25deg;"></div>
+            <div class="kula-frost-nova"></div>
+            <div class="kula-diamond-edge k-edge1" style="--rot: -22deg;"></div>
+            <div class="kula-diamond-edge k-edge2" style="--rot: 22deg;"></div>
+            <div class="kula-diamond-edge k-edge3" style="--rot: 0deg;"></div>
             <div class="kula-snowflakes">
                 <i class="ksnow1"></i><i class="ksnow2"></i>
                 <i class="ksnow3"></i><i class="ksnow4"></i>
             </div>
             <div class="kula-core">
                 <div class="kula-hair"></div>
-                ❄️
+                <div class="kula-ribbon"></div>
+                <div class="kula-eyes"><i></i><i></i></div>
+                <span class="kula-glyph">❄️</span>
             </div>
         </div>
     `

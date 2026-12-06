@@ -1,6 +1,6 @@
 /* =====================================================================
    Kỹ năng chiến đấu — phần 10/12 (tách tự động từ 04-battle-engine.js, giữ nguyên logic)
-   Nhân vật: orochi_chris_kof, shion_kijin, sakura_shippuden, tsunade_mythic, denji_chainsaw_man, ryu_exclusive, dante, gaara_war_commander, vergil_mythic, taka_mythic, dante_devil, wonder_woman_dc, rudy_mythic, iori_yagami_mythic, kula_legendary, rudy_quaerens_magi, gojo_true_strongest, ace_ayb, zpow
+   Nhân vật: orochi_chris_kof, shion_kijin, sakura_shippuden, tsunade_mythic, denji_chainsaw_man, ryu_exclusive, dante, gaara_war_commander, vergil_mythic, taka_mythic, dante_devil, wonder_woman_dc, rudy_mythic, iori_yagami_mythic, kula_kof, rudy_quaerens_magi, gojo_true_strongest, ace_ayb, zpow
    Mỗi khối = 1 hàm nhận ngữ cảnh trận S (p, target, aliveE, aliveP, dMult, now, ...).
    Thứ tự đăng ký = thứ tự thực thi gốc. Xem js/battle/00-registry.js.
    ===================================================================== */
@@ -1132,57 +1132,270 @@ BattleSkills.add(3, "iori_yagami_mythic", function (S) {
                         }
 });
 
-BattleSkills.add(3, "kula_legendary", function (S) {
-    const { now } = S;
-    if (S.p.id === 'kula_legendary' && Math.random() < 0.20) {
-                            // UI Thông báo Skill
-                            if (document.getElementById('battle-title')) {
-                                const msg = document.createElement('div');
-                                msg.innerText = "❄️ DIAMOND BREATH: FREEZE! ❄️";
-                                msg.style.cssText = `
-            position: fixed;
-            bottom: 35px;
-            left: 50%;
-            transform: translateX(-50%);
-            background: linear-gradient(90deg, #004466, #00d2ff, #004466);
-            color: #fff;
-            padding: 10px 25px;
-            border-radius: 15px;
-            font-weight: 900;
-            font-size: 15px;
-            box-shadow: 0 0 25px #48dbfb;
-            z-index: 99999;
-            text-shadow: 0 0 10px #000;
-            border: 2px solid #fff;
-            white-space: nowrap;
-            animation: bounceIn 0.5s ease-out;
-        `;
-                                document.body.appendChild(msg);
-                                setTimeout(() => msg.remove(), 1600);
-                            }
+window.KulaFX = (function () {
+    'use strict';
+    var layer = null;
+    function lite() {
+        return document.documentElement.classList.contains('perf-low');
+    }
+    function getLayer() {
+        if (layer && layer.isConnected) return layer;
+        layer = document.createElement('div');
+        layer.className = 'kula-fx-layer';
+        document.body.appendChild(layer);
+        return layer;
+    }
+    function pos(el) {
+        if (!el || !el.getBoundingClientRect) return null;
+        var r = el.getBoundingClientRect();
+        if (!r.width && !r.height) return null;
+        return { x: r.left + r.width / 2, y: r.top + r.height / 2, el: el };
+    }
+    function mk(cls, x, y, txt) {
+        var d = document.createElement('div');
+        d.className = cls;
+        if (x != null) { d.style.left = x + 'px'; d.style.top = y + 'px'; }
+        if (txt != null) d.textContent = txt;
+        getLayer().appendChild(d);
+        return d;
+    }
+    function play(el, frames, ms, opts) {
+        if (!el.animate) {
+            setTimeout(function () { el.remove(); }, 0);
+            return;
+        }
+        el.animate(frames, Object.assign({ duration: ms, easing: 'ease-out', fill: 'backwards' }, opts || {}));
+        setTimeout(function () { el.remove(); }, ms + ((opts && opts.delay) || 0) + 80);
+    }
+    function allyFighterEl(S, p) {
+        var sel = S.vsAllySel || '#player-side';
+        var team = (sel === '#enemy-side') ? S.eTeam : S.pTeam;
+        var list = document.querySelectorAll(sel + ' .fighter');
+        if (team && list.length) {
+            var idx = team.indexOf(p);
+            if (idx >= 0 && list[idx]) return list[idx];
+        }
+        return document.querySelector(sel + ' .fighter[data-id="' + p.id + '"]');
+    }
+    function foeFighterEl(S, t) {
+        var sel = S.vsFoeSel || '#enemy-side';
+        var team = S.vsFoeTeam || ((sel === '#player-side') ? S.pTeam : S.eTeam);
+        var list = document.querySelectorAll(sel + ' .fighter');
+        if (team && list.length) {
+            var idx = team.indexOf(t);
+            if (idx >= 0 && list[idx]) return list[idx];
+        }
+        return (t && t.id) ? document.querySelector(sel + ' .fighter[data-id="' + t.id + '"]') : (list.length ? list[0] : null);
+    }
+    function iceBurst(pt, big) {
+        var ring = mk('kula-fx-ring', pt.x, pt.y);
+        play(ring, [
+            { transform: 'scale(.25)', opacity: 1 },
+            { transform: 'scale(' + (big ? 2.15 : 1.35) + ')', opacity: 0 }
+        ], big ? 460 : 320);
 
-                            // Hiệu ứng đóng băng diện rộng
-                            S.aliveE.forEach(enemy => {
-                                // Gây sát thương cơ bản
-                                let freezeDmg = Math.floor(S.p.atk * S.dMult * 1.5);
+        var spikes = big ? 3 : 1;
+        for (var i = 0; i < spikes; i++) {
+            var deg = big ? (i - 1) * 24 : (Math.random() * 24 - 12);
+            var sp = mk('kula-fx-spike', pt.x + (i - 1) * (big ? 10 : 0), pt.y + 12);
+            play(sp, [
+                { transform: 'translateY(14px) scaleY(.25) rotate(' + deg + 'deg)', opacity: 0 },
+                { transform: 'translateY(-4px) scaleY(1.15) rotate(' + deg + 'deg)', opacity: 1, offset: 0.32 },
+                { transform: 'translateY(-10px) scaleY(.7) rotate(' + deg + 'deg)', opacity: 0 }
+            ], big ? 440 : 320, { delay: i * 40 });
+        }
 
-                                // Nếu mục tiêu đang bị choáng (đóng băng từ trước), x2.5 sát thương và hồi giáp
-                                if (enemy.stunnedUntil && enemy.stunnedUntil > now) {
-                                    freezeDmg = Math.floor(S.p.atk * S.dMult * 2.5);
-                                    S.p.shield = (S.p.shield || 0) + Math.floor(S.p.maxHp * 0.15);
-                                }
+        var shards = big ? 6 : 3;
+        for (var j = 0; j < shards; j++) {
+            var a = (Math.PI * 2 * j) / shards + Math.random() * 0.4;
+            var dist = (big ? 38 : 24) + Math.random() * 18;
+            var sh = mk('kula-fx-shard', pt.x, pt.y);
+            play(sh, [
+                { transform: 'scale(1) rotate(0deg)', opacity: 1 },
+                { transform: 'translate(' + (Math.cos(a) * dist).toFixed(1) + 'px,' + (Math.sin(a) * dist).toFixed(1) + 'px) scale(.2) rotate(180deg)', opacity: 0 }
+            ], 380, { delay: 35 });
+        }
+    }
+    function floatNum(pt, txt, cls) {
+        var n = mk('kula-fx-num ' + (cls || ''), pt.x, pt.y - 12, txt);
+        play(n, [
+            { transform: 'translate(-50%,-50%) scale(.75)', opacity: 0 },
+            { transform: 'translate(-50%,-95%) scale(1.12)', opacity: 1, offset: 0.24 },
+            { transform: 'translate(-50%,-150%) scale(1)', opacity: 0 }
+        ], 820);
+    }
+    function diamondEdge(S, p, main, mainDmg, splashList, shieldGain) {
+        if (lite()) return;
+        var allyEl = allyFighterEl(S, p);
+        var from = pos((allyEl && allyEl.querySelector('.kula-core')) || allyEl);
+        if (!from) return;
 
-                                enemy.currentHp -= freezeDmg;
-                                enemy.stunnedUntil = now + 1500; // Đóng băng (choáng) trong 1.5s
-                            });
+        var prep = mk('kula-fx-ring', from.x, from.y);
+        play(prep, [
+            { transform: 'scale(1.1)', opacity: 0.3 },
+            { transform: 'scale(0.35)', opacity: 1, offset: 0.5 },
+            { transform: 'scale(1.4)', opacity: 0 }
+        ], 260);
 
-                            // Thêm class hiệu ứng vào DOM nhân vật
-                            const pEl = document.querySelector(`[data-id="${S.p.id}"]`);
-                            if (pEl) {
-                                pEl.classList.add('kula-active');
-                                setTimeout(() => pEl.classList.remove('kula-active'), 1000);
-                            }
-                        }
+        if (shieldGain > 0) floatNum(from, '+' + shieldGain + ' 🛡️', 'kula-fx-num-shield');
+
+        var mPt = main ? pos(foeFighterEl(S, main)) : null;
+        if (mPt) {
+            var dx = mPt.x - from.x, dy = mPt.y - from.y;
+            var len = Math.hypot(dx, dy) || 1;
+            var ang = Math.atan2(dy, dx) * (180 / Math.PI);
+            var lance = mk('kula-fx-lance', from.x, from.y);
+            lance.style.width = len + 'px';
+            play(lance, [
+                { transform: 'rotate(' + ang + 'deg) scaleX(0.1)', opacity: 0.9 },
+                { transform: 'rotate(' + ang + 'deg) scaleX(1)', opacity: 1, offset: 0.45 },
+                { transform: 'rotate(' + ang + 'deg) scaleX(1)', opacity: 0 }
+            ], 340, { delay: 110 });
+            setTimeout(function () {
+                iceBurst(mPt, true);
+                if (mainDmg > 0) floatNum(mPt, '-' + mainDmg + ' ❄️', '');
+            }, 220);
+        }
+
+        splashList.forEach(function (item, i) {
+            var sPt = pos(foeFighterEl(S, item.foe));
+            if (!sPt) return;
+            setTimeout(function () {
+                iceBurst(sPt, false);
+                if (item.dmg > 0) floatNum(sPt, '-' + item.dmg, '');
+            }, 270 + i * 65);
+        });
+    }
+    function freezeExecution(S, p, hits, healAmt) {
+        if (lite()) return;
+        var allyEl = allyFighterEl(S, p);
+        var from = pos((allyEl && allyEl.querySelector('.kula-core')) || allyEl);
+        if (!from) return;
+
+        var v = mk('kula-fx-vig');
+        v.style.setProperty('--x', from.x + 'px');
+        v.style.setProperty('--y', from.y + 'px');
+        play(v, [{ opacity: 0 }, { opacity: 1, offset: 0.28 }, { opacity: 0 }], 1000, { easing: 'linear' });
+
+        var nova = mk('kula-fx-ring', from.x, from.y);
+        play(nova, [
+            { transform: 'scale(.3)', opacity: 1 },
+            { transform: 'scale(4.6)', opacity: 0 }
+        ], 560, { delay: 140 });
+
+        if (healAmt > 0) floatNum(from, '+' + healAmt + ' 💚', 'kula-fx-num-heal');
+
+        hits.forEach(function (item, i) {
+            var tPt = pos(foeFighterEl(S, item.foe));
+            if (!tPt) return;
+            setTimeout(function () {
+                iceBurst(tPt, true);
+                if (item.dmg > 0) floatNum(tPt, '-' + item.dmg + ' ❄️', '');
+            }, 220 + i * 70);
+        });
+    }
+    return {
+        diamondEdge: diamondEdge,
+        freezeExecution: freezeExecution,
+        allyFighterEl: allyFighterEl
+    };
+})();
+
+BattleSkills.add(3, "kula_kof", function (S) {
+    if (!S || !S.p || S.p.id !== 'kula_kof') return;
+    const p = S.p;
+    const now = S.now;
+
+    if (p._kulaInit === undefined) {
+        p._kulaInit = true;
+        p._kulaFrost = 0;
+        p.shield = (p.shield || 0) + Math.floor(p.maxHp * 0.15);
+    }
+
+    const allyCard = KulaFX.allyFighterEl(S, p);
+    const kulaEl = allyCard ? allyCard.querySelector('.kula-container') : null;
+
+    function syncFrostAttr() {
+        if (kulaEl) kulaEl.setAttribute('data-kula-frost', String(Math.min(2, p._kulaFrost || 0)));
+    }
+
+    function playAnim(cls, ms) {
+        if (!kulaEl) return;
+        kulaEl.classList.remove('kula-skill-edge', 'kula-skill-freeze');
+        void kulaEl.offsetWidth;
+        kulaEl.classList.add(cls);
+        setTimeout(() => {
+            if (kulaEl) kulaEl.classList.remove(cls);
+        }, ms);
+    }
+
+    function showBanner(text, extraCls) {
+        let host = document.getElementById('battle-title');
+        if (host && getComputedStyle(host).display === 'none') {
+            host = document.getElementById('modal-battle') || document.body;
+        }
+        if (!host) host = document.body;
+        const msg = document.createElement('div');
+        msg.className = 'kula-skill-text' + (extraCls ? ' ' + extraCls : '');
+        msg.innerText = text;
+        host.appendChild(msg);
+        setTimeout(() => msg.remove(), 1750);
+    }
+
+    p._kulaFrost = Math.min(3, (p._kulaFrost || 0) + 1);
+
+    if (p._kulaFrost >= 3 && S.aliveE.length > 0) {
+        p._kulaFrost = 0;
+        syncFrostAttr();
+
+        const hpBefore = p.currentHp;
+        p.currentHp = Math.min(p.maxHp, p.currentHp + Math.floor(p.maxHp * 0.10));
+        const healAmt = Math.max(0, Math.floor(p.currentHp - hpBefore));
+
+        const hits = [];
+        S.aliveE.forEach(enemy => {
+            if (!enemy || enemy.currentHp <= 0) return;
+            if (enemy.shield > 0) enemy.shield = Math.floor(enemy.shield * 0.5);
+            const isFrozen = enemy.stunnedUntil && enemy.stunnedUntil > now;
+            const dmg = Math.max(1, Math.floor(p.atk * S.dMult * (isFrozen ? 3.1 : 2.4)));
+            enemy.currentHp -= dmg;
+            enemy.stunnedUntil = Math.max(enemy.stunnedUntil || 0, now + 1800);
+            hits.push({ foe: enemy, dmg: dmg });
+        });
+
+        playAnim('kula-skill-freeze', 1250);
+        try { KulaFX.freezeExecution(S, p, hits, healAmt); } catch (e) { }
+        showBanner('❄️ FREEZE EXECUTION! VĨNH HẰNG BĂNG GIÁ! 💎', 'freeze');
+        return;
+    }
+
+    syncFrostAttr();
+
+    if (Math.random() < 0.24 && S.aliveE.length > 0) {
+        const mainTarget = S.target || S.aliveE[0];
+        let mainDmg = 0;
+        if (mainTarget && mainTarget.currentHp > 0) {
+            const isFrozen = mainTarget.stunnedUntil && mainTarget.stunnedUntil > now;
+            mainDmg = Math.max(1, Math.floor(p.atk * S.dMult * (isFrozen ? 2.75 : 2.3)));
+            mainTarget.currentHp -= mainDmg;
+            mainTarget.stunnedUntil = Math.max(mainTarget.stunnedUntil || 0, now + 1500);
+        }
+
+        const splashList = [];
+        S.aliveE.forEach(enemy => {
+            if (!enemy || enemy === mainTarget || enemy.currentHp <= 0) return;
+            const sDmg = Math.max(1, Math.floor(p.atk * S.dMult * 1.05));
+            enemy.currentHp -= sDmg;
+            splashList.push({ foe: enemy, dmg: sDmg });
+        });
+
+        const shieldGain = Math.floor(p.maxHp * 0.14);
+        p.shield = (p.shield || 0) + shieldGain;
+
+        playAnim('kula-skill-edge', 1100);
+        try { KulaFX.diamondEdge(S, p, mainTarget, mainDmg, splashList, shieldGain); } catch (e) { }
+        showBanner('💎 DIAMOND EDGE! CỘT BĂNG TUYỆT ĐỐI! ❄️', '');
+    }
 });
 
 BattleSkills.add(3, "rudy_quaerens_magi", function (S) {

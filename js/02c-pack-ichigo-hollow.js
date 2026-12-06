@@ -13,7 +13,7 @@
     var item = {
         id: 'hollow_mask',
         name: "Hollow Mask",
-        chance: 1,
+        chance: 2,
         class: "c_mythic",
         type: "item",
         atk: 0,

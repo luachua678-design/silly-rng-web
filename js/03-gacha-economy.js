@@ -182,6 +182,13 @@ function getEvolveData(charId) {
             type: 'custom',
             rewardText: 'Đeo mặt nạ Hư Hóa – Vasto Lorde thức tỉnh'
         },
+        'minato_hokage': {
+            toId: 'minato_kcm',
+            toName: 'Minato KCM',
+            requirement: '4.444 vàng + Naruto (Kurama Link) +3 trở lên + Minato Limit Breaker +5 + Chakra Cửu Vĩ',
+            type: 'custom',
+            rewardText: 'Hợp nhất Âm Chakra Kurama – Tia Chớp Vàng Hoàng Kim thức tỉnh'
+        },
     };
     return evolveMap[charId] || null;
 }
@@ -244,6 +251,14 @@ function meetsEvolveRequirements(charId) {
     if (charId === 'ichigo_first_zanpakuto') {
         return unlockedIds.includes('hollow_mask') &&
             gold >= 7999;
+    }
+    if (charId === 'minato_hokage') {
+        const minatoLb = typeof lbLevel === 'function' ? lbLevel('minato_hokage') : 1;
+        return gold >= 4444 &&
+            unlockedIds.includes('naruto_kurama_link') &&
+            (dupeCounts['naruto_kurama_link'] || 0) >= 3 &&
+            minatoLb >= 5 &&
+            unlockedIds.includes('chakra_cuu_vi');
     }
     return false;
 }
@@ -382,6 +397,15 @@ function evolveCharacter(fromId) {
         if (!unlockedIds.includes('hollow_mask')) return alert("Bạn cần roll ra Hollow Mask trước.");
         if (gold < 7999) return alert("Cần 7999 vàng để thức tỉnh Ichigo (Hollow).");
         gold -= 7999;
+    } else if (fromId === 'minato_hokage') {
+        const minatoLb = typeof lbLevel === 'function' ? lbLevel('minato_hokage') : 1;
+        if (!unlockedIds.includes('chakra_cuu_vi')) return alert("Bạn cần roll ra item Chakra Cửu Vĩ trước.");
+        if (!unlockedIds.includes('naruto_kurama_link') || (dupeCounts['naruto_kurama_link'] || 0) < 3) {
+            return alert("Bạn cần sở hữu Naruto (Kurama Link) +3 trở lên.");
+        }
+        if (minatoLb < 5) return alert("Minato Namikaze cần đạt Limit Breaker +5 trở lên.");
+        if (gold < 4444) return alert("Cần 4.444 vàng để thức tỉnh Minato KCM.");
+        gold -= 4444;
     } else if (fromId === 'gojo') {
         if (!unlockedIds.includes('nguc_mon_cuong')) return alert("Bạn cần roll ra Ngục Môn Cương trước.");
         if (!unlockedIds.includes('luc_nhan')) return alert("Bạn cần roll ra Lục Nhãn trước.");
@@ -455,6 +479,13 @@ function evolveCharacter(fromId) {
 
     if (evo.toId === 'ichigo_hollow') {
         if (typeof ihwAwaken === 'function') ihwAwaken("🩸 HOLLOW MASK VỠ TAN – ICHIGO (HOLLOW) THỨC TỈNH!! 🩸");
+        const pm = document.getElementById('passive-modal');
+        if (pm && pm.style.display === 'flex' && typeof showPassive === 'function') showPassive(fromId);
+        return;
+    }
+
+    if (evo.toId === 'minato_kcm') {
+        if (typeof mkcAwaken === 'function') mkcAwaken("⚡ KURAMA LINK MODE – MINATO KCM THỨC TỈNH!! 🦊");
         const pm = document.getElementById('passive-modal');
         if (pm && pm.style.display === 'flex' && typeof showPassive === 'function') showPassive(fromId);
         return;
