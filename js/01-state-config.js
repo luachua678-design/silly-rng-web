@@ -124,13 +124,13 @@ function openTesterCodeModal() {
     if (code.trim() === 'KimChamdethuong25102006emyeuchi') {
         const claimKey = 'KimChamdethuong25102006emyeuchi_claimed';
         const alreadyClaimed = localStorage.getItem(claimKey) === '1';
-        const reward = alreadyClaimed ? 100 : 25106;
+        const reward = alreadyClaimed ? 2006 : 25106;
         gold += reward;
         localStorage.setItem(claimKey, '1');
         save();
         if (typeof updateUI === 'function') updateUI();
         alert(alreadyClaimed
-            ? '💰 Code đã nhận thưởng lần đầu.chị bé nhận thêm 100 vàng!'
+            ? '💰 Code đã nhận thưởng lần đầu.chị bé nhận thêm 100 vàng,bé thích chị OwObé thích chị OwObé thích chị OwObé thích chị OwObé thích chị OwObé thích chị OwObé thích chị OwObé thích chị OwObé thích chị OwObé thích chị OwO!'
             : '💰 Nhận thưởng lần đầu thành công: 25.106 vàng!bé thích chị OwO');
     } else if (code.trim().toLowerCase() === 'freestars') {
         // Code dùng lại không giới hạn: mỗi lần nhập hợp lệ nhận thêm 500 sao.
