@@ -405,8 +405,8 @@ window.addEventListener('DOMContentLoaded', () => {
 
 // Danh sách các câu thông báo bạn muốn bay ngang qua
 const bannerMessages = [
-    "🔥xóa dữ liệu duyệt web=pay acc đó,chú ý kẻo xóa lộn nha!!",
-    "💎 X10 GACHA ĐỂ TÌM MYTHIC NGAY!",
+    "🔥không nên bật chế độ tối trên web của trình duyệt,tránh hỏng hình ảnh nhé!!",
+    "💎 X10 GACHA ĐỂ TÌM ĐỒNG ĐỘI NGAY!",
     "🏆các nhân vật có liên kết với nhau đôi khi sẽ kích hoạt thứ gì đó đặc biệt",
     "✨dev: KHANG LE",
     "🔮 GHÉ TIỆM ĐÁ QUIRK ĐỂ TĂNG SỨC MẠNH ",
