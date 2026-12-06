@@ -1,0 +1,192 @@
+/* =====================================================================
+   MINATO KCM (KURAMA CHAKRA MODE) – c_mythic  +  ITEM "Chakra Cửu Vĩ"
+   Prefix nhân vật: mkc-   |  Prefix item: ck9-   (đã grep: không trùng trong css/ js/)
+   Không dùng fill-mode: forwards trên animation skill để an toàn khi bật perf-low.
+   Class kích hoạt skill: mkc-skill-kunai / mkc-active-rasengan
+   ===================================================================== */
+
+/* ---------- Khung nhân vật Minato KCM ---------- */
+.mkc-container{width:50px;height:50px;position:relative;isolation:isolate;z-index:1;filter:drop-shadow(0 0 11px rgba(255,196,28,.9))}
+.mkc-container *{pointer-events:none;box-sizing:border-box}
+.mkc-container>*{position:absolute}
+
+/* Hào quang Chakra Cửu Vĩ hoàng kim */
+.mkc-aura{inset:-68%;border-radius:50%;z-index:0;filter:blur(5px);
+  background:radial-gradient(circle,rgba(255,236,120,.72) 0%,rgba(255,162,0,.52) 38%,rgba(210,72,0,.25) 62%,transparent 76%);
+  animation:mkc-aura 1.7s ease-in-out infinite alternate}
+@keyframes mkc-aura{from{opacity:.68;transform:scale(.93)}to{opacity:1;transform:scale(1.12)}}
+
+/* Vòng ấn Phi Lôi Thần & Magatama */
+.mkc-seal-ring{inset:-20%;border-radius:50%;z-index:1;
+  border:1.5px dashed rgba(255,224,90,.85);
+  box-shadow:0 0 12px rgba(255,176,0,.65),inset 0 0 10px rgba(255,120,0,.35);
+  animation:mkc-spin 5s linear infinite}
+@keyframes mkc-spin{to{transform:rotate(360deg)}}
+
+/* Đuôi Chakra Cửu Vĩ tỏa sau lưng */
+.mkc-tails{inset:-14px;z-index:2}
+.mkc-tail{position:absolute;left:50%;bottom:50%;width:8px;height:28px;margin-left:-4px;border-radius:50% 50% 20% 20%;
+  transform-origin:50% 100%;opacity:.88;
+  background:linear-gradient(180deg,#fff7c2 0%,#ffb703 55%,#e85d04 100%);
+  box-shadow:0 0 8px rgba(255,180,0,.8)}
+.mkc-tail.t1{transform:rotate(-58deg) translateY(-6px)}
+.mkc-tail.t2{transform:rotate(-28deg) translateY(-9px)}
+.mkc-tail.t3{transform:rotate(0deg) translateY(-10px)}
+.mkc-tail.t4{transform:rotate(28deg) translateY(-9px)}
+.mkc-tail.t5{transform:rotate(58deg) translateY(-6px)}
+
+/* Áo choàng Hokage hóa Chakra Hoàng Kim */
+.mkc-cloak{left:-8px;right:-8px;bottom:-8px;height:30px;z-index:4;
+  background:linear-gradient(180deg,#ffe066 0%,#ff9e00 68%,#c84b00 100%);
+  border:1px solid rgba(255,248,196,.85);
+  clip-path:polygon(16% 0%,84% 0%,100% 100%,76% 84%,50% 100%,24% 84%,0% 100%);
+  box-shadow:0 0 12px rgba(255,185,20,.75);
+  animation:mkc-cloak 1.8s ease-in-out infinite alternate}
+@keyframes mkc-cloak{from{transform:scaleX(.97)}to{transform:scaleX(1.04)}}
+.mkc-cloak::after{content:"";position:absolute;left:18%;right:18%;top:2px;height:4px;border-radius:999px;
+  background:repeating-linear-gradient(90deg,#1b0d00 0 3px,transparent 3px 6px)}
+
+/* Lõi thân Minato KCM */
+.mkc-core{inset:0;border-radius:50%;overflow:hidden;z-index:6;
+  background:radial-gradient(circle at 45% 28%,#fffbe0 0%,#ffc300 46%,#d96b00 84%,#521c00 100%);
+  border:2px solid #fff3a1;
+  box-shadow:inset 0 0 12px rgba(255,255,220,.8),0 0 16px rgba(255,188,20,.75);
+  animation:mkc-float 1.6s ease-in-out infinite alternate}
+@keyframes mkc-float{from{transform:translateY(1px)}to{transform:translateY(-2px)}}
+.mkc-core>*{position:absolute}
+
+/* Tóc vàng rực Chakra */
+.mkc-hair{top:-4px;left:-4px;right:-4px;height:24px;z-index:3;
+  background:linear-gradient(180deg,#ffffff 0%,#ffe566 55%,#ff9e00 100%);
+  clip-path:polygon(0 72%,10% 16%,22% 52%,35% 4%,48% 42%,58% 0,72% 48%,84% 12%,94% 55%,100% 24%,100% 100%,0 100%)}
+
+/* Đôi mắt Cửu Vĩ vàng-cam phát sáng */
+.mkc-eye{top:17px;width:9px;height:5px;z-index:6;border-radius:50%;
+  background:radial-gradient(circle,#fff 0%,#ffdd00 55%,#ff6d00 100%);
+  box-shadow:0 0 7px #fff3a1,0 0 12px #ff9100}
+.mkc-eye-l{left:11px;transform:rotate(8deg)}
+.mkc-eye-r{right:11px;transform:rotate(-8deg)}
+
+/* Dấu ấn Lục Đạo trên ngực */
+.mkc-seal{left:50%;bottom:10px;width:12px;height:12px;margin-left:-6px;border-radius:50%;z-index:5;
+  border:1.5px solid #2b1300;background:radial-gradient(circle,#fff6b3 0%,#ff9e00 80%);opacity:.9}
+.mkc-mark{left:0;right:0;bottom:1px;text-align:center;z-index:7;font:900 10px/1 sans-serif;color:#2b1100;
+  text-shadow:0 0 4px #fff7c2}
+
+/* Kunai Phi Lôi Thần hoàng kim */
+.mkc-kunais{inset:0;z-index:8}
+.mkc-k{position:absolute;width:4px;height:18px;border-radius:2px;opacity:0;
+  background:linear-gradient(to top,#3b1d00,#fff6b8);box-shadow:0 0 10px #ffd000}
+.mkc-k.k1{top:-10px;left:-4px;transform:rotate(-32deg)}
+.mkc-k.k2{top:-18px;left:50%;margin-left:-2px;transform:rotate(0deg)}
+.mkc-k.k3{top:-10px;right:-4px;transform:rotate(32deg)}
+
+/* Oodama Rasengan (ẩn khi đứng yên) */
+.mkc-rasengan{right:-16px;top:-14px;width:30px;height:30px;border-radius:50%;z-index:10;opacity:0;transform:scale(.25);
+  background:radial-gradient(circle,#ffffff 0%,#b8f7ff 38%,#00bbf9 72%,#0055cc 100%);
+  box-shadow:0 0 18px #72efdd,0 0 34px #0096ff}
+
+/* Vụ nổ ánh sáng */
+.mkc-burst{left:50%;top:50%;width:92px;height:92px;margin:-46px 0 0 -46px;border-radius:50%;z-index:11;opacity:0;
+  background:radial-gradient(circle,rgba(255,255,255,.96) 0%,rgba(255,204,0,.85) 38%,rgba(255,115,0,.35) 66%,transparent 76%)}
+
+/* Kích hoạt animation trên thẻ (không dùng forwards để an toàn perf-low) */
+.mkc-container.mkc-skill-kunai .mkc-core{animation:mkc-dash .95s ease-out}
+.mkc-container.mkc-skill-kunai .mkc-k.k1{animation:mkc-kshoot .9s ease-out}
+.mkc-container.mkc-skill-kunai .mkc-k.k2{animation:mkc-kshoot .9s ease-out .08s}
+.mkc-container.mkc-skill-kunai .mkc-k.k3{animation:mkc-kshoot .9s ease-out .16s}
+.mkc-container.mkc-active-rasengan .mkc-core{animation:mkc-charge-core 1.3s ease-in-out}
+.mkc-container.mkc-active-rasengan .mkc-rasengan{animation:mkc-ras-pop 1.3s ease-out}
+.mkc-container.mkc-active-rasengan .mkc-burst{animation:mkc-boom 1.3s ease-out}
+.mkc-container.mkc-active-rasengan .mkc-aura{animation:mkc-aura-flare 1.3s ease-out}
+
+@keyframes mkc-dash{0%,100%{transform:translateX(0) scale(1)}30%{transform:translateX(8px) scale(1.12);filter:brightness(1.35)}}
+@keyframes mkc-kshoot{0%{opacity:0;transform:translateY(4px) scale(.6)}25%{opacity:1;transform:translateY(-8px) scale(1.1)}100%{opacity:0;transform:translateY(-24px) scale(.8)}}
+@keyframes mkc-charge-core{0%,100%{transform:scale(1)}40%{transform:scale(1.16);filter:brightness(1.4)}}
+@keyframes mkc-ras-pop{0%{opacity:0;transform:scale(.25)}40%{opacity:1;transform:scale(1.35)}75%{opacity:1;transform:scale(1.05)}100%{opacity:0;transform:scale(.4)}}
+@keyframes mkc-boom{0%,36%{opacity:0;transform:scale(.25)}52%{opacity:1;transform:scale(1.15)}100%{opacity:0;transform:scale(2.4)}}
+@keyframes mkc-aura-flare{0%,100%{transform:scale(1);opacity:.75}45%{transform:scale(1.45);opacity:1}}
+
+/* ---------- FX bay trong trận (lớp fixed gắn <body>, JS: window.MkcFX) ---------- */
+.mkc-fx-layer{position:fixed;inset:0;pointer-events:none;z-index:99990;overflow:hidden}
+.mkc-fx-layer>*{position:fixed;pointer-events:none}
+.mkc-fx-vig{inset:0;background:radial-gradient(circle at var(--x,50%) var(--y,50%),transparent 22%,rgba(255,175,0,.28) 66%,rgba(24,10,0,.58) 100%)}
+.mkc-fx-kunai{width:28px;height:6px;margin:-3px 0 0 -14px;border-radius:3px;
+  background:linear-gradient(90deg,#ff9e00,#fff6b3,#ffffff);
+  box-shadow:0 0 12px #ffd000,0 0 22px #ff9100}
+.mkc-fx-rasengan{width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;
+  background:radial-gradient(circle,#fff 0%,#9bf6ff 38%,#00bbf9 72%,#004e98 100%);
+  box-shadow:0 0 22px #72efdd,0 0 42px #ffd166}
+.mkc-fx-ring{width:48px;height:48px;margin:-24px 0 0 -24px;border-radius:50%;border:3px solid #fff3a1;
+  box-shadow:0 0 20px #ffb703,inset 0 0 12px #ff9100}
+.mkc-fx-slash{width:62px;height:4px;margin:-2px 0 0 -31px;border-radius:2px;
+  background:linear-gradient(90deg,transparent,#fff,#ffd000,transparent);
+  box-shadow:0 0 14px #ffb703}
+.mkc-fx-num{font:900 16px/1 sans-serif;color:#fff0a8;text-shadow:0 0 7px #ff8c00,0 0 12px #000;white-space:nowrap}
+.mkc-fx-num-heal{color:#b9fbc0;text-shadow:0 0 7px #2ec4b6,0 0 12px #000}
+
+/* ---------- Text UI tên skill ---------- */
+.mkc-skill-text{position:fixed;bottom:35px;left:50%;transform:translateX(-50%);padding:8px 22px;border-radius:999px;
+  font-weight:900;font-size:14px;letter-spacing:.5px;white-space:nowrap;color:#1b0b00;
+  background:linear-gradient(90deg,#ffd166,#fff3b0,#ffb703,#fff,#ffb703);
+  box-shadow:0 0 22px rgba(255,195,0,.9),0 0 42px rgba(255,123,0,.6);
+  text-shadow:0 0 6px rgba(255,255,255,.85);border:1.5px solid #fff8cc;
+  z-index:99999;pointer-events:none;animation:mkc-text 1.8s ease-out forwards}
+.mkc-skill-text.ult{color:#fff;background:linear-gradient(90deg,#1a0a00,#ff8800,#ffe66d,#00bbf9,#ff8800,#1a0a00);
+  text-shadow:0 0 8px #000,0 0 16px #ffd166;box-shadow:0 0 28px rgba(255,195,0,.95),0 0 54px rgba(0,187,249,.65)}
+@keyframes mkc-text{0%{opacity:0;transform:translateX(-50%) translateY(10px) scale(.85)}16%{opacity:1;transform:translateX(-50%) translateY(0) scale(1.05)}80%{opacity:1;transform:translateX(-50%) translateY(-6px) scale(1)}100%{opacity:0;transform:translateX(-50%) translateY(-16px) scale(1)}}
+
+/* =====================================================================
+   ITEM: Chakra Cửu Vĩ (prefix ck9-)
+   ===================================================================== */
+.ck9-relic{width:50px;height:50px;position:relative;display:flex;align-items:center;justify-content:center;isolation:isolate;
+  filter:drop-shadow(0 0 10px rgba(255,165,0,.85))}
+.ck9-relic *{pointer-events:none;box-sizing:border-box}
+.ck9-relic>*{position:absolute}
+.ck9-aura{inset:-30%;border-radius:50%;filter:blur(4px);
+  background:radial-gradient(circle,rgba(255,220,90,.65),rgba(255,125,0,.45) 45%,rgba(120,30,0,.2) 68%,transparent 76%);
+  animation:ck9-aura 1.9s ease-in-out infinite alternate}
+@keyframes ck9-aura{from{opacity:.6;transform:scale(.92)}to{opacity:1;transform:scale(1.1)}}
+.ck9-ring{inset:-2%;border-radius:50%;border:2px dashed rgba(255,225,110,.88);
+  box-shadow:0 0 10px rgba(255,165,0,.7);animation:ck9-spin 7s linear infinite}
+@keyframes ck9-spin{to{transform:rotate(360deg)}}
+.ck9-wisps{inset:-6px;animation:ck9-spin 9s linear infinite reverse}
+.ck9-wisps i{position:absolute;left:50%;top:2px;width:6px;height:14px;margin-left:-3px;border-radius:50%;
+  background:linear-gradient(180deg,#fff7c2,#ff8800);opacity:.85;transform-origin:50% 29px}
+.ck9-wisps i:nth-child(1){transform:rotate(0deg)}
+.ck9-wisps i:nth-child(2){transform:rotate(60deg)}
+.ck9-wisps i:nth-child(3){transform:rotate(120deg)}
+.ck9-wisps i:nth-child(4){transform:rotate(180deg)}
+.ck9-wisps i:nth-child(5){transform:rotate(240deg)}
+.ck9-wisps i:nth-child(6){transform:rotate(300deg)}
+.ck9-orb{width:30px;height:30px;border-radius:50%;z-index:4;display:flex;align-items:center;justify-content:center;
+  background:radial-gradient(circle at 35% 30%,#ffffff 0%,#ffe066 36%,#ff8800 74%,#7f2600 100%);
+  border:1.5px solid #fff7c2;box-shadow:0 0 14px #ffb703,inset 0 0 8px rgba(255,255,255,.7);
+  font:900 13px/1 serif;color:#3d1400;text-shadow:0 0 4px #fff3a1}
+
+/* =====================================================================
+   OVERLAY THỨC TỈNH (tiến hóa) – JS: window.mkcAwaken()   prefix mkc-awk-
+   ===================================================================== */
+.mkc-awk{position:fixed;inset:0;z-index:99998;pointer-events:none;overflow:hidden}
+.mkc-awk>*{position:absolute;pointer-events:none}
+.mkc-awk-dark{inset:0;background:radial-gradient(circle at 50% 46%,rgba(255,162,0,.45),rgba(18,8,0,.93) 76%);animation:mkc-awk-dark 3.4s ease-in-out}
+@keyframes mkc-awk-dark{0%{opacity:0}18%,78%{opacity:1}100%{opacity:0}}
+.mkc-awk-rays{left:50%;top:46%;width:150vmax;height:150vmax;margin:-75vmax 0 0 -75vmax;border-radius:50%;
+  background:repeating-conic-gradient(from 0deg,rgba(255,214,70,0) 0 8deg,rgba(255,196,0,.34) 9deg 12deg);
+  -webkit-mask:radial-gradient(circle,#000 0,transparent 56%);mask:radial-gradient(circle,#000 0,transparent 56%);animation:mkc-awk-rays 3.4s ease-in-out}
+@keyframes mkc-awk-rays{0%{opacity:0;transform:rotate(0) scale(.4)}35%{opacity:1}100%{opacity:0;transform:rotate(55deg) scale(1.15)}}
+.mkc-awk-ring{left:50%;top:46%;width:28vmin;height:28vmin;margin:-14vmin 0 0 -14vmin;border-radius:50%;border:3px solid #ffd000;
+  box-shadow:0 0 32px #ff9e00,inset 0 0 28px #ffd000;opacity:0;animation:mkc-awk-ring 2.2s ease-out}
+.mkc-awk-ring.r2{animation-delay:.35s}.mkc-awk-ring.r3{animation-delay:.7s}
+@keyframes mkc-awk-ring{0%{opacity:0;transform:scale(.2)}14%{opacity:1}100%{opacity:0;transform:scale(4.2)}}
+.mkc-awk-flash{inset:0;background:radial-gradient(circle at 50% 46%,#fff,rgba(255,204,0,.78) 45%,transparent 75%);opacity:0;animation:mkc-awk-flash 3.4s ease-out}
+@keyframes mkc-awk-flash{0%,34%{opacity:0}42%{opacity:1}72%,100%{opacity:0}}
+.mkc-awk-title{left:50%;top:56%;transform:translateX(-50%);white-space:nowrap;font:900 5.6vmin/1 sans-serif;letter-spacing:1vmin;color:#fff;opacity:0;
+  text-shadow:0 0 12px #ff9e00,0 0 32px #ffd000,0 0 64px #fff3a1;animation:mkc-awk-title 3.2s ease-out}
+@keyframes mkc-awk-title{0%,46%{opacity:0;letter-spacing:3.2vmin;filter:blur(8px)}62%{opacity:1;letter-spacing:1vmin;filter:blur(0)}85%{opacity:1}100%{opacity:0}}
+.mkc-awk-msg{position:fixed;bottom:12%;left:50%;transform:translateX(-50%);z-index:99999;padding:12px 22px;border-radius:999px;font-weight:900;font-size:min(18px,3.7vw);max-width:96vw;letter-spacing:.8px;color:#1b0b00;white-space:nowrap;pointer-events:none;
+  background:linear-gradient(90deg,#ffd166,#fff7c2,#ff9e00,#ffffff,#ffd166);background-size:300% 100%;border:1.5px solid #fff8cc;
+  box-shadow:0 0 48px rgba(255,195,0,.92),0 0 90px rgba(255,125,0,.55),inset 0 0 14px rgba(255,255,255,.5);
+  text-shadow:0 0 8px rgba(255,255,255,.85);animation:mkc-awk-msg 3.4s ease-out forwards,mkc-awk-shine 1.6s linear infinite}
+@keyframes mkc-awk-msg{0%{opacity:0;transform:translateX(-50%) scale(.3);filter:blur(8px)}16%{opacity:1;transform:translateX(-50%) scale(1.08);filter:blur(0)}28%{transform:translateX(-50%) scale(1)}85%{opacity:1}100%{opacity:0;transform:translateX(-50%) translateY(-14px) scale(1)}}
+@keyframes mkc-awk-shine{0%{background-position:0 0}100%{background-position:300% 0}}

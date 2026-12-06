@@ -2212,7 +2212,7 @@
   }
 }
 
-/* ===== KULA DIAMOND (KOF) - LEGENDARY ICE QUEEN ===== */
+/* ===== KULA DIAMOND (KOF) - LEGENDARY ICE QUEEN (REWORK) ===== */
 .kula-container {
   width: 48px;
   height: 48px;
@@ -2222,116 +2222,134 @@
   justify-content: center;
   z-index: 1;
   isolation: isolate;
-  filter: drop-shadow(0 0 12px rgba(0, 255, 255, 0.6));
+  filter: drop-shadow(0 0 11px rgba(0, 229, 255, 0.72));
+}
+.kula-container * {
+  pointer-events: none;
+  box-sizing: border-box;
 }
 
 /* Hào quang hàn khí lạnh lẽo */
 .kula-ice-aura {
   position: absolute;
-  width: 220%;
-  height: 220%;
+  inset: -58%;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(175, 238, 238, 0.6) 0%, rgba(0, 191, 255, 0.2) 50%, transparent 75%);
-  filter: blur(6px);
-  animation: kula-aura-spin 3s linear infinite;
+  background: radial-gradient(circle, rgba(210, 252, 255, 0.65) 0%, rgba(0, 198, 255, 0.28) 46%, transparent 74%);
+  filter: blur(5px);
+  animation: kula-aura-spin 3.2s linear infinite;
   z-index: 1;
-  pointer-events: none;
+}
+
+/* Vòng băng tinh thể xoay quanh Kula */
+.kula-frost-ring {
+  position: absolute;
+  inset: -20%;
+  border-radius: 50%;
+  border: 1.5px dashed rgba(175, 244, 255, 0.7);
+  box-shadow: 0 0 10px rgba(0, 229, 255, 0.45), inset 0 0 8px rgba(255, 255, 255, 0.35);
+  z-index: 2;
+  animation: kula-ring-spin 6s linear infinite;
+}
+
+/* Cường hóa hào quang theo tầng Hàn Khí (data-kula-frost="1..3") */
+.kula-container[data-kula-frost="1"] .kula-frost-ring {
+  border-color: rgba(160, 245, 255, 0.9);
+  box-shadow: 0 0 13px rgba(0, 229, 255, 0.7);
+}
+.kula-container[data-kula-frost="2"] .kula-frost-ring {
+  border-color: #ffffff;
+  box-shadow: 0 0 18px #00e5ff, inset 0 0 10px rgba(180, 250, 255, 0.65);
+}
+.kula-container[data-kula-frost="2"] .kula-ice-aura {
+  filter: blur(4px) brightness(1.25);
 }
 
 /* Vệt trượt băng dưới chân */
 .kula-skate-trail {
   position: absolute;
-  width: 150%;
+  width: 145%;
   height: 8px;
-  bottom: -8px;
+  bottom: -7px;
   border-radius: 50%;
-  background: radial-gradient(ellipse at center, rgba(255, 255, 255, 0.9), rgba(0, 255, 255, 0.4), transparent);
+  background: radial-gradient(ellipse at center, rgba(255, 255, 255, 0.95), rgba(0, 229, 255, 0.45), transparent 76%);
   filter: blur(1px);
   opacity: 0;
   z-index: 2;
-  animation: kula-skate-dash 1.5s infinite ease-in-out;
+  animation: kula-skate-dash 1.7s infinite ease-in-out;
 }
 
-/* Cột băng đâm lên (Kích hoạt qua JS) */
+/* Cột băng Diamond Edge (mặc định ẩn trung tính, kích hoạt qua skill class) */
 .kula-diamond-edge {
   position: absolute;
-  bottom: -15px;
-  width: 16px;
-  height: 45px;
-  background: linear-gradient(to top, rgba(255, 255, 255, 0.9), #00bfff, transparent);
-  clip-path: polygon(50% 0%, 100% 100%, 50% 90%, 0% 100%);
-  box-shadow: 0 0 15px #00ffff;
+  bottom: -10px;
+  width: 15px;
+  height: 46px;
+  background: linear-gradient(to top, #ffffff 0%, #9df6ff 38%, #00b8ff 78%, rgba(0, 140, 255, 0.1) 100%);
+  clip-path: polygon(50% 0%, 100% 100%, 50% 88%, 0% 100%);
+  box-shadow: 0 0 16px #00e5ff, 0 0 26px rgba(255, 255, 255, 0.75);
   opacity: 0;
-  z-index: 6;
+  z-index: 8;
+  transform-origin: 50% 100%;
+}
+.kula-diamond-edge.k-edge1 { left: -12px; }
+.kula-diamond-edge.k-edge2 { right: -12px; }
+.kula-diamond-edge.k-edge3 {
+  left: 50%;
+  margin-left: -9px;
+  width: 18px;
+  height: 56px;
 }
 
-.kula-active .k-edge1 {
-  left: -15px;
-  animation: kula-spike-shoot 0.8s ease-out forwards;
-}
-
-.kula-active .k-edge2 {
-  right: -15px;
-  animation: kula-spike-shoot 0.8s ease-out 0.2s forwards;
+/* Sóng băng Freeze Execution (mặc định ẩn trung tính) */
+.kula-frost-nova {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 84px;
+  height: 84px;
+  margin: -42px 0 0 -42px;
+  border-radius: 50%;
+  opacity: 0;
+  z-index: 9;
+  border: 3px solid #ffffff;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.9) 0%, rgba(110, 240, 255, 0.6) 42%, rgba(0, 168, 255, 0.25) 68%, transparent 76%);
+  box-shadow: 0 0 22px #00e5ff, inset 0 0 16px #ffffff;
 }
 
 /* Bông tuyết rơi lả tả */
 .kula-snowflakes {
   position: absolute;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
+  inset: 0;
   z-index: 7;
 }
-
 .kula-snowflakes i {
   position: absolute;
   width: 6px;
   height: 6px;
   background: #ffffff;
   clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);
-  box-shadow: 0 0 10px #00ffff, 0 0 20px #ffffff;
-  animation: kula-snow-fall 2.5s infinite linear;
+  box-shadow: 0 0 8px #00e5ff, 0 0 14px #ffffff;
+  animation: kula-snow-fall 2.6s infinite linear;
 }
-
-.ksnow1 {
-  top: -10%;
-  left: 10%;
-  animation-delay: 0s;
-}
-
-.ksnow2 {
-  top: -20%;
-  right: 20%;
-  animation-delay: 0.6s;
-}
-
-.ksnow3 {
-  top: 0%;
-  left: 80%;
-  animation-delay: 1.2s;
-}
-
-.ksnow4 {
-  top: -15%;
-  right: 60%;
-  animation-delay: 1.8s;
-}
+.ksnow1 { top: -10%; left: 10%; animation-delay: 0s; }
+.ksnow2 { top: -20%; right: 18%; animation-delay: 0.65s; }
+.ksnow3 { top: 0%; left: 82%; animation-delay: 1.3s; }
+.ksnow4 { top: -14%; right: 62%; animation-delay: 1.95s; }
 
 /* Thân chính của Kula */
 .kula-core {
   width: 100%;
   height: 100%;
   border-radius: 50%;
-  background: radial-gradient(circle at 30% 30%, #e0ffff, #87cefa, #4682b4);
+  background: radial-gradient(circle at 32% 28%, #f0ffff 0%, #9ce8ff 46%, #3f8ec9 86%, #1e4b7a 100%);
   border: 2px solid #ffffff;
   color: #004466;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 16px;
+  font-size: 14px;
   text-shadow: 0 0 8px #ffffff;
-  box-shadow: 0 0 20px #00bfff, inset 0 0 12px #ffffff;
+  box-shadow: 0 0 18px #00c8ff, inset 0 0 11px #ffffff;
   z-index: 5;
   position: relative;
   animation: kula-bob 2s infinite alternate ease-in-out;
@@ -2340,109 +2358,245 @@
 /* Tóc xanh băng đặc trưng */
 .kula-hair {
   position: absolute;
-  top: -12px;
-  width: 66px;
-  height: 28px;
-  background: linear-gradient(180deg, #e0ffff, #87ceeb);
-  clip-path: polygon(10% 100%, 25% 25%, 50% 10%, 65% 5%, 90% 100%, 40% 100%, 70% 100%, 10% 1000%);
+  top: -10px;
+  left: -9px;
+  right: -9px;
+  height: 25px;
+  background: linear-gradient(180deg, #f2ffff 0%, #9ce5ff 55%, #5ab8e6 100%);
+  clip-path: polygon(6% 95%, 18% 28%, 34% 55%, 50% 8%, 68% 48%, 84% 22%, 94% 95%, 72% 82%, 50% 96%, 28% 82%);
   z-index: 6;
-  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.3));
+  filter: drop-shadow(0 2px 3px rgba(0, 40, 80, 0.38));
 }
 
-/* Keyframes */
+/* Nơ/kẹp tóc đôi đặc trưng */
+.kula-ribbon {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  width: 12px;
+  height: 8px;
+  border-radius: 3px;
+  background: linear-gradient(135deg, #ff5e99, #9b2c68);
+  border: 1px solid #ffe4f0;
+  transform: rotate(22deg);
+  z-index: 7;
+  box-shadow: 0 0 6px rgba(255, 94, 153, 0.7);
+}
+
+/* Đôi mắt xanh băng */
+.kula-eyes {
+  position: absolute;
+  top: 17px;
+  left: 11px;
+  right: 11px;
+  display: flex;
+  justify-content: space-between;
+  z-index: 6;
+}
+.kula-eyes i {
+  display: block;
+  width: 6px;
+  height: 5px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 35%, #ffffff 15%, #00c8ff 60%, #003a66 100%);
+  box-shadow: 0 0 5px rgba(0, 229, 255, 0.9);
+}
+
+.kula-glyph {
+  position: relative;
+  top: 7px;
+  font-size: 13px;
+  line-height: 1;
+  z-index: 6;
+  filter: drop-shadow(0 0 5px #ffffff);
+}
+
+/* ---- Chuỗi kích hoạt Skill: Chuẩn bị -> Thi triển -> Dư âm (KHÔNG forwards để an toàn perf-low) ---- */
+.kula-container.kula-skill-edge .kula-core {
+  animation: kula-cast-lunge 1.05s ease-in-out;
+}
+.kula-container.kula-skill-edge .kula-ice-aura {
+  animation: kula-prep-aura 1.05s ease-out;
+}
+.kula-container.kula-skill-edge .k-edge1 {
+  animation: kula-spike-shoot 0.85s ease-out 0.14s;
+}
+.kula-container.kula-skill-edge .k-edge2 {
+  animation: kula-spike-shoot 0.85s ease-out 0.22s;
+}
+.kula-container.kula-skill-edge .k-edge3 {
+  animation: kula-spike-shoot 0.88s ease-out 0.18s;
+}
+
+.kula-container.kula-skill-freeze .kula-core {
+  animation: kula-freeze-core 1.2s ease-in-out;
+}
+.kula-container.kula-skill-freeze .kula-ice-aura {
+  animation: kula-prep-aura 1.2s ease-out;
+}
+.kula-container.kula-skill-freeze .kula-frost-nova {
+  animation: kula-nova-burst 1.2s ease-out;
+}
+.kula-container.kula-skill-freeze .k-edge1,
+.kula-container.kula-skill-freeze .k-edge2,
+.kula-container.kula-skill-freeze .k-edge3 {
+  animation: kula-spike-shoot 0.95s ease-out 0.24s;
+}
+
+/* Keyframes Idle */
 @keyframes kula-aura-spin {
-  0% {
-    transform: rotate(0deg) scale(0.9);
-    opacity: 0.6;
-  }
-
-  50% {
-    transform: rotate(180deg) scale(1.15);
-    opacity: 1;
-    filter: blur(8px);
-  }
-
-  100% {
-    transform: rotate(360deg) scale(0.9);
-    opacity: 0.6;
-  }
+  0% { transform: rotate(0deg) scale(0.92); opacity: 0.58; }
+  50% { transform: rotate(180deg) scale(1.12); opacity: 0.95; }
+  100% { transform: rotate(360deg) scale(0.92); opacity: 0.58; }
 }
-
+@keyframes kula-ring-spin {
+  to { transform: rotate(360deg); }
+}
 @keyframes kula-bob {
-  0% {
-    transform: translateY(0) rotate(-6deg);
-  }
-
-  100% {
-    transform: translateY(-5px) rotate(6deg);
-  }
+  0% { transform: translateY(0) rotate(-4deg); }
+  100% { transform: translateY(-4px) rotate(4deg); }
 }
-
 @keyframes kula-skate-dash {
-  0% {
-    opacity: 0;
-    transform: translateX(-20px) scaleX(0.5);
-  }
-
-  30% {
-    opacity: 1;
-    transform: translateX(0px) scaleX(1.2);
-  }
-
-  70% {
-    opacity: 1;
-    transform: translateX(10px) scaleX(1.5);
-  }
-
-  100% {
-    opacity: 0;
-    transform: translateX(25px) scaleX(0.5);
-  }
+  0% { opacity: 0; transform: translateX(-18px) scaleX(0.5); }
+  35% { opacity: 0.95; transform: translateX(0) scaleX(1.15); }
+  70% { opacity: 0.85; transform: translateX(10px) scaleX(1.4); }
+  100% { opacity: 0; transform: translateX(22px) scaleX(0.5); }
 }
-
-@keyframes kula-spike-shoot {
-  0% {
-    opacity: 0;
-    transform: translateY(20px) scaleY(0.2) var(--rot);
-  }
-
-  30% {
-    opacity: 1;
-    transform: translateY(-5px) scaleY(1.2) var(--rot);
-    filter: brightness(1.5);
-  }
-
-  70% {
-    opacity: 0.8;
-    transform: translateY(-5px) scaleY(1) var(--rot);
-  }
-
-  100% {
-    opacity: 0;
-    transform: translateY(-15px) scaleY(1.5) var(--rot);
-  }
-}
-
 @keyframes kula-snow-fall {
-  0% {
-    opacity: 0;
-    transform: translateY(-15px) rotate(0deg) scale(0.5);
-  }
+  0% { opacity: 0; transform: translateY(-14px) rotate(0deg) scale(0.5); }
+  22% { opacity: 1; transform: translateY(5px) rotate(90deg) scale(1.15); }
+  80% { opacity: 0.75; transform: translateY(34px) rotate(270deg) scale(0.8); }
+  100% { opacity: 0; transform: translateY(48px) rotate(360deg) scale(0); }
+}
 
-  20% {
-    opacity: 1;
-    transform: translateY(5px) rotate(90deg) scale(1.2);
-  }
+/* Keyframes Skill (3 pha: Chuẩn bị -> Thi triển -> Dư âm về trung tính) */
+@keyframes kula-cast-lunge {
+  0% { transform: scale(1); filter: brightness(1); }
+  18% { transform: translateX(-5px) scale(0.88) rotate(-8deg); filter: brightness(1.25); }
+  45% { transform: translateX(7px) scale(1.16) rotate(6deg); filter: brightness(1.45) drop-shadow(0 0 12px #ffffff); }
+  75% { transform: translateX(2px) scale(1.04); filter: brightness(1.15); }
+  100% { transform: none; filter: brightness(1); }
+}
+@keyframes kula-freeze-core {
+  0% { transform: scale(1); filter: brightness(1); }
+  22% { transform: scale(0.84) rotate(-12deg); filter: brightness(1.35) drop-shadow(0 0 14px #9df6ff); }
+  48% { transform: scale(1.22) rotate(0deg); filter: brightness(1.65) drop-shadow(0 0 20px #ffffff); }
+  78% { transform: scale(1.06); filter: brightness(1.2); }
+  100% { transform: none; filter: brightness(1); }
+}
+@keyframes kula-prep-aura {
+  0% { opacity: 0.65; transform: scale(0.85); }
+  25% { opacity: 1; transform: scale(0.68); filter: blur(3px) brightness(1.5); }
+  55% { opacity: 1; transform: scale(1.48); filter: blur(6px) brightness(1.35); }
+  100% { opacity: 0.65; transform: scale(1); filter: blur(5px); }
+}
+@keyframes kula-spike-shoot {
+  0% { opacity: 0; transform: translateY(18px) scaleY(0.2) rotate(var(--rot, 0deg)); }
+  26% { opacity: 1; transform: translateY(-8px) scaleY(1.25) rotate(var(--rot, 0deg)); filter: brightness(1.45); }
+  66% { opacity: 0.9; transform: translateY(-6px) scaleY(1.05) rotate(var(--rot, 0deg)); }
+  100% { opacity: 0; transform: translateY(-14px) scaleY(0.6) rotate(var(--rot, 0deg)); }
+}
+@keyframes kula-nova-burst {
+  0% { opacity: 0; transform: scale(0.25); }
+  25% { opacity: 0.95; transform: scale(0.65); }
+  55% { opacity: 1; transform: scale(1.35); }
+  100% { opacity: 0; transform: scale(2.15); }
+}
 
-  80% {
-    opacity: 0.8;
-    transform: translateY(35px) rotate(270deg) scale(0.8);
-  }
+/* ---- Lớp FX bay trên <body> (window.KulaFX) ---- */
+.kula-fx-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 99990;
+  overflow: hidden;
+}
+.kula-fx-layer > * {
+  position: fixed;
+  pointer-events: none;
+}
+.kula-fx-vig {
+  inset: 0;
+  background: radial-gradient(circle at var(--x, 50%) var(--y, 50%), transparent 18%, rgba(0, 150, 220, 0.24) 62%, rgba(4, 18, 42, 0.56) 100%);
+}
+.kula-fx-lance {
+  height: 10px;
+  margin-top: -5px;
+  border-radius: 999px;
+  transform-origin: 0 50%;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.2) 0%, #8bf3ff 45%, #ffffff 100%);
+  box-shadow: 0 0 14px #00e5ff, 0 0 26px rgba(255, 255, 255, 0.85);
+}
+.kula-fx-spike {
+  width: 18px;
+  height: 52px;
+  margin: -42px 0 0 -9px;
+  background: linear-gradient(to top, #ffffff 0%, #8cf2ff 45%, #00a8ff 88%, transparent 100%);
+  clip-path: polygon(50% 0%, 100% 100%, 50% 88%, 0% 100%);
+  box-shadow: 0 0 18px #00e5ff;
+  transform-origin: 50% 100%;
+}
+.kula-fx-ring {
+  width: 52px;
+  height: 52px;
+  margin: -26px 0 0 -26px;
+  border-radius: 50%;
+  border: 3px solid #e6ffff;
+  box-shadow: 0 0 18px #00e5ff, inset 0 0 14px #72f2ff;
+}
+.kula-fx-shard {
+  width: 10px;
+  height: 10px;
+  margin: -5px 0 0 -5px;
+  background: linear-gradient(135deg, #ffffff, #45e2ff);
+  clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);
+  box-shadow: 0 0 10px #00e5ff;
+}
+.kula-fx-num {
+  font: 900 15px/1 sans-serif;
+  color: #dffcff;
+  text-shadow: 0 0 8px #00c8ff, 0 0 12px #000;
+  white-space: nowrap;
+}
+.kula-fx-num-shield {
+  color: #a8ebff;
+  text-shadow: 0 0 8px #0095ff, 0 0 12px #000;
+}
+.kula-fx-num-heal {
+  color: #caffdf;
+  text-shadow: 0 0 8px #00e676, 0 0 12px #000;
+}
 
-  100% {
-    opacity: 0;
-    transform: translateY(50px) rotate(360deg) scale(0);
-  }
+/* Text UI thông báo Skill Kula */
+.kula-skill-text {
+  position: fixed;
+  bottom: 35px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 9px 24px;
+  border-radius: 999px;
+  font-weight: 900;
+  font-size: 14px;
+  letter-spacing: 0.5px;
+  white-space: nowrap;
+  color: #ffffff;
+  background: linear-gradient(90deg, #04253d, #0077b6, #90f2ff, #00b4d8, #04253d);
+  box-shadow: 0 0 22px rgba(0, 229, 255, 0.9), 0 0 42px rgba(0, 140, 255, 0.55);
+  text-shadow: 0 0 6px #001f33, 0 0 14px rgba(180, 250, 255, 0.85);
+  border: 1.5px solid rgba(220, 252, 255, 0.85);
+  z-index: 99999;
+  pointer-events: none;
+  animation: kula-text-pop 1.75s ease-out forwards;
+}
+.kula-skill-text.freeze {
+  background: linear-gradient(90deg, #06183a, #0057a3, #ffffff, #00d2ff, #06183a);
+  box-shadow: 0 0 28px rgba(120, 245, 255, 0.95), 0 0 54px rgba(0, 180, 255, 0.75);
+}
+@keyframes kula-text-pop {
+  0% { opacity: 0; transform: translateX(-50%) translateY(12px) scale(0.86); }
+  16% { opacity: 1; transform: translateX(-50%) translateY(0) scale(1.06); }
+  80% { opacity: 1; transform: translateX(-50%) translateY(-6px) scale(1); }
+  100% { opacity: 0; transform: translateX(-50%) translateY(-16px) scale(1); }
 }
 
 /* ===== K' (K DASH) - KOF LEGENDARY ===== */
