@@ -1042,7 +1042,7 @@ const rarities = [{
     {
         id: 'naruto_kurama_link',
         name: "Naruto (Kurama Link)",
-        chance: 999,
+        chance: 1,
 
         class: "c_mythic",
         atk: 420,
