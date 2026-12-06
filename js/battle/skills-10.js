@@ -1048,88 +1048,95 @@ BattleSkills.add(3, "rudy_mythic", function (S) {
 });
 
 BattleSkills.add(3, "iori_yagami_mythic", function (S) {
+    if (!S || !S.p || S.p.id !== 'iori_yagami_mythic') return;
     const { now, target } = S;
-    if (S.p.id === 'iori_yagami_mythic' && Math.random() < 0.20) {
-                            const isRiot = (S.p.currentHp / S.p.maxHp) <= 0.35; // HP dưới 35% kích hoạt Bạo Tẩu
+    if (Math.random() < 0.20) {
+        const p = S.p;
+        const isRiot = (p.currentHp / p.maxHp) <= 0.35; // HP dưới 35% kích hoạt Bạo Tẩu
 
-                            if (isRiot) {
-                                // === HÌNH THÁI BẠO TẨU (RIOT OF THE BLOOD) ===
-                                let totalDmg = 0;
+        const allySel = S.vsAllySel || '#player-side';
+        const fighterEl = (window.IoriFX && IoriFX.allyFighterEl(S, p))
+            || document.querySelector(`${allySel} .fighter[data-id="${p.id}"]`);
+        const el = fighterEl ? fighterEl.querySelector('.iori-mythic-container') : null;
 
-                                // Quét sạch toàn bộ kẻ địch (Bát Nữ - Yaotome)
-                                S.aliveE.forEach(enemy => {
-                                    let dmg = Math.floor(S.p.atk * S.dMult * 4.2); // 420% ATK
-                                    enemy.currentHp -= dmg;
-                                    totalDmg += dmg;
+        function playIoriAnim(cls, ms) {
+            if (!el) return;
+            const tok = (el._iorTok || 0) + 1;
+            el._iorTok = tok;
+            el.classList.remove('iori-active-skill', 'iori-riot-skill');
+            void el.offsetWidth;
+            el.classList.add(cls);
+            setTimeout(() => {
+                if (el && el._iorTok === tok) {
+                    el.classList.remove('iori-active-skill', 'iori-riot-skill');
+                }
+            }, ms);
+        }
 
-                                    // Xé toạc mục tiêu: Choáng 1.2s
-                                    enemy.stunnedUntil = now + 1200;
-                                });
+        function showIoriBanner(text, isRiotBanner) {
+            let host = document.getElementById('battle-title');
+            if (host && getComputedStyle(host).display === 'none') {
+                host = document.getElementById('modal-battle') || document.body;
+            }
+            if (!host) host = document.body;
+            const msg = document.createElement('div');
+            msg.className = 'ior-skill-text' + (isRiotBanner ? ' riot' : '');
+            msg.innerText = text;
+            host.appendChild(msg);
+            setTimeout(() => msg.remove(), isRiotBanner ? 1900 : 1650);
+        }
 
-                                // Hút máu điên cuồng (30% sát thương gây ra)
-                                let lifesteal = Math.floor(totalDmg * 0.30);
-                                S.p.currentHp = Math.min(S.p.maxHp, S.p.currentHp + lifesteal);
+        if (isRiot) {
+            // === HÌNH THÁI BẠO TẨU (RIOT OF THE BLOOD) ===
+            let totalDmg = 0;
+            const hits = [];
 
-                                // Buff ATK vĩnh viễn trong trận (+15%)
-                                S.p.atk = Math.floor(S.p.atk * 1.15);
+            // Quét sạch toàn bộ kẻ địch (Bát Nữ - Yaotome)
+            S.aliveE.forEach(enemy => {
+                if (!enemy || enemy.currentHp <= 0) return;
+                const dmg = Math.floor(p.atk * S.dMult * 4.2); // 420% ATK
+                enemy.currentHp -= dmg;
+                totalDmg += dmg;
 
-                                // Hiệu ứng UI Text đỏ rực điên loạn
-                                if (document.getElementById('battle-title')) {
-                                    const msg = document.createElement('div');
-                                    msg.innerText = "🩸 BẠO TẨU: BÁT NỮ! CHẾT ĐI!! 🩸";
-                                    msg.style.cssText = `
-                position: fixed; bottom: 35px; left: 50%; transform: translateX(-50%);
-                background: linear-gradient(90deg, #330000, #ff0000, #8a2be2, #330000);
-                color: #fff; padding: 12px 30px; border-radius: 8px; font-weight: 900;
-                font-size: 16px; box-shadow: 0 0 40px #ff0000, 0 0 60px #8a2be2; z-index: 99999;
-                text-shadow: 0 0 10px #fff; border: 2px solid #ff0000; white-space: nowrap;
-            `;
-                                    document.body.appendChild(msg);
-                                    setTimeout(() => msg.remove(), 2000);
-                                }
+                // Xé toạc mục tiêu: Choáng 1.2s
+                enemy.stunnedUntil = Math.max(enemy.stunnedUntil || 0, now + 1200);
+                hits.push({ foe: enemy, dmg: dmg });
+            });
 
-                                // Đổi màu lửa sang đỏ thẫm tạm thời trên Avatar
-                                const ioriEl = document.querySelector('.fighter[data-id="iori_yagami_mythic"] .iori-purple-aura');
-                                if (ioriEl) {
-                                    ioriEl.style.background = 'radial-gradient(circle, rgba(255, 0, 0, 0.7) 0%, rgba(138, 0, 0, 0.4) 50%, transparent 75%)';
-                                    setTimeout(() => {
-                                        ioriEl.style.background = '';
-                                    }, 2000);
-                                }
+            // Hút máu điên cuồng (30% sát thương gây ra)
+            const lifesteal = Math.floor(totalDmg * 0.30);
+            p.currentHp = Math.min(p.maxHp, p.currentHp + lifesteal);
 
-                            } else {
-                                // === HÌNH THÁI BÌNH THƯỜNG ===
-                                if (target) {
-                                    // Đòn đánh mạnh đơn mục tiêu
-                                    target.currentHp -= Math.floor(S.p.atk * S.dMult * 2.8); // 280% ATK
+            // Buff ATK vĩnh viễn trong trận (+15%)
+            p.atk = Math.floor(p.atk * 1.15);
 
-                                    // Thiêu đốt tím
-                                    if (!target.burns) target.burns = [];
-                                    target.burns.push({
-                                        damage: Math.floor(S.p.atk * S.dMult * 0.15),
-                                        remaining: 3
-                                    });
-                                }
+            playIoriAnim('iori-riot-skill', 1450);
+            try { if (window.IoriFX) IoriFX.yaotome(S, p, hits, lifesteal); } catch (e) { }
+            showIoriBanner("🩸 BẠO TẨU: BÁT NỮ! CHẾT ĐI!! 🩸", true);
+        } else {
+            // === HÌNH THÁI BÌNH THƯỜNG ===
+            let mainDmg = 0;
+            if (target && target.currentHp > 0) {
+                mainDmg = Math.floor(p.atk * S.dMult * 2.8); // 280% ATK
+                target.currentHp -= mainDmg;
 
-                                // Nhận khiên nhỏ bảo vệ
-                                S.p.shield = (S.p.shield || 0) + Math.floor(S.p.maxHp * 0.10);
+                // Thiêu đốt tím
+                if (!target.burns) target.burns = [];
+                target.burns.push({
+                    damage: Math.floor(p.atk * S.dMult * 0.15),
+                    remaining: 3
+                });
+            }
 
-                                // Hiệu ứng UI Text tím đặc trưng
-                                if (document.getElementById('battle-title')) {
-                                    const msg = document.createElement('div');
-                                    msg.innerText = "🔥 URA 108 SHIKI: BÁT TỬU BÔI! 🌙";
-                                    msg.style.cssText = `
-                position: fixed; bottom: 25px; left: 50%; transform: translateX(-50%);
-                background: linear-gradient(90deg, #1a0033, #8a2be2, #1a0033);
-                color: #fff; padding: 8px 25px; border-radius: 20px; font-weight: 900;
-                font-size: 14px; box-shadow: 0 0 25px #8a2be2; z-index: 99999;
-                text-shadow: 0 0 5px #000; border: 1px solid #ff00ff; white-space: nowrap;
-            `;
-                                    document.body.appendChild(msg);
-                                    setTimeout(() => msg.remove(), 1600);
-                                }
-                            }
-                        }
+            // Nhận khiên nhỏ bảo vệ
+            const shieldGain = Math.floor(p.maxHp * 0.10);
+            p.shield = (p.shield || 0) + shieldGain;
+
+            playIoriAnim('iori-active-skill', 1200);
+            try { if (window.IoriFX) IoriFX.yaSakazuki(S, p, target, mainDmg, shieldGain); } catch (e) { }
+            showIoriBanner("🔥 URA 108 SHIKI: BÁT TỬU BÔI! 🌙", false);
+        }
+    }
 });
 
 window.KulaFX = (function () {
