@@ -88,3 +88,23 @@ Thêm 3 file, nạp SAU CÙNG trong index.html. KHÔNG sửa engine `04-battle-e
 - Top 3: bục vinh quang + hạng 4–8, nút "Xếp vào đội hình". Cùng công thức lực chiến cũ.
 - Lưu ý: `openDex()` là màn chọn (Nhân vật / Quà tặng); dex thật mở qua `giftChooseDex('characters')` nên hook nằm ở đó.
 - Lưu ý: HTML `content` của một số nhân vật thiếu thẻ đóng, luôn bọc qua `safe()` trước khi chèn vào khung mới.
+
+
+## Bản cập nhật 4 — Combat v2 + Gacha v2 (v1.1.0)
+Thêm `js/31-combat-v2.js`, `css/31-combat-v2.css`, `js/32-gacha-v2.js`, `css/32-gacha-v2.css` (nạp cuối index.html). Engine chỉ thêm 3 dòng móc `CombatV2.*`; `05` vá thiếu `.shield-val`.
+
+**Chiến đấu (PvE & Rank; Guild PvP giữ nguyên)**
+- Mỗi tướng tự có **Hệ** (🔥🌿⚡💧✨🌑, vòng khắc chế ×1,25/×0,8) và **Vai trò** (Xung Kích / Sát Thủ / Hộ Vệ / Hỗ Trợ) suy từ chỉ số + mô tả passive.
+- **Năng lượng + Tuyệt kỹ bấm tay** (nút dưới sân đấu hoặc phím 1–5), chí mạng, số sát thương nổi.
+- **Boss nạp chiêu** mỗi 10s, cảnh báo 3s trước (Hộ Vệ giảm 50% sát thương).
+- PvE chọn chế độ trong màn Triển khai: **Chiến Dịch** (3 sóng, Boss cuối, chọn 1/3 **Di Vật** sau mỗi sóng) hoặc **Tháp Vô Tận** (leo tầng, Boss mỗi 5 tầng, kỷ lục lưu `cv2-best`).
+- Chỉnh số: đầu `31-combat-v2.js` (RELICS, ROLE, công thức sóng/tầng trong `makeWave`, `waveGold`).
+
+**Gacha**: hạng hiển thị theo xác suất từng tướng; KHÔNG có pity (tỉ lệ gốc thuần); màn orb → lật bài; Bỏ qua; quay tiếp ngay.
+
+
+### Bản 1.2.0
+- Gỡ hẳn pity; `doRoll` (03) trở về bản gốc.
+- **AUTO ⚡ Tuyệt kỹ** (nút trong trận, hoặc phím A): chỉ tung khi đáng giá (Xung Kích khi ≥2 địch/Boss, Sát Thủ khi có mục tiêu đáng săn, Hộ Vệ trước đòn Boss hoặc khi đội yếu, Hỗ Trợ khi có người thấp máu); ôm quá 8 giây thì tung để khỏi phí năng lượng. Trạng thái được lưu.
+- **AUTO 🎁 Chọn Di Vật**: chấm điểm từng Di Vật theo vai trò đội hình, % máu, Boss đang/sắp tới, độ chồng lặp; hiện lý do rồi tự chọn sau ~1 giây; có thể đổi lại bằng Xúc Xắc nếu bộ quá yếu. Bật/tắt được ngay trong màn chọn. Chỉnh trọng số ở `scoreRelic` trong `31-combat-v2.js`.
+- Di Vật: 15 → 33 loại (thêm phản đòn, độc, đao phủ, dấu ấn, giáp đá, cộng hưởng hệ, xúc xắc đổi lại, hòm mở rộng, hiến tế, tuyệt kỹ kép...).
