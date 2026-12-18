@@ -172,6 +172,7 @@ function start3v3Battle(isRanked, vsCustomEnemyTeam) {
 
     // --- Vòng lặp chiến đấu ---
     battleInterval = setInterval(() => {
+        if (window.CombatV2 && CombatV2.pre(pTeam, eTeam)) return; // [Combat v2] chuyển sóng / tạm dừng khi chọn Di Vật
         const now = Date.now();
         CombatLog.as(null);
 
@@ -377,6 +378,7 @@ function start3v3Battle(isRanked, vsCustomEnemyTeam) {
                         damage = Math.floor(damage * (1 - calcShieldReduction(target.shieldStat)));
                     }
 
+                    if (window.CombatV2) damage = CombatV2.inDmg(e, target, damage, now); // [Combat v2] hệ/khắc chế/giảm sát thương
                     target.currentHp -= Math.max(1, damage);
                     if (e.isBoss && Math.random() < e.stunChance) target.stunnedUntil = now + 2500;
                 });
@@ -395,7 +397,8 @@ function start3v3Battle(isRanked, vsCustomEnemyTeam) {
                 if (now > p.stunnedUntil) {
                     const target = aliveE[Math.floor(Math.random() * aliveE.length)];
                     if (target) {
-                        target.currentHp -= (p.atk * dMult);
+                        if (window.CombatV2 && !window.vsPvpMode) CombatV2.hit(p, target, dMult, now); // [Combat v2] chí mạng/hệ/năng lượng
+                        else target.currentHp -= (p.atk * dMult);
                         // --- PASSIVE: XÍCH HỎA THIÊN TÔN (Tích tầng & Hỏa Phượng Hoàng) ---
                         if (BattleSkills.run(2, p.id, { get aliveE() { return aliveE; }, set aliveE(v) { aliveE = v; }, get aliveP() { return aliveP; }, set aliveP(v) { aliveP = v; }, get dMult() { return dMult; }, set dMult(v) { dMult = v; }, get eTeam() { return eTeam; }, set eTeam(v) { eTeam = v; }, get kamuiEndTime() { return kamuiEndTime; }, set kamuiEndTime(v) { kamuiEndTime = v; }, now, get p() { return p; }, set p(v) { p = v; }, pTeam, target, vsAllySel, vsFoeEl, vsFoeSel, vsFoeTeam }) === BattleSkills.STOP) return;
                         // Tự động nhận diện phe để xuất chiêu chuẩn xác

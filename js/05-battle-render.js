@@ -35,7 +35,7 @@ function renderBattle(pTeam, eTeam) {
                     </div>
                     ${f.shield > 0 ? `
                         <div class="shield-text" style="margin-top:2px; font-size:8px; color:#88ccff;">
-                            🛡️ ${Math.floor(f.shield)} <span style="color:#aaa;">/${f.maxHp}</span>
+                            🛡️ <span class="shield-val">${Math.floor(f.shield)}</span> <span style="color:#aaa;">/${f.maxHp}</span>
                         </div>` : ''}
                 </div>
                 ${typeof lbAura === 'function' ? lbAura(f.id) : ''}
